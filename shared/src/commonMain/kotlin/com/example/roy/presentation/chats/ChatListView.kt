@@ -2,6 +2,7 @@ package com.example.roy.presentation.chats
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.chat.ChatListItem
 import com.example.roy.domain.chat.chatUnreadBadge
+import com.example.roy.presentation.components.RoyScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.EmptyCourtyardIllustration
 import com.example.roy.presentation.components.feedback.EmptyState
@@ -51,6 +53,8 @@ import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.chat_list_title
+import roy.shared.generated.resources.chat_list_intro
 import roy.shared.generated.resources.chat_list_error
 import roy.shared.generated.resources.chat_list_load_more
 import roy.shared.generated.resources.chat_list_loading
@@ -71,25 +75,27 @@ internal fun ChatListView(
     val spacing = RoyTheme.dimensions.spacing
     val isOffline = !viewState.isOnline || viewState.cachedFetchedAt != null || viewState.error == AuthErrorCode.Network
     if (viewState.rows.isEmpty() && !isOffline) {
-        when {
-            viewState.isLoading -> LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.chat_list_loading))
-            viewState.error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                ErrorState(chatListError(viewState.error), true, { eventHandler(ChatListViewEvent.OnRetry) })
+        Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable)) {
+            RoyScreenHeader(title = stringResource(Res.string.chat_list_title))
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                when {
+                    viewState.isLoading -> LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.chat_list_loading))
+                    viewState.error != null -> ErrorState(chatListError(viewState.error), true, { eventHandler(ChatListViewEvent.OnRetry) })
+                    else -> EmptyChatList { eventHandler(ChatListViewEvent.OnOpenMap) }
+                }
             }
-            else -> EmptyChatList { eventHandler(ChatListViewEvent.OnOpenMap) }
         }
         return
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(spacing.medium),
+        contentPadding = PaddingValues(horizontal = spacing.comfortable, vertical = spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
         item {
-            BasicText(
-                stringResource(Res.string.tab_chats),
-                Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary),
+            RoyScreenHeader(
+                title = stringResource(Res.string.chat_list_title),
+                subtitle = stringResource(Res.string.chat_list_intro),
             )
         }
         if (isOffline) item { OfflineStatus(viewState.cachedFetchedAt) }
@@ -141,25 +147,20 @@ private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
     val shape = RoundedCornerShape(dimensions.radii.card)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)
-            .clip(shape).background(colors.surface).clickable(role = Role.Button, onClick = onClick)
-            .padding(dimensions.spacing.compact),
+            .clip(shape).background(colors.surface).border(androidx.compose.ui.unit.Dp.Hairline, colors.outline, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(dimensions.spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         verticalAlignment = Alignment.Top,
     ) {
-        Image(
-            painter = painterResource(mapTopicIcon(item.presetKey)),
-            contentDescription = null,
-            modifier = Modifier.size(dimensions.iconSize),
-            colorFilter = ColorFilter.tint(colors.textPrimary),
-        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
-            BasicText(item.topic, style = type.headingSmall.copy(color = colors.textPrimary))
-            BasicText(item.address, style = type.bodySmall.copy(color = colors.textSecondary))
+            BasicText(item.topic, style = type.button.copy(color = colors.textPrimary))
+            BasicText(item.address, maxLines = 2, overflow = TextOverflow.Ellipsis, style = type.caption.copy(color = colors.textSecondary))
             BasicText(
                 item.preview ?: stringResource(Res.string.chat_list_no_messages),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                style = type.body.copy(color = colors.textPrimary),
+                style = type.bodySmall.copy(color = colors.textSecondary),
             )
             item.lastMessageAt?.let {
                 BasicText(formatLocalDateTime(it), style = type.caption.copy(color = colors.textSecondary))
@@ -169,10 +170,10 @@ private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
             val description = stringResource(Res.string.chat_list_unread, badge)
             BasicText(
                 badge,
-                Modifier.background(colors.secondary, CircleShape)
+                Modifier.background(colors.pin, CircleShape)
                     .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.extraSmall)
                     .clearAndSetSemantics { contentDescription = description },
-                style = type.caption.copy(color = colors.textPrimary),
+                style = type.caption.copy(color = colors.primaryActionContent),
             )
         }
     }

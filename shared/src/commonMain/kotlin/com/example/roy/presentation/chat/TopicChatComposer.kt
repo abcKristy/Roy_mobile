@@ -1,27 +1,42 @@
 package com.example.roy.presentation.chat
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.roy.presentation.components.PrimaryButton
+import androidx.compose.ui.semantics.stateDescription
+import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
 import com.example.roy.presentation.core.formatLocalDateTime
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.action_in_progress
+import roy.shared.generated.resources.chat_send_glyph
 import roy.shared.generated.resources.chat_composer
 import roy.shared.generated.resources.chat_flood
 import roy.shared.generated.resources.chat_invalid_text
@@ -74,31 +89,51 @@ internal fun TopicChatComposer(
                 isError = true,
             )
         }
-        BasicTextField(
-            value = state.text,
-            onValueChange = { eventHandler(TopicChatViewEvent.OnComposerEdited(it)) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)
-                .background(colors.surfaceElevated, shape)
-                .border(androidx.compose.ui.unit.Dp.Hairline, colors.outline, shape)
-                .padding(horizontal = spacing.medium, vertical = spacing.compact)
-                .semantics { contentDescription = label },
-            enabled = isEnabled,
-            readOnly = state.isSending,
-            textStyle = typography.body.copy(color = colors.textPrimary),
-            cursorBrush = SolidColor(colors.accent),
-            maxLines = 4,
-            decorationBox = { innerTextField ->
-                if (state.text.isEmpty()) BasicText(label, style = typography.body.copy(color = colors.textSecondary))
-                innerTextField()
-            },
-        )
-        PrimaryButton(
-            text = stringResource(if (state.issue == ChatComposerIssue.Uncertain) Res.string.chat_resend else Res.string.chat_send),
-            onClick = { eventHandler(TopicChatViewEvent.OnSend) },
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            isEnabled = isEnabled && isOnline && state.canSend,
-            isSubmitting = state.isSending,
-        )
+            horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            BasicTextField(
+                value = state.text,
+                onValueChange = { eventHandler(TopicChatViewEvent.OnComposerEdited(it)) },
+                modifier = Modifier.weight(1f).heightIn(min = dimensions.buttonMinHeight)
+                    .background(colors.surfaceElevated, shape)
+                    .border(androidx.compose.ui.unit.Dp.Hairline, colors.outline, shape)
+                    .padding(horizontal = spacing.medium, vertical = spacing.compact)
+                    .semantics { contentDescription = label },
+                enabled = isEnabled,
+                readOnly = state.isSending,
+                textStyle = typography.body.copy(color = colors.textPrimary),
+                cursorBrush = SolidColor(colors.accent),
+                maxLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4,
+                decorationBox = { innerTextField ->
+                    if (state.text.isEmpty()) BasicText(label, style = typography.body.copy(color = colors.textSecondary))
+                    innerTextField()
+                },
+            )
+            val sendLabel = stringResource(if (state.issue == ChatComposerIssue.Uncertain) Res.string.chat_resend else Res.string.chat_send)
+            val sendingLabel = stringResource(Res.string.action_in_progress)
+            val canSend = isEnabled && isOnline && state.canSend && !state.isSending
+            Box(
+                modifier = Modifier.size(dimensions.buttonMinHeight).clip(CircleShape)
+                    .background(if (canSend || state.isSending) colors.pin else colors.secondary)
+                    .clickable(enabled = canSend, role = Role.Button) { eventHandler(TopicChatViewEvent.OnSend) }
+                    .semantics {
+                        contentDescription = sendLabel
+                        if (state.isSending) stateDescription = sendingLabel
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (state.isSending) RoyLoadingIndicator(colors.primaryActionContent, Modifier.size(dimensions.iconSize))
+                else Image(
+                    painter = painterResource(Res.drawable.chat_send_glyph),
+                    contentDescription = null,
+                    modifier = Modifier.size(spacing.comfortable),
+                    colorFilter = ColorFilter.tint(if (canSend) colors.primaryActionContent else colors.textDisabled),
+                )
+            }
+        }
     }
 }
 

@@ -14,6 +14,9 @@
     <string name="point_detail_select_existing">Выбрать существующую тему</string>
     <string name="point_detail_custom_label">Название темы</string>
     <string name="point_detail_network">Проверьте подключение к сети и попробуйте ещё раз.</string>
+    <string name="point_detail_unavailable">Не удалось загрузить точку. Попробуйте ещё раз.</string>
+    <string name="point_detail_action_unavailable">Не удалось выполнить действие. Попробуйте ещё раз.</string>
+    <string name="point_detail_topics_unavailable">Темы временно недоступны. Попробуйте ещё раз.</string>
     <string name="point_detail_session">Войдите в аккаунт снова, чтобы продолжить.</string>
     <string name="point_detail_duplicate">Такая тема уже существует. Обновите карточку точки.</string>
     <string name="point_detail_invalid_topic">Введите название от 1 до 40 символов.</string>

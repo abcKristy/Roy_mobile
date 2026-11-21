@@ -41,6 +41,7 @@ import roy.shared.generated.resources.chat_search_empty
 import roy.shared.generated.resources.chat_search_field
 import roy.shared.generated.resources.chat_search_more
 import roy.shared.generated.resources.chat_search_working
+import roy.shared.generated.resources.chat_search_unavailable
 
 @Composable
 internal fun ChatSearchSheet(
@@ -89,7 +90,7 @@ internal fun ChatSearchSheet(
                         when {
                             state.isLoading -> LoadingState(LoadingMode.Inline, stringResource(Res.string.chat_search_working))
                             state.issue != null && state.issue != TopicChatIssue.SearchQuery -> ErrorState(
-                                stringResource(state.issue.stringResource), true,
+                                stringResource(if (state.issue == TopicChatIssue.Unavailable) Res.string.chat_search_unavailable else state.issue.stringResource), true,
                                 { eventHandler(if (state.nextCursor == null) TopicChatViewEvent.OnSearchSubmitted else TopicChatViewEvent.OnSearchMore) },
                             )
                             state.hasSearched && state.results.isEmpty() -> BasicText(

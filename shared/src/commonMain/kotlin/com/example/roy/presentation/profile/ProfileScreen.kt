@@ -41,5 +41,6 @@ internal fun ProfileScreen(
         }
     }
     ProfileView(viewState, eventHandler, if (policyOpenFailed) stringResource(Res.string.auth_policy_open_error) else null)
+    viewState.editor?.takeIf { viewState.dialog == null }?.let { ProfileEditorDialog(viewState, it, eventHandler) }
     viewState.dialog?.let { ProfileConfirmation(viewState, it, eventHandler) }
 }

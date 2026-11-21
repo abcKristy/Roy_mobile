@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -57,7 +58,7 @@ internal fun MainTabs(selectedTab: MainTab, onTabSelected: (MainTab) -> Unit, mo
         modifier = modifier
             .fillMaxWidth()
             .background(colors.surfaceElevated)
-            .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .heightIn(min = 80.dp)
             .selectableGroup()
             .padding(horizontal = dimensions.spacing.small, vertical = 6.dp),
@@ -110,6 +111,9 @@ private fun MainTabItem(tab: MainTab, isSelected: Boolean, onClick: () -> Unit, 
         )
         BasicText(
             text = title,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             style = RoyTheme.typography.caption.copy(
                 color = if (isSelected) colors.textPrimary else colors.textSecondary,
                 textAlign = TextAlign.Center,

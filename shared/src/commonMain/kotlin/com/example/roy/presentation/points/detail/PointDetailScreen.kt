@@ -14,6 +14,7 @@ import roy.shared.generated.resources.feedback_retry
 import roy.shared.generated.resources.map_detail_loading
 import roy.shared.generated.resources.map_point_gone
 import roy.shared.generated.resources.point_detail_add
+import roy.shared.generated.resources.point_detail_action_unavailable
 import roy.shared.generated.resources.point_detail_cancel
 import roy.shared.generated.resources.point_detail_custom_label
 import roy.shared.generated.resources.point_detail_description
@@ -30,9 +31,10 @@ import roy.shared.generated.resources.point_detail_people
 import roy.shared.generated.resources.point_detail_select_existing
 import roy.shared.generated.resources.point_detail_session
 import roy.shared.generated.resources.point_detail_to_map
+import roy.shared.generated.resources.point_detail_topics_unavailable
+import roy.shared.generated.resources.point_detail_unavailable
 import roy.shared.generated.resources.protected_back
 import roy.shared.generated.resources.protected_open_chat
-import roy.shared.generated.resources.protected_unavailable
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -99,15 +101,21 @@ internal fun pointDetailStrings(viewState: PointDetailState) = PointDetailString
     selectExisting = stringResource(Res.string.point_detail_select_existing),
     existing = stringResource(Res.string.point_detail_existing),
     customLabel = stringResource(Res.string.point_detail_custom_label),
-    error = viewState.error?.displayText(),
-    sheetError = viewState.sheetError?.displayText(),
+    error = viewState.error?.let {
+        if (it == PointDetailError.Unavailable && viewState.point == null) {
+            stringResource(Res.string.point_detail_unavailable)
+        } else it.displayText()
+    },
+    sheetError = viewState.sheetError?.let {
+        if (it == PointDetailError.Unavailable) stringResource(Res.string.point_detail_topics_unavailable) else it.displayText()
+    },
 )
 
 @Composable
 private fun PointDetailError.displayText() = stringResource(
     when (this) {
         PointDetailError.Network -> Res.string.point_detail_network
-        PointDetailError.Unavailable -> Res.string.protected_unavailable
+        PointDetailError.Unavailable -> Res.string.point_detail_action_unavailable
         PointDetailError.Session -> Res.string.point_detail_session
         PointDetailError.Duplicate -> Res.string.point_detail_duplicate
         PointDetailError.InvalidTopic -> Res.string.point_detail_invalid_topic

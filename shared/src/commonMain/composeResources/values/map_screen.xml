@@ -1,4 +1,5 @@
 <resources>
+    <string name="map_places_nearby">Места для встреч</string>
     <string name="map_single_pin_label">%1$s, %2$s</string>
     <string name="map_loading">Загружаем точки</string>
     <string name="map_empty">На этом участке пока нет точек</string>
@@ -16,10 +17,5 @@
     <string name="map_close">Закрыть</string>
     <string name="map_reset_filter">Сбросить фильтр</string>
     <string name="map_retry">Повторить</string>
-    <plurals name="map_people">
-        <item quantity="one">%1$d человек</item>
-        <item quantity="few">%1$d человека</item>
-        <item quantity="many">%1$d человек</item>
-        <item quantity="other">%1$d человек</item>
-    </plurals>
+    <string name="map_people">Участников: %1$d</string>
 </resources>

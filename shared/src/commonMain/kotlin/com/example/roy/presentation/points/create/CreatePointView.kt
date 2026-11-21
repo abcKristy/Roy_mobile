@@ -3,6 +3,8 @@ package com.example.roy.presentation.points.create
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,10 +12,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.RoyScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.fields.RoyTextField
@@ -74,21 +80,23 @@ internal fun CreatePointView(
     val canLeave = !viewState.isSubmitting && !viewState.isCreated
     val isEditable = canLeave && !viewState.hasUncertainAttempt
     Column(
-        modifier = Modifier.fillMaxSize().background(RoyTheme.colors.surface).imePadding()
-            .padding(horizontal = theme.spacing.medium),
+        modifier = Modifier.fillMaxSize().background(RoyTheme.colors.background).imePadding()
+            .padding(horizontal = theme.spacing.comfortable),
     ) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(vertical = theme.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(theme.spacing.large),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(theme.spacing.extraSmall)) {
-                CreatePointHeading(text.title)
-                CreatePointBody(text.coordinates)
-            }
-            QuotaOverview(viewState, text, isEditable, eventHandler)
-            TopicOptions(viewState, text, isEditable, eventHandler)
+            RoyScreenHeader(
+                title = text.title,
+                onBack = if (canLeave) ({ eventHandler(CreatePointViewEvent.OnClose) }) else null,
+                backLabel = text.close,
+            )
             AddressOverview(viewState, text, isEditable, eventHandler)
+            TopicOptions(viewState, text, isEditable, eventHandler)
+            QuotaOverview(viewState, text, isEditable, eventHandler)
+            CreatePointBody(text.coordinates)
         }
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = theme.spacing.small),
@@ -101,12 +109,6 @@ internal fun CreatePointView(
                 modifier = Modifier.fillMaxWidth(),
                 isEnabled = viewState.canPublish,
                 isSubmitting = viewState.isSubmitting,
-            )
-            TertiaryButton(
-                label = text.close,
-                onClick = { eventHandler(CreatePointViewEvent.OnClose) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = canLeave,
             )
         }
     }
@@ -188,16 +190,27 @@ private fun CreateTopicOption(
 ) {
     val theme = RoyTheme.dimensions
     val colors = RoyTheme.colors
-    val shape = RoundedCornerShape(theme.radii.medium)
-    BasicText(
-        text = label,
+    val shape = RoundedCornerShape(theme.radii.button)
+    Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = theme.minimumTouchTarget)
             .background(if (isSelected) colors.surfaceElevated else colors.surface, shape)
             .border(if (isSelected) 2.dp else 1.dp, if (isSelected) colors.accent else colors.outline, shape)
             .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = theme.spacing.medium, vertical = theme.spacing.compact),
-        style = RoyTheme.typography.body.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
-    )
+        horizontalArrangement = Arrangement.spacedBy(theme.spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            label, Modifier.weight(1f),
+            style = RoyTheme.typography.headingSmall.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
+        )
+        Box(
+            Modifier.size(theme.iconSize).border(2.dp, if (isEnabled) colors.textPrimary else colors.textDisabled, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isSelected) Box(Modifier.size(theme.spacing.compact).background(colors.textPrimary, CircleShape))
+        }
+    }
 }
 
 @Composable

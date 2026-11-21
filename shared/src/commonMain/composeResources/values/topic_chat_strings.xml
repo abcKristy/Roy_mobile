@@ -1,4 +1,6 @@
 <resources>
+    <string name="chat_actions">Ещё</string>
+    <string name="chat_actions_hide">Скрыть</string>
     <string name="chat_title">Чат</string>
     <string name="chat_empty">Пока нет сообщений</string>
     <string name="chat_history_loading">Загружаем сообщения</string>
@@ -15,6 +17,7 @@
     <string name="chat_search_empty">Ничего не найдено</string>
     <string name="chat_search_more">Показать ещё результаты</string>
     <string name="chat_search_working">Ищем сообщения</string>
+    <string name="chat_search_unavailable">Не удалось выполнить поиск. Повторите попытку.</string>
     <string name="chat_author_deleted">Удалённый пользователь</string>
     <string name="chat_message_report">Пожаловаться</string>
     <string name="chat_system_default">Событие чата</string>

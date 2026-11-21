@@ -1,18 +1,27 @@
 package com.example.roy.presentation.chat
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.theme.RoyTheme
 import com.example.roy.presentation.meetings.meetingCancelReasonResource
 import com.example.roy.presentation.core.formatLocalDateTime
@@ -77,20 +86,39 @@ internal fun TopicChatMessageCard(
     val authorId = author?.id
     val own = authorId != null && authorId == currentUserId
     val label = if (authorId == null) stringResource(Res.string.chat_author_deleted) else requireNotNull(author).displayName
-    Box(
+    val canReport = isReportEnabled && authorId != null && !own
+    val reportLabel = stringResource(Res.string.chat_message_report)
+    val report = { eventHandler(TopicChatViewEvent.OnReportRequested(message.id)) }
+    val interaction = if (canReport) Modifier
+        .pointerInput(message.id) { detectTapGestures(onLongPress = { report() }) }
+        .semantics {
+            customActions = listOf(CustomAccessibilityAction(reportLabel) { report(); true })
+        } else Modifier
+    val radii = RoyTheme.dimensions.radii
+    val bubble = RoundedCornerShape(
+        topStart = radii.button, topEnd = radii.button,
+        bottomEnd = if (own) radii.small else radii.button,
+        bottomStart = if (own) radii.button else radii.small,
+    )
+    val contentColor = if (own) colors.primaryActionContent else colors.textPrimary
+    BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = if (own) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
-        RoyCard(Modifier.fillMaxWidth(0.92f)) {
-            BasicText(label, style = typography.bodySmall.copy(color = colors.textSecondary))
-            BasicText(message.text.orEmpty(), style = typography.body.copy(color = colors.textPrimary))
-            MessageTime(message)
-            if (isReportEnabled && authorId != null && !own) {
-                TertiaryButton(
-                    label = stringResource(Res.string.chat_message_report),
-                    onClick = { eventHandler(TopicChatViewEvent.OnReportRequested(message.id)) },
-                )
-            }
+        Column(
+            modifier = Modifier.widthIn(max = maxWidth * 0.86f)
+                .background(if (own) colors.pin else colors.surface, bubble)
+                .then(if (own) Modifier else Modifier.border(Dp.Hairline, colors.outline, bubble))
+                .then(interaction)
+                .padding(horizontal = spacing.compact, vertical = spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+        ) {
+            if (!own) BasicText(label, style = typography.caption.copy(color = colors.textSecondary))
+            BasicText(message.text.orEmpty(), style = typography.bodySmall.copy(color = contentColor))
+            BasicText(
+                formatLocalDateTime(message.createdAt),
+                style = typography.caption.copy(color = if (own) contentColor else colors.textSecondary),
+            )
         }
     }
 }

@@ -2,6 +2,7 @@ package com.example.roy.presentation.shell
 
 import androidx.compose.runtime.Composable
 import com.example.roy.MeetingNotificationTarget
+import com.example.roy.AppRuntimeViewModel
 import com.example.roy.domain.auth.AuthResult
 import roy.shared.generated.resources.notifications_target_unavailable
 import androidx.compose.runtime.DisposableEffect
@@ -110,6 +111,7 @@ internal fun RoyRootScreen(
     chatWriter: ChatWriteRepository,
     chatList: ChatListOperations,
     chatRealtime: ChatRealtimeClient,
+    runtime: AppRuntimeViewModel,
     meetings: MeetingRepository,
     meetingAvatarsForScope: (Long) -> MeetingVoterAvatarLoader,
     connectivity: Flow<Boolean>,
@@ -137,6 +139,10 @@ internal fun RoyRootScreen(
     DisposableEffect(chatsOwner) { onDispose { chatsOwner.viewModelStore.clear() } }
     val listModel = activeChatScope?.let { scopeId ->
         viewModel(viewModelStoreOwner = chatsOwner) { ChatListViewModel(scopeId, chatList, offlineCache, session, connectivity) }
+    }
+    DisposableEffect(runtime, listModel) {
+        val unbind = runtime.bindChatListRefresh { listModel?.handleEvent(ChatListViewEvent.OnRefresh) }
+        onDispose { unbind() }
     }
     val notificationModel = activeChatScope?.let { scopeId ->
         viewModel(viewModelStoreOwner = chatsOwner) {
@@ -302,7 +308,6 @@ internal fun RoyRootScreen(
 
     RoyShellLayout(
         snackbar = snackbar,
-        showTitle = backStackEntry?.destination?.hasRoute<RoyRoute.TopicChat>() != true,
         tabs = {
             val destination = backStackEntry?.destination
             if (destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
@@ -376,7 +381,7 @@ internal fun RoyRootScreen(
                 pointDetails = { route ->
                     val scopeId = (sessionStatus as? SessionStatus.Active)?.scopeId
                     val detailModel = viewModel(key = "detail/" + route.pointId + "/" + (scopeId ?: "guest")) {
-                        PointDetailViewModel(route.pointId, route.topicId, scopeId, route.offerAddTopic, pointDetails)
+                        PointDetailViewModel(route.pointId, route.topicId, scopeId, route.offerAddTopic, pointDetails, connectivity)
                     }
                     fun isCurrentDetail(): Boolean {
                         val entry = navController.currentBackStackEntry
@@ -426,7 +431,7 @@ internal fun RoyRootScreen(
                                 route.scopeId, route.pointId, route.topicId, route.chatId, session, chatHistory,
                                 pointDetails, ChatReadCursor(route.scopeId, route.chatId, chatList), chatWriter,
                                 { chatRealtime.events(route.scopeId, route.chatId) }, connectivity,
-                                { listModel?.handleEvent(ChatListViewEvent.OnRefresh) },
+                                runtime::requestChatListRefresh,
                                 meetingModel::onRealtimeChange,
                                 offlineCache,
                             )

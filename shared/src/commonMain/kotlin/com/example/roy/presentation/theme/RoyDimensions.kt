@@ -39,7 +39,7 @@ class RoyDimensions internal constructor() {
     val radii: RoyRadii = RoyRadii()
     val minimumTouchTarget: Dp = 48.dp
     val buttonMinHeight: Dp = 52.dp
-    val textFieldMinHeight: Dp = 76.dp
+    val textFieldMinHeight: Dp = 64.dp
     val iconSize: Dp = 24.dp
     val avatarSmall: Dp = 32.dp
     val avatarMedium: Dp = 48.dp

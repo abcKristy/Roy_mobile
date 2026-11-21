@@ -4,7 +4,7 @@
     <string name="feedback_error_title">Не удалось загрузить</string>
     <string name="feedback_retry">Повторить</string>
     <string name="empty_chats_title">Пока нет чатов</string>
-    <string name="empty_chats_body">Чаты появятся после встречи</string>
+    <string name="empty_chats_body">Присоединитесь к теме на карте, чтобы начать общение</string>
     <string name="empty_chats_open_map">На карту</string>
     <string name="tab_profile">Профиль</string>
     <string name="tab_map">Карта</string>
@@ -24,6 +24,7 @@
     <string name="auth_switch_register">Нет аккаунта? Зарегистрироваться</string>
     <string name="auth_return_login">Вернуться ко входу</string>
     <string name="auth_consent">Согласие с политикой конфиденциальности</string>
+    <string name="auth_consent_intro">Я соглашаюсь с условиями</string>
     <string name="auth_policy">Политика конфиденциальности</string>
     <string name="auth_policy_loading">Загружаем политику…</string>
     <string name="auth_policy_retry">Политика недоступна. Повторить</string>

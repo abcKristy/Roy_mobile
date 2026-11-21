@@ -59,6 +59,7 @@ import roy.shared.generated.resources.meetings_overlap_body
 import roy.shared.generated.resources.meetings_overlap_continue
 import roy.shared.generated.resources.meetings_overlap_title
 import roy.shared.generated.resources.meetings_pinned
+import roy.shared.generated.resources.meetings_refresh_list
 import roy.shared.generated.resources.meetings_title
 import roy.shared.generated.resources.meetings_voters
 import roy.shared.generated.resources.meetings_voters_empty
@@ -195,6 +196,14 @@ private fun MeetingListSheet(viewState: MeetingViewState, eventHandler: (Meeting
                 val issue = viewState.issue
                 when {
                     viewState.isLoading -> LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_loading))
+                    issue == MeetingIssue.Unavailable -> Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+                        MeetingIssueText(issue)
+                        SecondaryButton(
+                            text = stringResource(Res.string.meetings_refresh_list),
+                            onClick = { eventHandler(MeetingViewEvent.OnRefresh) },
+                            isEnabled = viewState.isOnline && !isBusy && !viewState.isLoading,
+                        )
+                    }
                     issue != null && (issue == MeetingIssue.InvalidCursor ||
                         (issue != MeetingIssue.Cancelled && history.isEmpty() && pinned == null)) ->
                         ErrorState(stringResource(issue.resource), viewState.isOnline, { eventHandler(MeetingViewEvent.OnRefresh) })
@@ -242,7 +251,9 @@ private fun MeetingVotersSheet(
                     }
                 }
             }
-            item(key = "voter-footer") {
+            // Do not carry the initial status row's scroll anchor below the first page.
+            // Once voters exist, keep their keys and the footer stable across appends.
+            item(key = if (state.voters.isEmpty()) "voter-initial-status" else "voter-footer") {
                 val issue = state.votersIssue
                 when {
                     state.isLoadingVoters -> LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_voters_loading))
@@ -311,18 +322,18 @@ private fun MeetingOverlapDialog(
         isDismissEnabled = !isSubmitting,
         dismissLabel = stringResource(Res.string.point_detail_cancel),
     ) {
-        MeetingBody(stringResource(Res.string.meetings_overlap_body))
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
+            item { MeetingBody(stringResource(Res.string.meetings_overlap_body)) }
             items(conflicts, key = { it.bookingId }) { conflict ->
                 RoyCard(Modifier.fillMaxWidth()) {
                     MeetingBody(meetingInterval(conflict.startsAt, conflict.endsAt))
                 }
             }
+            state.issue?.let { issue -> item { MeetingIssueText(issue) } }
         }
-        state.issue?.let { MeetingIssueText(it) }
         PrimaryButton(
             text = stringResource(Res.string.meetings_overlap_continue),
             onClick = { eventHandler(MeetingViewEvent.OnOverlapConfirmed) },

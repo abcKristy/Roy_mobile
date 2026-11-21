@@ -23,6 +23,10 @@ private fun MapViewLightPreview() = MapViewPreview(dark = false)
 @Composable
 private fun MapViewDarkPreview() = MapViewPreview(dark = true)
 
+@Preview(name = "Compact large text", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun MapLargeTextPreview() = MapViewPreview(dark = false)
+
 @Composable
 private fun MapViewPreview(dark: Boolean) {
     RoyTheme(darkTheme = dark) {

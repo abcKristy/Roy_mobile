@@ -25,7 +25,7 @@ class RoyTypography internal constructor(fontFamily: FontFamily) {
         )
 
     val display: TextStyle = style(40, 48, FontWeight.SemiBold, fontFamily)
-    val headingLarge: TextStyle = style(32, 40, FontWeight.SemiBold, fontFamily)
+    val headingLarge: TextStyle = style(28, 36, FontWeight.SemiBold, fontFamily)
     val headingMedium: TextStyle = style(24, 32, FontWeight.SemiBold, fontFamily)
     val headingSmall: TextStyle = style(20, 28, FontWeight.Medium, fontFamily)
     val body: TextStyle = style(16, 24, FontWeight.Normal, fontFamily)

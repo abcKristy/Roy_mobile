@@ -29,7 +29,7 @@ internal fun AuthLoginPreviewPaired() {
     }
 }
 
-@Preview(name = "Registration light")
+@Preview(name = "Registration light", fontScale = 2f)
 @Composable
 internal fun AuthRegistrationPreviewPaired() {
     RoyTheme(darkTheme = false) {

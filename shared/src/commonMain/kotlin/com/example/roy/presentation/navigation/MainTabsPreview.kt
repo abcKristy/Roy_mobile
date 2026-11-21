@@ -29,6 +29,18 @@ fun RoyTabsDarkPreview() {
     RoyTheme(darkTheme = true) { TabsPreviewContent() }
 }
 
+@Preview(name = "Tabs compact light", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun RoyTabsCompactLightPreview() {
+    RoyTheme(darkTheme = false) { TabsPreviewContent() }
+}
+
+@Preview(name = "Tabs compact dark", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun RoyTabsCompactDarkPreview() {
+    RoyTheme(darkTheme = true) { TabsPreviewContent() }
+}
+
 @Composable
 private fun TabsPreviewContent() {
     var selected by remember { mutableStateOf(MainTab.Map) }

@@ -2,6 +2,7 @@ package com.example.roy.presentation.meetings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -112,6 +114,41 @@ private fun MeetingDurationOption(label: String, isSelected: Boolean, isEnabled:
 }
 
 @Composable
+private fun MeetingDateTimeField(
+    value: String,
+    label: String,
+    onValueChange: (String) -> Unit,
+    errorText: String?,
+    isEnabled: Boolean,
+    chooseLabel: String,
+    isChooseEnabled: Boolean,
+    onChoose: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < 360.dp && LocalDensity.current.fontScale >= 1.5f
+        val chooseAction: @Composable () -> Unit = {
+            TertiaryButton(
+                label = if (stacked) chooseLabel else stringResource(Res.string.meetings_choose),
+                onClick = onChoose,
+                modifier = Modifier.semantics { contentDescription = chooseLabel },
+                isEnabled = isChooseEnabled,
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+            RoyTextField(
+                value = value,
+                label = label,
+                onValueChange = onValueChange,
+                errorText = errorText,
+                isEnabled = isEnabled,
+                trailingContent = if (stacked) null else chooseAction,
+            )
+            if (stacked) chooseAction()
+        }
+    }
+}
+
+@Composable
 private fun MeetingDateTimeFields(
     draft: MeetingDraft,
     isEnabled: Boolean,
@@ -125,35 +162,25 @@ private fun MeetingDateTimeFields(
     val chooseTime = stringResource(Res.string.meetings_choose_time)
     val dateValue = draft.date.asCalendarValue() ?: initialDate
     val timeValue = draft.time.asClockValue() ?: initialTime
-    RoyTextField(
+    MeetingDateTimeField(
         value = draft.date,
         label = stringResource(Res.string.meetings_date),
         onValueChange = { eventHandler(MeetingViewEvent.OnDateChanged(it)) },
         errorText = draft.dateIssue?.let { stringResource(it.resource) },
         isEnabled = isEnabled,
-        trailingContent = {
-            TertiaryButton(
-                label = stringResource(Res.string.meetings_choose),
-                onClick = { datePicker = dateValue },
-                modifier = Modifier.semantics { contentDescription = chooseDate },
-                isEnabled = isEnabled && dateValue != null,
-            )
-        },
+        chooseLabel = chooseDate,
+        isChooseEnabled = isEnabled && dateValue != null,
+        onChoose = { datePicker = dateValue },
     )
-    RoyTextField(
+    MeetingDateTimeField(
         value = draft.time,
         label = stringResource(Res.string.meetings_time),
         onValueChange = { eventHandler(MeetingViewEvent.OnTimeChanged(it)) },
         errorText = draft.timeIssue?.let { stringResource(it.resource) },
         isEnabled = isEnabled,
-        trailingContent = {
-            TertiaryButton(
-                label = stringResource(Res.string.meetings_choose),
-                onClick = { timePicker = timeValue },
-                modifier = Modifier.semantics { contentDescription = chooseTime },
-                isEnabled = isEnabled && timeValue != null,
-            )
-        },
+        chooseLabel = chooseTime,
+        isChooseEnabled = isEnabled && timeValue != null,
+        onChoose = { timePicker = timeValue },
     )
     datePicker?.let { value ->
         MeetingValueDialog(

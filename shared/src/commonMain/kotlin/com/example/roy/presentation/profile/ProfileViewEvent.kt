@@ -5,6 +5,8 @@ import com.example.roy.domain.profile.PickImageResult
 internal sealed class ProfileViewEvent {
     data object OnNotificationsRequested : ProfileViewEvent()
     data object OnNotificationSettingsRequested : ProfileViewEvent()
+    data class OnEditorOpened(val editor: ProfileEditor) : ProfileViewEvent()
+    data object OnEditorDismissed : ProfileViewEvent()
     data object OnLoad : ProfileViewEvent()
     data object OnScreenClosed : ProfileViewEvent()
     data class OnNameChanged(val value: String) : ProfileViewEvent()

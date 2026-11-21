@@ -35,10 +35,11 @@ import roy.shared.generated.resources.offline_no_cache
 @Composable
 internal fun MapFeedback(state: MapViewState, eventHandler: (MapViewEvent) -> Unit) {
     if (!state.isOnline || state.isUsingCache) {
-        OfflineStatus(state.fetchedAt)
-        MapStatus(stringResource(Res.string.offline_no_basemap), null, eventHandler)
         if (state.viewport is ViewportContent.Failed && state.fetchedAt == null) {
             MapStatus(stringResource(Res.string.offline_no_cache), MapViewEvent.OnRetryViewport, eventHandler)
+        } else {
+            OfflineStatus(state.fetchedAt)
+            MapStatus(stringResource(Res.string.offline_no_basemap), null, eventHandler)
         }
         return
     }

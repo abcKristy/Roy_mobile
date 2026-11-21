@@ -10,6 +10,7 @@ internal data class PointDetailState(
     val selectedTopicId: String? = null,
     val memberChatIds: Set<String> = emptySet(),
     val isAuthorized: Boolean = false,
+    val isOnline: Boolean = true,
     val isMembershipKnown: Boolean = false,
     val isLoading: Boolean = true,
     val isGone: Boolean = false,

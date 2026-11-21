@@ -2,6 +2,7 @@ package com.example.roy.presentation.chat
 
 internal sealed class TopicChatViewEvent {
     data object OnBack : TopicChatViewEvent()
+    data object OnToggleActions : TopicChatViewEvent()
     data object OnResume : TopicChatViewEvent()
     data object OnPause : TopicChatViewEvent()
     data object OnRetry : TopicChatViewEvent()

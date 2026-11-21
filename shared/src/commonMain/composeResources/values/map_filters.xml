@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="map_filter_title">Фильтры карты</string>
+    <string name="map_filter_short">Фильтры</string>
+    <string name="map_filter_short_active">Фильтры включены</string>
     <string name="map_filter_active">Фильтр активен</string>
     <string name="map_filter_inactive">Фильтр выключен</string>
     <string name="map_filter_people">Участники темы</string>

@@ -6,6 +6,7 @@
     <string name="meetings_empty">Предложений о встрече пока нет.</string>
     <string name="meetings_history_empty">Других предложений пока нет.</string>
     <string name="meetings_more">Показать ещё предложения</string>
+    <string name="meetings_refresh_list">Обновить список</string>
     <string name="meetings_pending">Сохраняем изменения</string>
     <string name="meetings_loading">Загружаем встречи</string>
     <string name="meetings_detail">Предложение о встрече</string>

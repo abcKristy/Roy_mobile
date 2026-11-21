@@ -1,11 +1,15 @@
 package com.example.roy.presentation.profile
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -34,8 +39,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
+import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -53,6 +61,14 @@ import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_logout
 import roy.shared.generated.resources.auth_network
+import roy.shared.generated.resources.profile_edit
+import roy.shared.generated.resources.profile_edit_hint
+import roy.shared.generated.resources.profile_intro
+import roy.shared.generated.resources.profile_notifications_hint
+import roy.shared.generated.resources.profile_notification_settings_hint
+import roy.shared.generated.resources.profile_settings_heading
+import roy.shared.generated.resources.profile_security_hint
+import roy.shared.generated.resources.profile_close
 import roy.shared.generated.resources.profile_access_denied
 import roy.shared.generated.resources.profile_age
 import roy.shared.generated.resources.profile_avatar_removed
@@ -102,10 +118,14 @@ internal fun ProfileView(
 ) {
     val spacing = RoyTheme.dimensions.spacing
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(spacing.comfortable),
+        Modifier.fillMaxSize().background(RoyTheme.colors.background)
+            .verticalScroll(rememberScrollState()).imePadding().padding(spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
-        ProfileHeading(stringResource(Res.string.tab_profile))
+        RoyScreenHeader(
+            title = stringResource(Res.string.tab_profile),
+            subtitle = stringResource(Res.string.profile_intro),
+        )
         val user = viewState.user
         if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
         if (viewState.isCached) ProfileText(stringResource(Res.string.profile_cached))
@@ -116,56 +136,42 @@ internal fun ProfileView(
             ErrorState(stringResource(viewState.error.resource), viewState.isOnline, { eventHandler(ProfileViewEvent.OnLoad) })
         }
         if (user != null) {
-            ProfileAvatarImage(user.displayName, viewState.avatar)
-            SecondaryButton(
-                stringResource(Res.string.profile_pick_photo),
-                { eventHandler(ProfileViewEvent.OnPickAvatarRequested) },
-                isEnabled = viewState.canSubmit,
-            )
-            if (viewState.operation == ProfileOperation.Avatar) {
-                LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_photo))
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().padding(vertical = spacing.medium),
+            ) {
+                if (maxWidth < 360.dp && LocalDensity.current.fontScale >= 1.5f) {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
+                        ProfileAvatarImage(user.displayName, viewState.avatar)
+                        ProfileIdentityText(user, Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ProfileAvatarImage(user.displayName, viewState.avatar)
+                        ProfileIdentityText(user, Modifier.weight(1f))
+                    }
+                }
             }
-            if (viewState.hasAvatar) TertiaryButton(
-                stringResource(Res.string.profile_remove_photo),
-                { eventHandler(ProfileViewEvent.OnDeleteAvatarRequested) },
-                isEnabled = viewState.canSubmit,
-            )
-            viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Avatar && viewState.dialog == null }
-                ?.let { ProfileText(stringResource(it.resource), live = true) }
-            RoyTextField(
-                viewState.nameDraft, stringResource(Res.string.profile_name), { eventHandler(ProfileViewEvent.OnNameChanged(it)) },
-                errorText = viewState.errorTextFor(ProfileOperation.Name) ?: if (viewState.isNameInvalid) {
-                    stringResource(Res.string.profile_invalid_name)
-                } else null,
-                isEnabled = viewState.canSubmit,
-            )
-            PrimaryButton(
-                stringResource(Res.string.profile_save_name), { eventHandler(ProfileViewEvent.OnSaveName) },
-                isEnabled = viewState.canSaveName, isSubmitting = viewState.operation == ProfileOperation.Name,
-            )
-            ProfileText(stringResource(Res.string.profile_phone, user.phone))
-            ProfileText(stringResource(Res.string.profile_age, user.ageYears))
-            TertiaryButton(stringResource(Res.string.profile_notifications), { eventHandler(ProfileViewEvent.OnNotificationsRequested) })
-            TertiaryButton(stringResource(Res.string.profile_notification_settings), { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) })
-            ProfileHeading(stringResource(Res.string.profile_password_heading))
-            ProfilePassword(
-                viewState.currentPassword, stringResource(Res.string.profile_current_password),
-                viewState.canSubmit,
-                viewState.errorTextFor(ProfileOperation.Password, ProfileProblem.InvalidCurrentPassword),
-            ) { eventHandler(ProfileViewEvent.OnCurrentPasswordChanged(it)) }
-            ProfilePassword(
-                viewState.newPassword, stringResource(Res.string.profile_new_password),
-                viewState.canSubmit,
-                viewState.errorTextFor(ProfileOperation.Password, ProfileProblem.InvalidNewPassword),
-            ) { eventHandler(ProfileViewEvent.OnNewPasswordChanged(it)) }
-            ProfileText(stringResource(Res.string.profile_new_password_length))
-            PrimaryButton(
-                stringResource(Res.string.profile_change_password), { eventHandler(ProfileViewEvent.OnChangePasswordSubmitted) },
-                isEnabled = viewState.canChangePassword, isSubmitting = viewState.operation == ProfileOperation.Password,
-            )
+            ProfileAction(
+                stringResource(Res.string.profile_edit), stringResource(Res.string.profile_edit_hint),
+                viewState.canEdit,
+            ) { eventHandler(ProfileViewEvent.OnEditorOpened(ProfileEditor.Identity)) }
+            ProfileAction(
+                stringResource(Res.string.profile_notifications), stringResource(Res.string.profile_notifications_hint),
+            ) { eventHandler(ProfileViewEvent.OnNotificationsRequested) }
+            ProfileHeading(stringResource(Res.string.profile_settings_heading))
+            ProfileAction(
+                stringResource(Res.string.profile_notification_settings), stringResource(Res.string.profile_notification_settings_hint),
+            ) { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) }
+            ProfileAction(
+                stringResource(Res.string.profile_password_heading), stringResource(Res.string.profile_security_hint),
+                viewState.canEdit,
+            ) { eventHandler(ProfileViewEvent.OnEditorOpened(ProfileEditor.Password)) }
             val error = viewState.error
             if (error != null && viewState.dialog == null &&
-                viewState.failedOperation !in setOf(ProfileOperation.Load, ProfileOperation.Name, ProfileOperation.Avatar) &&
+                viewState.failedOperation !in setOf(ProfileOperation.Load, ProfileOperation.Name, ProfileOperation.Avatar, ProfileOperation.Password) &&
                 (viewState.failedOperation != ProfileOperation.Password ||
                     error !in setOf(ProfileProblem.InvalidCurrentPassword, ProfileProblem.InvalidNewPassword))) {
                 ProfileText(stringResource(error.resource), live = true)
@@ -207,6 +213,115 @@ internal fun ProfileView(
                 isEnabled = viewState.isOnline && viewState.operation == null,
                 isSubmitting = viewState.operation == ProfileOperation.Deletion,
             )
+        }
+    }
+}
+
+@Composable
+private fun ProfileIdentityText(user: AuthUser, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+        ProfileHeading(user.displayName)
+        ProfileText(stringResource(Res.string.profile_phone, user.phone))
+        ProfileText(stringResource(Res.string.profile_age, user.ageYears))
+    }
+}
+
+@Composable
+private fun ProfileAction(title: String, description: String, enabled: Boolean = true, onClick: () -> Unit) {
+    RoyCard(
+        modifier = Modifier.fillMaxWidth().border(
+            1.dp, RoyTheme.colors.outline, RoundedCornerShape(RoyTheme.dimensions.radii.card),
+        ),
+        onClick = onClick.takeIf { enabled },
+    ) {
+        BasicText(title, style = RoyTheme.typography.headingSmall.copy(
+            color = if (enabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled,
+        ))
+        ProfileText(description)
+    }
+}
+
+@Composable
+internal fun ProfileEditorDialog(
+    viewState: ProfileViewState,
+    editor: ProfileEditor,
+    eventHandler: (ProfileViewEvent) -> Unit,
+) {
+    val busy = viewState.operation != null || viewState.isPickerPending
+    val dismiss = { eventHandler(ProfileViewEvent.OnEditorDismissed) }
+    val dimensions = RoyTheme.dimensions
+    Dialog(onDismissRequest = dismiss, properties = DialogProperties(
+        dismissOnBackPress = !busy, dismissOnClickOutside = false,
+    )) {
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().imePadding()
+                .background(RoyTheme.colors.background, RoundedCornerShape(dimensions.radii.dialog))
+                .verticalScroll(rememberScrollState()).padding(dimensions.spacing.comfortable),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
+        ) {
+            RoyScreenHeader(
+                title = stringResource(if (editor == ProfileEditor.Identity) Res.string.tab_profile else Res.string.profile_password_heading),
+                subtitle = stringResource(if (editor == ProfileEditor.Identity) Res.string.profile_edit_hint else Res.string.profile_security_hint),
+            )
+            if (editor == ProfileEditor.Identity) {
+                viewState.user?.let { ProfileAvatarImage(it.displayName, viewState.avatar) }
+                SecondaryButton(
+                    stringResource(Res.string.profile_pick_photo),
+                    { eventHandler(ProfileViewEvent.OnPickAvatarRequested) },
+                    isEnabled = viewState.canSubmit,
+                )
+                if (viewState.operation == ProfileOperation.Avatar) {
+                    LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_photo))
+                }
+                if (viewState.hasAvatar) TertiaryButton(
+                    stringResource(Res.string.profile_remove_photo),
+                    { eventHandler(ProfileViewEvent.OnDeleteAvatarRequested) },
+                    isEnabled = viewState.canSubmit,
+                )
+                viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Avatar && viewState.dialog == null }
+                    ?.let { ProfileText(stringResource(it.resource), live = true) }
+                RoyTextField(
+                    viewState.nameDraft, stringResource(Res.string.profile_name), { eventHandler(ProfileViewEvent.OnNameChanged(it)) },
+                    errorText = viewState.errorTextFor(ProfileOperation.Name) ?: if (viewState.isNameInvalid) {
+                        stringResource(Res.string.profile_invalid_name)
+                    } else null,
+                    isEnabled = viewState.canSubmit,
+                )
+                PrimaryButton(
+                    stringResource(Res.string.profile_save_name), { eventHandler(ProfileViewEvent.OnSaveName) },
+                    isEnabled = viewState.canSaveName, isSubmitting = viewState.operation == ProfileOperation.Name,
+                )
+            } else {
+                ProfilePassword(
+                    viewState.currentPassword, stringResource(Res.string.profile_current_password),
+                    viewState.canSubmit,
+                    viewState.errorTextFor(ProfileOperation.Password, ProfileProblem.InvalidCurrentPassword),
+                ) { eventHandler(ProfileViewEvent.OnCurrentPasswordChanged(it)) }
+                ProfilePassword(
+                    viewState.newPassword, stringResource(Res.string.profile_new_password),
+                    viewState.canSubmit,
+                    viewState.errorTextFor(ProfileOperation.Password, ProfileProblem.InvalidNewPassword),
+                ) { eventHandler(ProfileViewEvent.OnNewPasswordChanged(it)) }
+                ProfileText(stringResource(Res.string.profile_new_password_length))
+                PrimaryButton(
+                    stringResource(Res.string.profile_change_password), { eventHandler(ProfileViewEvent.OnChangePasswordSubmitted) },
+                    isEnabled = viewState.canChangePassword, isSubmitting = viewState.operation == ProfileOperation.Password,
+                )
+                viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Password &&
+                    it != ProfileProblem.InvalidCurrentPassword && it != ProfileProblem.InvalidNewPassword
+                }?.let { ProfileText(stringResource(it.resource), live = true) }
+            }
+            viewState.notice?.let {
+                val message = when (it) {
+                    ProfileNotice.NameSaved -> Res.string.profile_name_saved
+                    ProfileNotice.AvatarSaved -> Res.string.profile_avatar_saved
+                    ProfileNotice.AvatarRemoved -> Res.string.profile_avatar_removed
+                    ProfileNotice.DeletionCheckAvailable -> null
+                }
+                if (message != null) ProfileText(stringResource(message), live = true)
+            }
+            if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
+            SecondaryButton(stringResource(Res.string.profile_close), dismiss, isEnabled = !busy)
         }
     }
 }
@@ -277,6 +392,8 @@ private fun ProfileDeletionStatus(viewState: ProfileViewState) {
     ProfileText(stringResource(message), live = true)
 }
 
+private val ProfileAvatarSize = 82.dp
+
 @Composable
 private fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?) {
     val image by produceState<ImageBitmap?>(null, avatar) {
@@ -287,7 +404,7 @@ private fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?) {
         }
     }
     val shape = CircleShape
-    val size = RoyTheme.dimensions.avatarMedium
+    val size = ProfileAvatarSize
     val bitmap = image
     if (bitmap != null) {
         Image(bitmap, stringResource(Res.string.profile_photo), Modifier.size(size).clip(shape), contentScale = ContentScale.Crop)

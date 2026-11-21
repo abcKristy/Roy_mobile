@@ -54,7 +54,7 @@ fun RoyTextField(
         !isEnabled -> colors.outline
         errorText != null -> colors.error
         isFocused -> colors.accent
-        else -> colors.outline
+        else -> colors.surface
     }
     val borderWidth = if (isEnabled && (isFocused || errorText != null)) 2.dp else 1.dp
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
@@ -83,7 +83,7 @@ fun RoyTextField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = dimensions.textFieldMinHeight)
-                        .background(if (isEnabled) colors.surfaceElevated else colors.surface, shape)
+                        .background(colors.surface, shape)
                         .border(borderWidth, borderColor, shape)
                         .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.small),
                     verticalAlignment = if (trailingContent == null) Alignment.Top else Alignment.CenterVertically,

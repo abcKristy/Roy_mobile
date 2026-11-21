@@ -5,7 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.map.Point
 import com.example.roy.domain.map.PointTopic
 import com.example.roy.domain.map.Position
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
 import kotlin.time.Instant
 
 @Preview
@@ -15,6 +15,10 @@ private fun PointDetailLightPreview() = DetailPreview(isDark = false)
 @Preview
 @Composable
 private fun PointDetailDarkPreview() = DetailPreview(isDark = true)
+
+@Preview(name = "Compact large text", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun PointDetailLargeTextPreview() = DetailPreview(isDark = false)
 
 @Composable
 private fun DetailPreview(isDark: Boolean) {
@@ -27,7 +31,7 @@ private fun DetailPreview(isDark: Boolean) {
             addressSource = "manual",
             peopleCount = 11,
             topics = listOf(
-                PointTopic("first", "other", "Шахматы", 8, "first-chat"),
+                PointTopic("first", "other", "Шахматы и настольные игры во дворе", 8, "first-chat"),
                 PointTopic("second", "football", "Футбол", 5, "second-chat"),
             ),
             createdAt = created,

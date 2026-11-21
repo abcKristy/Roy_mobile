@@ -29,6 +29,34 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
     @Test
+    fun dismissingEditorsClearsSecretsAndDiscardsOnlyUnsavedName() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            val model = fixture.model
+            model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            val user = model.viewState.value.user
+            model.handleEvent(ProfileViewEvent.OnEditorOpened(ProfileEditor.Identity))
+            assertEquals(ProfileEditor.Identity, model.viewState.value.editor)
+            model.handleEvent(ProfileViewEvent.OnNameChanged("Unsaved name"))
+            model.handleEvent(ProfileViewEvent.OnEditorDismissed)
+            assertEquals(user?.displayName, model.viewState.value.nameDraft)
+            assertEquals(user, model.viewState.value.user)
+            model.handleEvent(ProfileViewEvent.OnEditorOpened(ProfileEditor.Password))
+            model.handleEvent(ProfileViewEvent.OnCurrentPasswordChanged("fixture-current"))
+            model.handleEvent(ProfileViewEvent.OnNewPasswordChanged("fixture-new"))
+            model.handleEvent(ProfileViewEvent.OnEditorDismissed)
+            assertEquals(null, model.viewState.value.editor)
+            assertEquals("", model.viewState.value.currentPassword)
+            assertEquals("", model.viewState.value.newPassword)
+            assertEquals(user, model.viewState.value.user)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun notificationNavigationEmitsActionsOnlyForCurrentSession() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {

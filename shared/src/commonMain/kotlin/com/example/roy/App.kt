@@ -7,10 +7,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.data.auth.AuthHttpTransport
 import com.example.roy.data.chat.ChatHistoryRemoteDataSource
 import com.example.roy.data.chat.ChatListRemoteDataSource
-import com.example.roy.data.chat.ChatRealtimeClient
 import com.example.roy.data.chat.ChatWriteRemoteDataSource
 import com.example.roy.data.chat.createChatSocketTransport
 import com.example.roy.data.meetings.MeetingRemoteDataSource
@@ -38,8 +38,6 @@ import com.example.roy.presentation.theme.RoyTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
@@ -64,7 +62,11 @@ internal fun App(
     offlineCache: OfflineCache? = null,
 ) {
     val state by session.state.collectAsStateWithLifecycle()
-    val readyConnectivity = remember(session, connectivity) { MutableStateFlow(false) }
+    // Both platform shells keep session/origin stable for their root ViewModelStore.
+    val runtime = viewModel {
+        AppRuntimeViewModel(origin, session, connectivity, createChatSocketTransport())
+    }
+    val readyConnectivity = runtime.readyConnectivity
     val scope = rememberCoroutineScope()
     val chatHistory = remember(origin, transport) { ChatHistoryRemoteDataSource(origin, transport) }
     val chatWriter = remember(origin, transport) { ChatWriteRemoteDataSource(origin, transport) }
@@ -78,16 +80,8 @@ internal fun App(
     val chatList = remember(origin, transport, session) {
         ChatListOperations(session, ChatListRemoteDataSource(origin, transport))
     }
-    val chatRealtime = remember(origin, session, scope) {
-        ChatRealtimeClient(origin, createChatSocketTransport(), session, scope)
-    }
+    val chatRealtime = runtime.chatRealtime
     LaunchedEffect(session) { session.restore() }
-    LaunchedEffect(session, connectivity) {
-        connectivity.collectLatest { online ->
-            session.setOnline(online)
-            readyConnectivity.value = online
-        }
-    }
     LaunchedEffect(session, state) {
         if (state is SessionStatus.Active && readyConnectivity.value) session.setOnline(true)
     }
@@ -117,7 +111,7 @@ internal fun App(
             } else null
             RoyRootScreen(
                 session, points, location, current, continuation, createPoints, pointDetails, filterStore,
-                chatHistory, chatWriter, chatList, chatRealtime, meetings, meetingAvatars::forScope,
+                chatHistory, chatWriter, chatList, chatRealtime, runtime, meetings, meetingAvatars::forScope,
                 readyConnectivity, meetingTargets, notificationTargets, profiles, notifications,
                 pushRuntime, registration, offlineCache, guestProfile,
             )

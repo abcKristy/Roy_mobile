@@ -73,7 +73,7 @@ internal actual fun PhoneField(
         !isEnabled -> colors.outline
         errorText != null -> colors.error
         focused -> colors.accent
-        else -> colors.outline
+        else -> colors.surface
     }
     val borderWidth = if (isEnabled && (focused || errorText != null)) 2.dp else 1.dp
 
@@ -81,7 +81,7 @@ internal actual fun PhoneField(
         Column(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = dimensions.textFieldMinHeight)
-                .background(if (isEnabled) colors.surfaceElevated else colors.surface, shape)
+                .background(colors.surface, shape)
                 .border(borderWidth, borderColor, shape)
                 .pointerInput(isEnabled) {
                     if (isEnabled) {

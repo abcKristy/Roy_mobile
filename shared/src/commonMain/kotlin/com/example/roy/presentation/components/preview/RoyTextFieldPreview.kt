@@ -30,7 +30,7 @@ fun RoyTextFieldsLightPreview() {
     RoyTheme(darkTheme = false) { RoyTextFieldPreviewContent() }
 }
 
-@Preview(name = "Text fields dark")
+@Preview(name = "Text fields dark", fontScale = 2f)
 @Composable
 fun RoyTextFieldsDarkPreview() {
     RoyTheme(darkTheme = true) { RoyTextFieldPreviewContent() }

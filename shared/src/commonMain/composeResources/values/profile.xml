@@ -38,4 +38,12 @@
     <string name="profile_image_too_large">Размер фото превышает 5 МиБ</string>
     <string name="profile_access_denied">Действие недоступно для текущей сессии</string>
     <string name="profile_unavailable">Не удалось выполнить операцию. Попробуйте позже.</string>
+    <string name="profile_edit">Редактировать профиль</string>
+    <string name="profile_edit_hint">Имя и фото видны участникам встреч.</string>
+    <string name="profile_intro">Ваш профиль в Рое</string>
+    <string name="profile_notifications_hint">События и напоминания о встречах</string>
+    <string name="profile_notification_settings_hint">Выберите, какие уведомления получать</string>
+    <string name="profile_settings_heading">Настройки</string>
+    <string name="profile_security_hint">Изменить пароль для защиты аккаунта</string>
+    <string name="profile_close">Закрыть</string>
 </resources>

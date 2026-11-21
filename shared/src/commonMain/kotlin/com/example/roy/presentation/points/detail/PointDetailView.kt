@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.map.PointTopic
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.RoyScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.RoyCard
@@ -65,53 +66,63 @@ internal fun PointDetailView(
     val spacing = RoyTheme.dimensions.spacing
     val point = viewState.point
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.medium),
+        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
-        TertiaryButton(
-            label = if (viewState.isGone) strings.map else strings.back,
-            onClick = { eventHandler(PointDetailEvent.OnBack) },
-            isEnabled = viewState.operation == null,
-        )
-        when {
-            viewState.isGone -> BasicText(
-                strings.gone,
-                modifier = Modifier.semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                 },
-                style = typography.headingMedium.copy(color = colors.textPrimary),
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(spacing.medium),
+        ) {
+            RoyScreenHeader(
+                title = point?.address.orEmpty(),
+                onBack = if (viewState.operation == null) ({ eventHandler(PointDetailEvent.OnBack) }) else null,
+                backLabel = if (viewState.isGone) strings.map else strings.back,
+                subtitle = point?.let { strings.totalPeople },
             )
-            point != null -> {
-                BasicText(
-                    point.address,
-                    modifier = Modifier.semantics { heading() },
+            when {
+                viewState.isGone -> BasicText(
+                    strings.gone,
+                    modifier = Modifier.semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                     },
                     style = typography.headingMedium.copy(color = colors.textPrimary),
                 )
-                BasicText(strings.totalPeople, style = typography.body.copy(color = colors.textSecondary))
-                if (point.topics.isEmpty()) {
-                    BasicText(strings.empty, style = typography.body.copy(color = colors.textSecondary))
+                point != null -> {
+                    if (point.topics.isEmpty()) {
+                        BasicText(strings.empty, style = typography.body.copy(color = colors.textSecondary))
+                    }
+                    for (topic in point.topics) {
+                        TopicCard(topic, viewState, strings.topicCounts.getValue(topic.id), eventHandler)
+                        if (viewState.selectedTopicId == topic.id) {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+                                BasicText(strings.description, style = typography.body.copy(color = colors.textSecondary))
+                                MembershipActions(topic, viewState, strings, eventHandler)
+                            }
+                        }
+                    }
                 }
-                for (topic in point.topics) {
-                    TopicCard(topic, viewState, strings.topicCounts.getValue(topic.id), eventHandler)
-                }
-                viewState.selectedTopic?.let { topic ->
-                    BasicText(strings.description, style = typography.body.copy(color = colors.textPrimary))
-                    MembershipActions(topic, viewState, strings, eventHandler)
-                }
-                SecondaryButton(
-                    text = strings.add,
-                    onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isEnabled = !viewState.isBusy,
-                )
+            }
+            if (viewState.isLoading) {
+                LoadingState(LoadingMode.Inline, strings.loading)
+            }
+            strings.error?.let { error ->
+                ErrorState(error, !viewState.isBusy, { eventHandler(PointDetailEvent.OnRetry) })
             }
         }
-        if (viewState.isLoading) {
-            LoadingState(LoadingMode.Inline, strings.loading)
-        }
-        strings.error?.let { error ->
-            ErrorState(error, !viewState.isBusy, { eventHandler(PointDetailEvent.OnRetry) })
+        if (point != null && !viewState.isGone) {
+            val addModifier = Modifier.fillMaxWidth().padding(bottom = spacing.small)
+            if (viewState.selectedTopic != null) SecondaryButton(
+                text = strings.add,
+                onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
+                modifier = addModifier,
+                isEnabled = !viewState.isBusy && viewState.isOnline,
+            ) else PrimaryButton(
+                text = strings.add,
+                onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
+                modifier = addModifier,
+                isEnabled = !viewState.isBusy && viewState.isOnline,
+            )
         }
     }
 
@@ -139,7 +150,7 @@ private fun TopicCard(
                 modifier = Modifier.size(RoyTheme.dimensions.iconSize),
                 colorFilter = ColorFilter.tint(colors.textPrimary),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
                 BasicText(topic.label, style = typography.headingSmall.copy(color = colors.textPrimary))
                 BasicText(count, style = typography.bodySmall.copy(color = colors.textSecondary))
             }
@@ -159,7 +170,7 @@ private fun MembershipActions(
         text = if (isMember) strings.open else strings.join,
         onClick = { eventHandler(PointDetailEvent.OnJoinRequested) },
         modifier = Modifier.fillMaxWidth(),
-        isEnabled = !viewState.isBusy && (!viewState.isAuthorized || viewState.isMembershipKnown || isMember),
+        isEnabled = !viewState.isBusy && (isMember || viewState.isOnline) && (!viewState.isAuthorized || viewState.isMembershipKnown || isMember),
         isSubmitting = viewState.operation == PointDetailOperation.Join,
     )
     if (isMember) {
@@ -167,7 +178,7 @@ private fun MembershipActions(
             label = strings.leave,
             onClick = { eventHandler(PointDetailEvent.OnLeaveRequested) },
             modifier = Modifier.fillMaxWidth(),
-            isEnabled = !viewState.isBusy,
+            isEnabled = !viewState.isBusy && viewState.isOnline,
         )
     }
 }

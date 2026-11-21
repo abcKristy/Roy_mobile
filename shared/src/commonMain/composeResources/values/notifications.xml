@@ -22,4 +22,8 @@
     <string name="notifications_invalid_cursor">Список обновился. Загрузите его заново.</string>
     <string name="notifications_unavailable">Уведомления временно недоступны.</string>
     <string name="notifications_target_unavailable">Связанная встреча или точка больше недоступна.</string>
+    <string name="notifications_settings_hint">Выберите нужные каналы. Изменения сохраняются автоматически.</string>
+    <string name="notifications_empty_hint">Здесь появятся события и напоминания о ваших встречах.</string>
+    <string name="notifications_enabled">Включено</string>
+    <string name="notifications_disabled">Выключено</string>
 </resources>

@@ -133,7 +133,7 @@ internal fun AddTopicSheet(
                         text = if (isExistingPreset) strings.selectExisting else strings.add,
                         onClick = { eventHandler(PointDetailEvent.OnAddConfirmed) },
                         modifier = Modifier.fillMaxWidth(),
-                        isEnabled = state.presetKey != null,
+                        isEnabled = state.isOnline && state.presetKey != null,
                         isSubmitting = isSubmitting,
                     )
                 }

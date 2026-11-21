@@ -19,6 +19,8 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 internal class PointDetailViewModel(
@@ -27,6 +29,7 @@ internal class PointDetailViewModel(
     private val scopeId: Long?,
     launchAddTopic: Boolean,
     private val operations: PointDetailGateway,
+    connectivity: Flow<Boolean> = flowOf(true),
 ) : BaseViewModel<PointDetailState, PointDetailEvent, PointDetailAction>(
     PointDetailState(selectedTopicId = initialTopicId, isAuthorized = scopeId != null),
 ) {
@@ -35,7 +38,20 @@ internal class PointDetailViewModel(
     private var attempt: AddAttempt? = null
 
     init {
+        viewModelScope.launch {
+            connectivity.collect { online ->
+                updateState { it.copy(isOnline = online) }
+                if (!online) dismissOfflineDialogs()
+            }
+        }
         load(launchAddTopic, initialTopicId)
+    }
+
+    private fun dismissOfflineDialogs() {
+        if (viewState.value.operation != null) return
+        presetsJob?.cancel()
+        updateState { it.copy(isLoadingPresets = false, isLeaveDialogOpen = false) }
+        if (viewState.value.isAddSheetOpen) closeAddSheet()
     }
 
     override fun handleEvent(event: PointDetailEvent) {
@@ -170,6 +186,7 @@ internal class PointDetailViewModel(
         if (state.isBusy) return
         val scope = scopeId
         when {
+            !state.isOnline && topic.chatId !in state.memberChatIds -> return
             scope == null -> dispatch(PointDetailAction.RequireJoin(pointId, topic.id, topic.chatId))
             topic.chatId in state.memberChatIds -> dispatch(chatAction(topic))
             state.isMembershipKnown -> mutate(PointDetailOperation.Join) {
@@ -197,17 +214,18 @@ internal class PointDetailViewModel(
 
     private fun requestAdd() {
         val state = viewState.value
-        if (state.isBusy || state.point == null) return
+        if (state.isBusy || state.point == null || !state.isOnline) return
         if (scopeId == null) dispatch(PointDetailAction.RequireAdd(pointId)) else openAddSheet()
     }
 
     private fun openAddSheet() {
+        if (!viewState.value.isOnline) return
         updateState { it.copy(isAddSheetOpen = true, sheetError = null) }
         if (viewState.value.presets.isEmpty()) loadPresets()
     }
 
     private fun loadPresets() {
-        if (!viewState.value.isAddSheetOpen || presetsJob?.isActive == true) return
+        if (!viewState.value.isOnline || !viewState.value.isAddSheetOpen || presetsJob?.isActive == true) return
         updateState { it.copy(isLoadingPresets = true, sheetError = null) }
         presetsJob = viewModelScope.launch {
             when (val result = operations.presets()) {
@@ -237,7 +255,7 @@ internal class PointDetailViewModel(
         val state = viewState.value
         val scope = scopeId ?: return
         val key = state.presetKey ?: return
-        if (!state.isAddSheetOpen || state.isBusy) return
+        if (!state.isOnline || !state.isAddSheetOpen || state.isBusy) return
         val customLabel = state.customLabel.trim().takeIf { key == OTHER_TOPIC_KEY }
         if (customLabel != null && !validCustomTopicLabel(customLabel)) {
             updateState { it.copy(sheetError = PointDetailError.InvalidTopic) }
@@ -300,7 +318,7 @@ internal class PointDetailViewModel(
     private fun requestLeave() {
         val state = viewState.value
         val chatId = state.selectedTopic?.chatId ?: return
-        if (!state.isBusy && chatId in state.memberChatIds) {
+        if (state.isOnline && !state.isBusy && chatId in state.memberChatIds) {
             updateState { it.copy(isLeaveDialogOpen = true, error = null) }
         }
     }
@@ -309,7 +327,7 @@ internal class PointDetailViewModel(
         val state = viewState.value
         val scope = scopeId ?: return
         val chatId = state.selectedTopic?.chatId ?: return
-        if (!state.isLeaveDialogOpen || state.isBusy || chatId !in state.memberChatIds) return
+        if (!state.isOnline || !state.isLeaveDialogOpen || state.isBusy || chatId !in state.memberChatIds) return
         mutate(PointDetailOperation.Leave) {
             when (val result = operations.leave(chatId, scope)) {
                 is DetailReply.Success, DetailReply.Gone -> afterLeave(chatId)
@@ -353,12 +371,14 @@ internal class PointDetailViewModel(
     }
 
     private fun mutate(operation: PointDetailOperation, run: suspend () -> Unit) {
+        if (!viewState.value.isOnline) return
         updateState { it.copy(operation = operation, error = null, sheetError = null) }
         requestJob = viewModelScope.launch {
             try {
                 run()
             } finally {
                 updateState { it.copy(operation = null) }
+                if (!viewState.value.isOnline) dismissOfflineDialogs()
             }
         }
     }

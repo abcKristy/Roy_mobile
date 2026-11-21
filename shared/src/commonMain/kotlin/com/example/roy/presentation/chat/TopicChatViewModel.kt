@@ -96,6 +96,7 @@ internal class TopicChatViewModel(
     override fun handleEvent(event: TopicChatViewEvent) {
         when (event) {
             TopicChatViewEvent.OnBack -> onBack()
+            TopicChatViewEvent.OnToggleActions -> onToggleActions()
             TopicChatViewEvent.OnResume -> onResume()
             TopicChatViewEvent.OnPause -> onPause()
             TopicChatViewEvent.OnRetry -> onRetry()
@@ -124,6 +125,10 @@ internal class TopicChatViewModel(
 
     private fun scopeIsCurrent(): Boolean = sessions.state.value == SessionStatus.Active(scopeId)
 
+    private fun onToggleActions() {
+        updateState { it.copy(isActionsExpanded = !it.isActionsExpanded) }
+    }
+
     private fun onBack() {
         val state = viewState.value
         when {
@@ -131,6 +136,7 @@ internal class TopicChatViewModel(
             state.isLeaveDialogOpen -> onLeaveDismissed()
             state.reportTarget != null -> onReportDismissed()
             state.search != null -> onCloseSearch()
+            state.isActionsExpanded -> onToggleActions()
             else -> viewModelScope.launch { sendAction(TopicChatViewAction.CloseScreen) }
         }
     }
@@ -190,8 +196,10 @@ internal class TopicChatViewModel(
         loadJob = viewModelScope.launch {
             do {
                 isResyncPending = false
-                if (!loadHistory()) break
-            } while (isResyncPending && isResumed && scopeIsCurrent() && !isClosed && !viewState.value.isLeaving)
+                val loaded = loadHistory()
+                // A reconnect received during the cache read still needs a live access check.
+                if (!loaded && !isResyncPending) break
+            } while (isResyncPending && viewState.value.isOnline && isResumed && scopeIsCurrent() && !isClosed && !viewState.value.isLeaving)
         }
     }
 

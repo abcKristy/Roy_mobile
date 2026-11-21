@@ -20,6 +20,8 @@ import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -123,11 +125,113 @@ class PointDetailViewModelTest {
         }
     }
 
+    @Test
+    fun offlineBlocksMutationsAndClosesIdleDialogsButAllowsMemberChat() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val online = MutableStateFlow(true)
+            val gateway = Gateway().apply { point = PointResult.Success(sample(Original, Existing)) }
+            val model = PointDetailViewModel(POINT_ID, null, 1, false, gateway, online)
+            val actions = mutableListOf<PointDetailAction>()
+            backgroundScope.launch { model.viewAction.collect { actions += it } }
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnLeaveRequested)
+            assertTrue(model.viewState.value.isLeaveDialogOpen)
+            online.value = false
+            runCurrent()
+            assertFalse(model.viewState.value.isOnline)
+            assertFalse(model.viewState.value.isLeaveDialogOpen)
+            model.handleEvent(PointDetailEvent.OnLeaveConfirmed)
+            model.handleEvent(PointDetailEvent.OnLeaveRequested)
+            model.handleEvent(PointDetailEvent.OnAddRequested)
+            model.handleEvent(PointDetailEvent.OnAddConfirmed)
+            model.handleEvent(PointDetailEvent.OnJoinRequested)
+            runCurrent()
+            assertTrue(actions.any { it is PointDetailAction.OpenChat && it.chatId == Original.chatId })
+            model.handleEvent(PointDetailEvent.OnTopicSelected(Existing.id))
+            model.handleEvent(PointDetailEvent.OnJoinRequested)
+            runCurrent()
+            assertEquals(0, gateway.joins)
+            assertEquals(0, gateway.leaves)
+            assertTrue(gateway.addKeys.isEmpty())
+            assertFalse(model.viewState.value.isAddSheetOpen)
+            online.value = true
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnAddRequested)
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnPresetSelected("other"))
+            model.handleEvent(PointDetailEvent.OnCustomLabelChanged("Шахматы"))
+            assertTrue(model.viewState.value.isAddSheetOpen)
+            online.value = false
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnAddConfirmed)
+            runCurrent()
+            assertFalse(model.viewState.value.isAddSheetOpen)
+            assertTrue(gateway.addKeys.isEmpty())
+            online.value = true
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnJoinRequested)
+            runCurrent()
+            assertEquals(1, gateway.joins)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun offlineDuringPendingAddKeepsAttemptUntilResultThenClosesDialog() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val online = MutableStateFlow(true)
+            val reply = CompletableDeferred<DetailReply<PointTopic>>()
+            val gateway = Gateway().apply { pendingAdd = reply }
+            val model = PointDetailViewModel(POINT_ID, null, 1, true, gateway, online)
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnPresetSelected("other"))
+            model.handleEvent(PointDetailEvent.OnCustomLabelChanged("Шахматы"))
+            model.handleEvent(PointDetailEvent.OnAddConfirmed)
+            runCurrent()
+            online.value = false
+            runCurrent()
+            assertTrue(model.viewState.value.isAddSheetOpen)
+            assertEquals(PointDetailOperation.Add, model.viewState.value.operation)
+            model.handleEvent(PointDetailEvent.OnAddConfirmed)
+            assertEquals(1, gateway.addKeys.size)
+            reply.complete(DetailReply.AuthFailure(AuthError(AuthErrorCode.Network)))
+            runCurrent()
+            assertFalse(model.viewState.value.isAddSheetOpen)
+            assertEquals(null, model.viewState.value.operation)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun initialOfflineDoesNotLaunchAddSheetOrGuestJoinGuard() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val online = MutableStateFlow(false)
+            val gateway = Gateway()
+            val model = PointDetailViewModel(POINT_ID, null, null, true, gateway, online)
+            val actions = mutableListOf<PointDetailAction>()
+            backgroundScope.launch { model.viewAction.collect { actions += it } }
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnJoinRequested)
+            model.handleEvent(PointDetailEvent.OnAddRequested)
+            runCurrent()
+            assertFalse(model.viewState.value.isAddSheetOpen)
+            assertTrue(actions.isEmpty())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private class Gateway : PointDetailGateway {
         var point: PointResult<Point> = PointResult.Success(sample(Original))
         val adds = mutableListOf<PointTopicInput>()
         val addKeys = mutableListOf<String>()
         var addReply: DetailReply<PointTopic> = DetailReply.Duplicate
+        var pendingAdd: CompletableDeferred<DetailReply<PointTopic>>? = null
         var joins = 0
         var leaves = 0
 
@@ -138,7 +242,7 @@ class PointDetailViewModelTest {
         override suspend fun add(pointId: String, scopeId: Long, topic: PointTopicInput, key: String): DetailReply<PointTopic> {
             adds += topic
             addKeys += key
-            return addReply
+            return pendingAdd?.await() ?: addReply
         }
         override suspend fun join(chatId: String, scopeId: Long): DetailReply<Unit> {
             joins++

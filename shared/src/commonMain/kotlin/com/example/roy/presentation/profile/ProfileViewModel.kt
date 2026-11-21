@@ -52,6 +52,8 @@ internal class ProfileViewModel(
         when (event) {
             ProfileViewEvent.OnNotificationsRequested -> onNotificationsRequested()
             ProfileViewEvent.OnNotificationSettingsRequested -> onNotificationSettingsRequested()
+            is ProfileViewEvent.OnEditorOpened -> onEditorOpened(event.editor)
+            ProfileViewEvent.OnEditorDismissed -> onEditorDismissed()
             ProfileViewEvent.OnLoad -> onLoad()
             ProfileViewEvent.OnScreenClosed -> onScreenClosed()
             is ProfileViewEvent.OnNameChanged -> onNameChanged(event)
@@ -72,6 +74,20 @@ internal class ProfileViewModel(
         }
     }
 
+    private fun onEditorOpened(editor: ProfileEditor) {
+        if (!viewState.value.canEdit) return
+        updateState { it.copy(editor = editor, error = null, failedOperation = null, notice = null) }
+    }
+
+    private fun onEditorDismissed() {
+        val state = viewState.value
+        if (state.operation != null || state.isPickerPending) return
+        updateState {
+            it.copy(editor = null, currentPassword = "", newPassword = "",
+                nameDraft = it.user?.displayName.orEmpty(), error = null, failedOperation = null)
+        }
+    }
+
     private fun onNotificationsRequested() {
         openNotifications()
     }
@@ -82,7 +98,7 @@ internal class ProfileViewModel(
 
     private fun onScreenClosed() {
         updateState {
-            it.copy(currentPassword = "", newPassword = "", deletionPassword = "", isPickerPending = false)
+            it.copy(editor = null, currentPassword = "", newPassword = "", deletionPassword = "", isPickerPending = false)
         }
     }
 

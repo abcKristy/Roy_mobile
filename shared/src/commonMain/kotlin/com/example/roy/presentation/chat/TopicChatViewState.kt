@@ -20,6 +20,7 @@ internal data class TopicChatViewState(
     val search: TopicChatSearch? = null,
     val isLeaveDialogOpen: Boolean = false,
     val isLeaving: Boolean = false,
+    val isActionsExpanded: Boolean = false,
     val reportTarget: ChatReportTarget? = null,
     val composer: ChatComposerState = ChatComposerState(),
     val cachedFetchedAt: Instant? = null,

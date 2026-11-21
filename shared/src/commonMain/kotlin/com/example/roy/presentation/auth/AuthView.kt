@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -51,6 +51,7 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_age
 import roy.shared.generated.resources.auth_back
 import roy.shared.generated.resources.auth_consent
+import roy.shared.generated.resources.auth_consent_intro
 import roy.shared.generated.resources.auth_create_intro
 import roy.shared.generated.resources.auth_create_title
 import roy.shared.generated.resources.auth_create_title_button
@@ -95,7 +96,7 @@ internal fun AuthView(
 
     Column(
         Modifier.fillMaxSize().background(RoyTheme.colors.background)
-            .safeContentPadding().imePadding().padding(horizontal = spacing.comfortable)
+            .safeDrawingPadding().imePadding().padding(horizontal = spacing.comfortable)
             .padding(top = spacing.comfortable, bottom = spacing.medium),
     ) {
         Column(
@@ -182,7 +183,12 @@ internal fun AuthView(
                         label = stringResource(Res.string.auth_consent),
                         onCheckedChange = { eventHandler(AuthViewEvent.OnConsentChanged(it)) },
                     )
-                    PolicyLink(
+                    Column(Modifier.weight(1f)) {
+                        BasicText(
+                            stringResource(Res.string.auth_consent_intro),
+                            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                        )
+                        PolicyLink(
                         url = viewState.policy?.url,
                         isLoading = viewState.isPolicyLoading,
                         isEnabled = enabled,
@@ -191,7 +197,8 @@ internal fun AuthView(
                         retryLabel = stringResource(Res.string.auth_policy_retry),
                         onOpen = { eventHandler(AuthViewEvent.OnOpenPolicy) },
                         onRetry = { eventHandler(AuthViewEvent.OnRetryPolicy) },
-                    )
+                        )
+                    }
                 }
             }
             if (formError != null) {

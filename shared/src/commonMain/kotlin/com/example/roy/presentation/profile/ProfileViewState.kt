@@ -5,8 +5,11 @@ import com.example.roy.domain.auth.PrivacyPolicy
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 
+internal enum class ProfileEditor { Identity, Password }
+
 internal data class ProfileViewState(
     val user: AuthUser? = null,
+    val editor: ProfileEditor? = null,
     val nameDraft: String = "",
     val currentPassword: String = "",
     val newPassword: String = "",
