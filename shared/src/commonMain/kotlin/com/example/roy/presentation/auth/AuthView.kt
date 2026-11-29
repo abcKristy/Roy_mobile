@@ -77,6 +77,10 @@ internal fun AuthView(
     password: String,
     eventHandler: (AuthViewEvent) -> Unit,
 ) {
+    if (viewState.mode == AuthMode.Register) {
+        RegistrationView(viewState, errors, formError, password, eventHandler)
+        return
+    }
     val isRegistration = viewState.mode == AuthMode.Register
     val enabled = !viewState.isSubmitting
     val ready = enabled && (!isRegistration ||
