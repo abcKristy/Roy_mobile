@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -38,7 +37,6 @@ import roy.shared.generated.resources.auth_network
 import roy.shared.generated.resources.auth_password_length
 import roy.shared.generated.resources.auth_password_required
 import roy.shared.generated.resources.auth_policy_changed
-import roy.shared.generated.resources.auth_policy_open_error
 import roy.shared.generated.resources.auth_rate_limited
 import roy.shared.generated.resources.auth_storage_failed
 import roy.shared.generated.resources.auth_unavailable
@@ -51,6 +49,7 @@ internal fun AuthScreen(
     session: SessionCoordinator,
     onCancel: (() -> Unit)?,
     onSucceeded: () -> Unit,
+    onOpenPolicy: (String, String) -> Unit,
     onSwitchMode: () -> Unit,
 ) {
     val model = viewModel { AuthViewModel(mode, session, ValidateAuthInput()) }
@@ -61,8 +60,6 @@ internal fun AuthScreen(
     var modeSwitchRequested by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { modeSwitchRequested = false }
     var password by remember { mutableStateOf("") }
-    var policyOpenFailed by remember { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
     val eventHandler: (AuthViewEvent) -> Unit = handleEvent@{ event ->
         if (event == AuthViewEvent.OnSwitchMode) {
             if (modeSwitchRequested || model.viewState.value.isSubmitting ||
@@ -72,7 +69,6 @@ internal fun AuthScreen(
             modeSwitchRequested = true
         }
         if (event is AuthViewEvent.OnPasswordChanged && !model.viewState.value.isSubmitting) password = event.value
-        if (event is AuthViewEvent.OnSubmit || event == AuthViewEvent.OnRetryPolicy) policyOpenFailed = false
         model.handleEvent(event)
         if (event is AuthViewEvent.OnSubmit && model.viewState.value.isSubmitting) password = ""
     }
@@ -85,11 +81,8 @@ internal fun AuthScreen(
             }
             AuthViewAction.Succeeded -> onSucceeded()
             is AuthViewAction.OpenPolicy -> {
-                policyOpenFailed = try {
-                    uriHandler.openUri(action.url)
-                    false
-                } catch (_: Exception) {
-                    true
+                viewState.policy?.takeIf { it.url == action.url }?.let {
+                    onOpenPolicy(it.url, it.version)
                 }
             }
         }
@@ -109,7 +102,6 @@ internal fun AuthScreen(
         errors[remoteField] = stringResource(resource)
     }
     val formError = when {
-        policyOpenFailed -> stringResource(Res.string.auth_policy_open_error)
         viewState.remoteFieldError != null -> null
         else -> viewState.formError?.let { stringResource(it.resource()) }
     }

@@ -298,7 +298,8 @@ internal fun RoyRootScreen(
         when (action) {
             is RoyRootViewAction.OpenTab -> {
                 val current = navController.currentDestination
-                if (current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
+                if (current?.hasRoute<RoyRoute.LegalDocument>() != true &&
+                    current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                     current?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                     current?.hasRoute<RoyRoute.MapFilters>() != true &&
                     current?.hasRoute<RoyRoute.PointDetails>() != true &&
@@ -313,7 +314,8 @@ internal fun RoyRootScreen(
         snackbar = snackbar,
         tabs = {
             val destination = backStackEntry?.destination
-            if (destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
+            if (destination?.hasRoute<RoyRoute.LegalDocument>() != true &&
+                destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                 destination?.hasRoute<RoyRoute.MapFilters>() != true &&
                 destination?.hasRoute<RoyRoute.PointDetails>() != true &&
@@ -335,6 +337,9 @@ internal fun RoyRootScreen(
                         sessionStatus == SessionStatus.Guest -> AuthNavHost(session)
                         profileModel != null -> ProfileScreen(
                             profileModel,
+                            onOpenPolicy = { url, version ->
+                                navController.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                            },
                             onOpenNotifications = { navController.navigate(RoyRoute.Notifications()) },
                             onOpenNotificationSettings = { navController.navigate(RoyRoute.Notifications(settings = true)) },
                         )

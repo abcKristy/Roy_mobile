@@ -71,6 +71,7 @@ internal fun RoyNavHost(
     val latestChats by rememberUpdatedState(chats)
     val latestNotifications by rememberUpdatedState(notifications)
     NavHost(navController = navController, startDestination = RoyRoute.Map, modifier = Modifier.fillMaxSize()) {
+        legalDocumentDestination(navController)
         composable<RoyRoute.Map> { latestMap() }
         composable<RoyRoute.MapFilters> { latestMapFilters() }
         composable<RoyRoute.PointDetails> { entry ->

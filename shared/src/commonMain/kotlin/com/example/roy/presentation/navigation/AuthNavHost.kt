@@ -17,15 +17,20 @@ internal fun AuthNavHost(
 ) {
     val nav = rememberNavController()
     NavHost(nav, startDestination = RoyRoute.Login) {
+        legalDocumentDestination(nav)
         composable<RoyRoute.Login> {
-            AuthScreen(AuthMode.Login, session, onCancel, onSucceeded) {
+            AuthScreen(AuthMode.Login, session, onCancel, onSucceeded, onOpenPolicy = { url, version ->
+                nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+            }) {
                 if (nav.currentDestination?.hasRoute<RoyRoute.Login>() == true) {
                     nav.navigate(RoyRoute.Register) { launchSingleTop = true }
                 }
             }
         }
         composable<RoyRoute.Register> {
-            AuthScreen(AuthMode.Register, session, onCancel, onSucceeded) {
+            AuthScreen(AuthMode.Register, session, onCancel, onSucceeded, onOpenPolicy = { url, version ->
+                nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+            }) {
                 if (nav.currentDestination?.hasRoute<RoyRoute.Register>() == true) {
                     nav.popBackStack<RoyRoute.Login>(inclusive = false)
                 }
