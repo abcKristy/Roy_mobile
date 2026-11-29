@@ -10,6 +10,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -35,6 +36,7 @@ import com.example.roy.domain.map.PointFilterStore
 import com.example.roy.domain.points.CreatePointRepository
 import com.example.roy.domain.points.CreatePointUseCase
 import com.example.roy.domain.points.PointDetailOperations
+import com.example.roy.presentation.auth.success.AuthSuccessMeetingContext
 import com.example.roy.presentation.navigation.AuthNavHost
 import com.example.roy.presentation.filters.MapFilterScreen
 import com.example.roy.presentation.filters.MapFilterViewModel
@@ -58,6 +60,7 @@ import com.example.roy.presentation.navigation.AuthReturnCoordinator
 import com.example.roy.presentation.navigation.PendingProtectedIntent
 import com.example.roy.presentation.navigation.ProtectedNavigation
 import com.example.roy.data.chat.ChatRealtimeClient
+import com.example.roy.domain.meetings.NearbyMeetingRepository
 import com.example.roy.domain.meetings.MeetingRepository
 import com.example.roy.domain.meetings.MeetingVoterAvatarLoader
 import com.example.roy.presentation.meetings.MeetingViewModel
@@ -124,6 +127,7 @@ internal fun RoyRootScreen(
     pushRuntime: PushRuntime?,
     registration: PushRegistration?,
     offlineCache: OfflineCache?,
+    nearbyMeetings: NearbyMeetingRepository,
     guestProfile: (@Composable () -> Unit)? = null,
 ) {
     if (OnboardingGate()) return
@@ -165,6 +169,18 @@ internal fun RoyRootScreen(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val snackbar = remember { RoySnackbarHostState() }
+    // Keep the profile's auth host alive across Guest -> Active until success is acknowledged.
+    var isProfileAuthOpen by rememberSaveable { mutableStateOf(false) }
+    val isProfileAuthConfirmationVisible = isProfileAuthOpen && sessionStatus is SessionStatus.Active &&
+        backStackEntry?.destination?.hasRoute<RoyRoute.Profile>() == true
+    LaunchedEffect(backStackEntry, sessionStatus) {
+        val destination = backStackEntry?.destination ?: return@LaunchedEffect
+        if (!destination.hasRoute<RoyRoute.Profile>()) {
+            isProfileAuthOpen = false
+        } else if (sessionStatus == SessionStatus.Guest) {
+            isProfileAuthOpen = true
+        }
+    }
     var snackbarMessageId by remember { mutableLongStateOf(0L) }
     var changedPoint by remember { mutableStateOf<LeaveTopicResult?>(null) }
     val expiration by session.expiration.collectAsStateWithLifecycle()
@@ -255,7 +271,8 @@ internal fun RoyRootScreen(
             PendingProtectedIntent.OpenChatTarget(target.pointId, target.chatId, target.proposalId), session.state.value,
         ))
     }
-    LaunchedEffect(deferredNotification, backStackEntry, activeChatScope) {
+    LaunchedEffect(deferredNotification, backStackEntry, activeChatScope, isProfileAuthConfirmationVisible) {
+        if (isProfileAuthConfirmationVisible) return@LaunchedEffect
         val (scope, target) = deferredNotification ?: return@LaunchedEffect
         if (activeChatScope == null || (scope != null && scope != activeChatScope)) {
             deferredNotification = null
@@ -273,7 +290,8 @@ internal fun RoyRootScreen(
             openNotification(confirmed)
         }
     }
-    LaunchedEffect(deferredMeeting, backStackEntry, activeChatScope) {
+    LaunchedEffect(deferredMeeting, backStackEntry, activeChatScope, isProfileAuthConfirmationVisible) {
+        if (isProfileAuthConfirmationVisible) return@LaunchedEffect
         val (scope, target) = deferredMeeting ?: return@LaunchedEffect
         if (scope != null && scope != activeChatScope) {
             deferredMeeting = null
@@ -298,7 +316,8 @@ internal fun RoyRootScreen(
         when (action) {
             is RoyRootViewAction.OpenTab -> {
                 val current = navController.currentDestination
-                if (current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
+                if (!isProfileAuthConfirmationVisible &&
+                    current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                     current?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                     current?.hasRoute<RoyRoute.MapFilters>() != true &&
                     current?.hasRoute<RoyRoute.PointDetails>() != true &&
@@ -313,7 +332,8 @@ internal fun RoyRootScreen(
         snackbar = snackbar,
         tabs = {
             val destination = backStackEntry?.destination
-            if (destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
+            if (!isProfileAuthConfirmationVisible &&
+                destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                 destination?.hasRoute<RoyRoute.MapFilters>() != true &&
                 destination?.hasRoute<RoyRoute.PointDetails>() != true &&
@@ -332,7 +352,20 @@ internal fun RoyRootScreen(
                 profile = {
                     when {
                         guestProfile != null -> guestProfile()
-                        sessionStatus == SessionStatus.Guest -> AuthNavHost(session)
+                        sessionStatus == SessionStatus.Guest || isProfileAuthOpen -> AuthNavHost(
+                            session = session,
+                            nearbyMeetings = nearbyMeetings,
+                            meetingContext = {
+                                val map = mapModel.viewState.value
+                                val fix = map.devicePosition?.takeIf { location.accessProblem() == null }
+                                AuthSuccessMeetingContext(fix ?: map.camera.center, isUsingMapCenter = fix == null)
+                            },
+                            onSucceeded = {
+                                isProfileAuthOpen = false
+                                navController.openTab(MainTab.Map)
+                            },
+                            onRegistrationSucceeded = { isProfileAuthOpen = false },
+                        )
                         profileModel != null -> ProfileScreen(
                             profileModel,
                             onOpenNotifications = { navController.navigate(RoyRoute.Notifications()) },
@@ -482,7 +515,13 @@ internal fun RoyRootScreen(
                 protectedAuth = { flowId ->
                     if (continuation.isAuthOpen(flowId)) {
                         AuthNavHost(
-                            session,
+                            session = session,
+                            nearbyMeetings = nearbyMeetings,
+                            meetingContext = {
+                                val map = mapModel.viewState.value
+                                val fix = map.devicePosition?.takeIf { location.accessProblem() == null }
+                                AuthSuccessMeetingContext(fix ?: map.camera.center, isUsingMapCenter = fix == null)
+                            },
                             onCancel = {
                                 if (continuation.cancelAuth(flowId)) navController.popBackStack()
                             },
