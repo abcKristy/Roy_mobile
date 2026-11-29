@@ -165,7 +165,7 @@ internal fun RoyRootScreen(
     }
     val profileModel = activeChatScope?.let { scopeId ->
         viewModel(viewModelStoreOwner = chatsOwner) {
-            ProfileViewModel(scopeId, session, profiles, connectivity) { registration?.logout(scopeId) ?: session.logout(scopeId) }
+            ProfileViewModel(scopeId, session, profiles, connectivity, location = location) { registration?.logout(scopeId) ?: session.logout(scopeId) }
         }
     }
     val latestNotificationModel by rememberUpdatedState(notificationModel)

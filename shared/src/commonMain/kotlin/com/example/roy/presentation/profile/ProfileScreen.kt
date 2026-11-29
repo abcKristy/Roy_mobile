@@ -5,11 +5,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import com.example.roy.presentation.core.CollectMviActions
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ProfileScreen(
     model: ProfileViewModel,
@@ -20,8 +23,14 @@ internal fun ProfileScreen(
     val viewState by model.viewState.collectAsStateWithLifecycle()
     val eventHandler = remember(model) { model::handleEvent }
     val pickImage = rememberProfileImagePicker { eventHandler(ProfileViewEvent.OnAvatarPicked(it)) }
+    BackHandler(enabled = viewState.isSettingsOpen && viewState.editor == null && viewState.dialog == null && !viewState.isFavoritesEditorOpen) {
+        eventHandler(ProfileViewEvent.OnSettingsDismissed)
+    }
     LaunchedEffect(model) { eventHandler(ProfileViewEvent.OnLoad) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { eventHandler(ProfileViewEvent.OnRefreshPolicy) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        eventHandler(ProfileViewEvent.OnRefreshPolicy)
+        eventHandler(ProfileViewEvent.OnResumed)
+    }
     DisposableEffect(model) { onDispose { eventHandler(ProfileViewEvent.OnScreenClosed) } }
     CollectMviActions(model.viewAction) { action ->
         when (action) {
@@ -38,4 +47,5 @@ internal fun ProfileScreen(
     ProfileView(viewState, eventHandler)
     viewState.editor?.takeIf { viewState.dialog == null }?.let { ProfileEditorDialog(viewState, it, eventHandler) }
     viewState.dialog?.let { ProfileConfirmation(viewState, it, eventHandler) }
+    if (viewState.isFavoritesEditorOpen && viewState.dialog == null) ProfileFavoritesDialog(viewState, eventHandler)
 }

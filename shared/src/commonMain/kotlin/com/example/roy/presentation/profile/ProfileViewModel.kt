@@ -12,6 +12,9 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.domain.profile.ProfileRepository
 import com.example.roy.domain.profile.ProfileResult
 import com.example.roy.domain.profile.validationError
+import com.example.roy.domain.location.DeviceLocation
+import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.map.Position
 import com.example.roy.presentation.core.BaseViewModel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -26,15 +29,20 @@ internal class ProfileViewModel(
     private val session: SessionCoordinator,
     private val repository: ProfileRepository,
     connectivity: Flow<Boolean>,
+    private val location: DeviceLocation? = null,
     private val logout: suspend () -> AuthResult<Unit> = { session.logout(scopeId) },
 ) : BaseViewModel<ProfileViewState, ProfileViewEvent, ProfileViewAction>(ProfileViewState()) {
     private val isCurrent get() = session.state.value == SessionStatus.Active(scopeId)
     private var reloadAfterReconnect = false
     private var isPolicyRefreshing = false
+    private var overviewPosition: Position? = null
 
     init {
         viewModelScope.launch {
-            session.state.collect { if (!isCurrent) updateState { ProfileViewState(isOnline = it.isOnline) } }
+            session.state.collect { if (!isCurrent) {
+                overviewPosition = null
+                updateState { ProfileViewState(isOnline = it.isOnline) }
+            } }
         }
         viewModelScope.launch {
             connectivity.collect { online ->
@@ -43,6 +51,7 @@ internal class ProfileViewModel(
                 if (online && !wasOnline) {
                     reloadAfterReconnect = true
                     onLoad()
+                    loadOverview()
                 }
             }
         }
@@ -51,6 +60,15 @@ internal class ProfileViewModel(
     override fun handleEvent(event: ProfileViewEvent) {
         if (!isCurrent) return
         when (event) {
+            ProfileViewEvent.OnSettingsOpened -> onSettingsOpened()
+            ProfileViewEvent.OnSettingsDismissed -> onSettingsDismissed()
+            ProfileViewEvent.OnOverviewRetry -> loadOverview()
+            ProfileViewEvent.OnResumed -> onResumed()
+            ProfileViewEvent.OnLocationRequested -> onLocationRequested()
+            ProfileViewEvent.OnFavoritesEditorOpened -> onFavoritesEditorOpened()
+            ProfileViewEvent.OnFavoritesEditorDismissed -> onFavoritesEditorDismissed()
+            is ProfileViewEvent.OnFavoriteSportToggled -> onFavoriteSportToggled(event.key)
+            ProfileViewEvent.OnSaveFavoriteSports -> onSaveFavoriteSports()
             ProfileViewEvent.OnNotificationsRequested -> onNotificationsRequested()
             ProfileViewEvent.OnNotificationSettingsRequested -> onNotificationSettingsRequested()
             is ProfileViewEvent.OnEditorOpened -> onEditorOpened(event.editor)
@@ -73,6 +91,116 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnDialogDismissed -> onDialogDismissed()
             ProfileViewEvent.OnCheckDeletion -> onCheckDeletion()
             ProfileViewEvent.OnOpenPolicy -> onOpenPolicy()
+        }
+    }
+
+    private fun onSettingsOpened() {
+        updateState { it.copy(isSettingsOpen = true) }
+    }
+
+    private fun onResumed() {
+        // Initial entry is loaded by OnLoad; resume only refreshes an already loaded profile.
+        if (viewState.value.user != null) loadOverview()
+    }
+
+    private fun onSettingsDismissed() {
+        val state = viewState.value
+        if (state.operation != null || state.isPickerPending || state.editor != null ||
+            state.dialog != null || state.isFavoritesSaving || state.isFavoritesEditorOpen) return
+        updateState { it.copy(isSettingsOpen = false) }
+    }
+
+    private fun onFavoritesEditorOpened() {
+        if (!viewState.value.canEditFavorites) return
+        updateState { it.copy(isFavoritesEditorOpen = true, favoritesError = null,
+            favoriteSportKeysDraft = it.overview!!.favoriteSports.map { sport -> sport.key }.toSet()) }
+    }
+
+    private fun onFavoritesEditorDismissed() {
+        if (viewState.value.isFavoritesSaving) return
+        updateState { it.copy(isFavoritesEditorOpen = false, favoritesError = null, favoriteSportKeysDraft = emptySet()) }
+    }
+
+    private fun onFavoriteSportToggled(key: String) {
+        val state = viewState.value
+        if (!state.isFavoritesEditorOpen || !state.canEditFavorites || state.overview?.availableSports?.none { it.key == key } != false) return
+        updateState { it.copy(favoriteSportKeysDraft = if (key in it.favoriteSportKeysDraft)
+            it.favoriteSportKeysDraft - key else it.favoriteSportKeysDraft + key, favoritesError = null) }
+    }
+
+    private fun onSaveFavoriteSports() {
+        val state = viewState.value
+        if (!state.isFavoritesEditorOpen || !state.canSaveFavorites) return
+        val keys = state.overview!!.availableSports.map { it.key }.filter { it in state.favoriteSportKeysDraft }
+        updateState { it.copy(isFavoritesSaving = true, favoritesError = null) }
+        viewModelScope.launch {
+            try {
+                when (val result = session.mutateProtected(scopeId) { repository.saveFavoriteSports(keys, it) }) {
+                    is AuthResult.Success -> when (val reply = result.value) {
+                        is ProfileResult.Value -> if (isCurrent) updateState { it.copy(
+                            overview = it.overview?.copy(favoriteSports = reply.value),
+                            isFavoritesEditorOpen = false, favoriteSportKeysDraft = emptySet()) }
+                        is ProfileResult.Rejected -> if (isCurrent) updateState { it.copy(favoritesError = reply.problem) }
+                    }
+                    is AuthResult.Failure -> if (isCurrent) updateState { it.copy(favoritesError = result.error.code.problem()) }
+                }
+            } finally { if (isCurrent) updateState { it.copy(isFavoritesSaving = false) } }
+        }
+    }
+
+    private fun onLocationRequested() {
+        val locator = location ?: return
+        val state = viewState.value
+        if (!state.isOnline || state.isLocating || state.isOverviewLoading) return
+        updateState { it.copy(isLocating = true, locationProblem = null) }
+        viewModelScope.launch {
+            var hasNewPosition = false
+            try {
+                val result = locator.locate()
+                if (!isCurrent) return@launch
+                if (result is DeviceLocationResult.Located && locator.accessProblem() == null) {
+                    overviewPosition = result.position
+                    updateState { it.copy(locationProblem = null) }
+                    hasNewPosition = true
+                } else {
+                    overviewPosition = null
+                    updateState { it.copy(overview = it.overview?.copy(nearbyGroups = null),
+                        locationProblem = locator.accessProblem() ?: result) }
+                }
+            } finally {
+                if (isCurrent) {
+                    updateState { it.copy(isLocating = false) }
+                    if (hasNewPosition) loadOverview()
+                }
+            }
+        }
+    }
+
+    private fun loadOverview() {
+        if (!isCurrent) return
+        val problem = location?.accessProblem()
+        if (problem != null) {
+            overviewPosition = null
+            updateState { it.copy(overview = it.overview?.copy(nearbyGroups = null), locationProblem = problem) }
+        }
+        if (!viewState.value.isOnline || viewState.value.isOverviewLoading || viewState.value.isFavoritesSaving || viewState.value.isLocating) return
+        val position = overviewPosition
+        updateState { it.copy(isOverviewLoading = true, overviewError = null) }
+        viewModelScope.launch {
+            try {
+                when (val result = session.readProtected(scopeId) { repository.getOverview(position, it) }) {
+                    is AuthResult.Success -> when (val reply = result.value) {
+                        is ProfileResult.Value -> if (isCurrent) {
+                            val accessProblem = location?.accessProblem()
+                            if (accessProblem != null) overviewPosition = null
+                            updateState { it.copy(overview = if (accessProblem == null) reply.value else reply.value.copy(nearbyGroups = null),
+                                locationProblem = accessProblem ?: it.locationProblem) }
+                        }
+                        is ProfileResult.Rejected -> if (isCurrent) updateState { it.copy(overviewError = reply.problem) }
+                    }
+                    is AuthResult.Failure -> if (isCurrent) updateState { it.copy(overviewError = result.error.code.problem()) }
+                }
+            } finally { if (isCurrent) updateState { it.copy(isOverviewLoading = false) } }
         }
     }
 
@@ -100,7 +228,8 @@ internal class ProfileViewModel(
 
     private fun onScreenClosed() {
         updateState {
-            it.copy(editor = null, currentPassword = "", newPassword = "", deletionPassword = "", isPickerPending = false)
+            it.copy(editor = null, currentPassword = "", newPassword = "", deletionPassword = "", isPickerPending = false,
+                isSettingsOpen = false, isFavoritesEditorOpen = false, favoriteSportKeysDraft = emptySet())
         }
     }
 
@@ -182,6 +311,7 @@ internal class ProfileViewModel(
     private fun onLoad() {
         val state = viewState.value
         if (!isCurrent || state.operation != null) return
+        loadOverview()
         reloadAfterReconnect = false
         if (state.isDeletionUncertain) return
         runOperation(ProfileOperation.Load) {
