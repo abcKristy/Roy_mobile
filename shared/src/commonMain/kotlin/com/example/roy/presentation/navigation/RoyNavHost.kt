@@ -1,5 +1,6 @@
 package com.example.roy.presentation.navigation
 
+import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +52,7 @@ internal fun NavHostController.openTab(tab: MainTab) {
 @Composable
 internal fun RoyNavHost(
     navController: NavHostController,
+    legalDocuments: LegalDocumentLoader,
     profile: @Composable () -> Unit,
     map: @Composable () -> Unit,
     mapFilters: @Composable () -> Unit,
@@ -71,7 +73,7 @@ internal fun RoyNavHost(
     val latestChats by rememberUpdatedState(chats)
     val latestNotifications by rememberUpdatedState(notifications)
     NavHost(navController = navController, startDestination = RoyRoute.Map, modifier = Modifier.fillMaxSize()) {
-        legalDocumentDestination(navController)
+        legalDocumentDestination(navController, legalDocuments)
         composable<RoyRoute.Map> { latestMap() }
         composable<RoyRoute.MapFilters> { latestMapFilters() }
         composable<RoyRoute.PointDetails> { entry ->

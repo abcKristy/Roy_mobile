@@ -2,12 +2,11 @@
     <string name="legal_privacy_title">Политика конфиденциальности</string>
     <string name="legal_terms_title">Условия использования</string>
     <string name="legal_back">Назад</string>
-    <string name="legal_published_link">Полный документ с сервера</string>
-    <string name="legal_published_version">Отдельный документ с сервера · версия %1$s</string>
-    <string name="legal_draft_link">Условия использования и политика — проект</string>
-    <string name="legal_draft_status">Ниже — полный текст проекта для обсуждения. Он не утверждён и не заменяет отдельный документ с сервера. Согласие с проектом здесь не запрашивается.</string>
+    <string name="legal_published_link">Открыть документ в браузере</string>
+    <string name="legal_published_version">Редакция %1$s</string>
+    <string name="legal_draft_link">Условия использования</string>
     <string name="legal_loading">Загружаем полный текст документа…</string>
-    <string name="legal_load_error">Не удалось загрузить проект документа. Повторите попытку.</string>
+    <string name="legal_load_error">Не удалось загрузить документ выбранной редакции. Повторите попытку или вернитесь назад, чтобы обновить сведения о документе.</string>
     <string name="legal_open_error">Не удалось открыть документ с сервера. Попробуйте ещё раз.</string>
     <string name="legal_retry">Повторить</string>
 </resources>

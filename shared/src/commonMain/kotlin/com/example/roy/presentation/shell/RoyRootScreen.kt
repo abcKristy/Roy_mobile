@@ -1,5 +1,6 @@
 package com.example.roy.presentation.shell
 
+import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.runtime.Composable
 import com.example.roy.MeetingNotificationTarget
 import com.example.roy.AppRuntimeViewModel
@@ -124,6 +125,7 @@ internal fun RoyRootScreen(
     pushRuntime: PushRuntime?,
     registration: PushRegistration?,
     offlineCache: OfflineCache?,
+    legalDocuments: LegalDocumentLoader,
     guestProfile: (@Composable () -> Unit)? = null,
 ) {
     if (OnboardingGate()) return
@@ -330,11 +332,12 @@ internal fun RoyRootScreen(
         },
         content = {
             RoyNavHost(
+                legalDocuments = legalDocuments,
                 navController = navController,
                 profile = {
                     when {
                         guestProfile != null -> guestProfile()
-                        sessionStatus == SessionStatus.Guest -> AuthNavHost(session)
+                        sessionStatus == SessionStatus.Guest -> AuthNavHost(session, legalDocuments)
                         profileModel != null -> ProfileScreen(
                             profileModel,
                             onOpenPolicy = { url, version ->
@@ -487,7 +490,8 @@ internal fun RoyRootScreen(
                 protectedAuth = { flowId ->
                     if (continuation.isAuthOpen(flowId)) {
                         AuthNavHost(
-                            session,
+                            session = session,
+                            legalDocuments = legalDocuments,
                             onCancel = {
                                 if (continuation.cancelAuth(flowId)) navController.popBackStack()
                             },

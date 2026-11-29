@@ -11,6 +11,9 @@ import com.example.roy.domain.auth.ValidateAuthInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import com.example.roy.domain.auth.PrivacyPolicy
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,6 +25,38 @@ import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModelTest {
+    @Test
+    fun returningFromReaderRefreshesVersionAndInvalidatesOnlyChangedConsent() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = SessionTestRepository()
+            val initial = fixture.privacyPolicy().value
+            var policy = initial
+            val repository = object : com.example.roy.domain.auth.AuthRepository by fixture {
+                override suspend fun privacyPolicy() = AuthResult.Success(policy)
+            }
+            val session = SessionCoordinator(repository, SessionTestStore())
+            session.restore()
+            val model = AuthViewModel(AuthMode.Register, session, ValidateAuthInput())
+            runCurrent()
+            model.handleEvent(AuthViewEvent.OnDisplayNameChanged("Reader user"))
+            model.handleEvent(AuthViewEvent.OnPhoneChanged("+79990000123"))
+            model.handleEvent(AuthViewEvent.OnConsentChanged(true))
+            model.handleEvent(AuthViewEvent.OnRetryPolicy)
+            assertTrue(model.viewState.value.isPolicyLoading)
+            runCurrent()
+            assertEquals(initial.version, model.viewState.value.acceptedPrivacyPolicyVersion)
+            policy = PrivacyPolicy("new-version", initial.publishedAt, initial.url)
+            model.handleEvent(AuthViewEvent.OnRetryPolicy)
+            assertTrue(model.viewState.value.isPolicyLoading)
+            runCurrent()
+            assertEquals("new-version", model.viewState.value.policy?.version)
+            assertNull(model.viewState.value.acceptedPrivacyPolicyVersion)
+            assertEquals("Reader user", model.viewState.value.displayName)
+            assertEquals("+79990000123", model.viewState.value.phone)
+        } finally { Dispatchers.resetMain() }
+    }
+
     @Test
     fun rapidSubmitEventsStartOneServerRequest() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

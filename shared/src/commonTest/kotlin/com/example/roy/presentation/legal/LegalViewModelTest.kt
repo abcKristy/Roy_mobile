@@ -46,32 +46,32 @@ class LegalViewModelTest {
         "## Часть I. Условия использования\n\nУсловия сервиса.\n\n$privacyPart"
 
     @Test
-    fun privacyKeepsRevisionCompletePartAndEveryAppendixWithoutTerms() = runTest {
+    fun privacyDisplaysEntireUnmodifiedServerDocumentIncludingTermsAndAppendices() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val model = LegalViewModel(LegalSection.Privacy, "", "v1") { fullDocument }
             runCurrent()
             assertFalse(model.viewState.value.hasLoadError)
             assertFalse(model.viewState.value.isLoading)
-            assertEquals("$revision\n\n$privacyPart", model.viewState.value.document)
-            assertFalse(model.viewState.value.document.contains("Условия сервиса."))
+            assertEquals(fullDocument, model.viewState.value.document)
+            assertTrue(model.viewState.value.document.contains("Условия сервиса."))
         } finally { Dispatchers.resetMain() }
     }
 
     @Test
-    fun privacyMissingMarkerShowsErrorAndRetryLoadsCompleteText() = runTest {
+    fun privacyDoesNotRequireOrStripSpecificHeadings() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             var source = "# Общий документ\n\nТолько условия"
             val model = LegalViewModel(LegalSection.Privacy, "", "v1") { source }
             runCurrent()
-            assertTrue(model.viewState.value.hasLoadError)
-            assertEquals("", model.viewState.value.document)
+            assertFalse(model.viewState.value.hasLoadError)
+            assertEquals(source, model.viewState.value.document)
             source = fullDocument
             model.handleEvent(LegalViewEvent.OnRetry)
             runCurrent()
             assertFalse(model.viewState.value.hasLoadError)
-            assertEquals("$revision\n\n$privacyPart", model.viewState.value.document)
+            assertEquals(fullDocument, model.viewState.value.document)
         } finally { Dispatchers.resetMain() }
     }
 

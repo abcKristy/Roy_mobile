@@ -58,7 +58,10 @@ internal fun AuthScreen(
     SuppressBackWhileSubmitting(viewState.isSubmitting)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var modeSwitchRequested by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { modeSwitchRequested = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        modeSwitchRequested = false
+        model.handleEvent(AuthViewEvent.OnRetryPolicy)
+    }
     var password by remember { mutableStateOf("") }
     val eventHandler: (AuthViewEvent) -> Unit = handleEvent@{ event ->
         if (event == AuthViewEvent.OnSwitchMode) {

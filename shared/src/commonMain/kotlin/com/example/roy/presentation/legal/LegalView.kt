@@ -42,7 +42,6 @@ internal data class LegalCopy(
     val publishedLink: String,
     val publishedVersion: String,
     val draftLink: String,
-    val draftStatus: String,
     val loading: String,
     val loadError: String,
     val openError: String,
@@ -90,7 +89,6 @@ internal fun LegalView(
                 Modifier.semantics { heading() },
                 style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
             )
-            BasicText(copy.draftStatus, style = bodyStyle)
             when {
                 viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
                 viewState.hasLoadError -> {

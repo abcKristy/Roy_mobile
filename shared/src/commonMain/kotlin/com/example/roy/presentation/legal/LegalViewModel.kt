@@ -37,7 +37,7 @@ internal class LegalViewModel(
     section: LegalSection,
     private val publishedUrl: String,
     publishedVersion: String,
-    private val loadDraft: suspend () -> String,
+    private val loadDocumentText: suspend () -> String,
 ) : BaseViewModel<LegalViewState, LegalViewEvent, LegalViewAction>(
     LegalViewState(section, publishedVersion, publishedUrl.isNotBlank()),
 ) {
@@ -82,7 +82,7 @@ internal class LegalViewModel(
         updateState { it.copy(isLoading = true, hasLoadError = false) }
         viewModelScope.launch {
             try {
-                val document = legalDocumentSection(loadDraft(), viewState.value.section)
+                val document = loadDocumentText().also { require(it.isNotBlank()) { "Legal document is empty" } }
                 updateState { it.copy(document = document, isLoading = false) }
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -91,16 +91,4 @@ internal class LegalViewModel(
             }
         }
     }
-}
-
-/** Preserve the complete privacy part and every appendix after it, without summarising the text. */
-internal fun legalDocumentSection(document: String, section: LegalSection): String {
-    require(document.isNotBlank()) { "Legal document is empty" }
-    if (section == LegalSection.Terms) return document
-    val heading = Regex("""(?m)^## Часть II\.[^\r\n]*""").find(document)
-        ?: throw IllegalArgumentException("Privacy part is missing")
-    require(document.substring(heading.range.last + 1).isNotBlank()) { "Privacy part is empty" }
-    val revision = Regex("""(?m)^Редакция проекта:[^\r\n]*""").find(document)?.value
-    val privacyPart = document.substring(heading.range.first)
-    return if (revision != null) "$revision\n\n$privacyPart" else privacyPart
 }

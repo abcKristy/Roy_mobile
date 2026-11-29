@@ -10,12 +10,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.presentation.core.CollectMviActions
 import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.domain.legal.LegalDocumentLoader
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.legal_back
 import roy.shared.generated.resources.legal_draft_link
-import roy.shared.generated.resources.legal_draft_status
 import roy.shared.generated.resources.legal_load_error
 import roy.shared.generated.resources.legal_loading
 import roy.shared.generated.resources.legal_open_error
@@ -29,6 +29,7 @@ import roy.shared.generated.resources.legal_terms_title
 @OptIn(ExperimentalComposeUiApi::class)
 internal fun LegalScreen(
     section: LegalSection,
+    documents: LegalDocumentLoader,
     publishedUrl: String,
     publishedVersion: String,
     onBack: () -> Unit,
@@ -37,7 +38,7 @@ internal fun LegalScreen(
     LegalSystemBars(isDark = RoyTheme.isDark)
     val model = viewModel(key = "legal/$section/$publishedVersion/$publishedUrl") {
         LegalViewModel(section, publishedUrl, publishedVersion) {
-            Res.readBytes("files/legal/roy-legal-draft.md").decodeToString(throwOnInvalidSequence = true)
+            documents.load(publishedUrl, publishedVersion)
         }
     }
     val state by model.viewState.collectAsStateWithLifecycle()
@@ -69,7 +70,6 @@ internal fun legalCopy(section: LegalSection, publishedVersion: String): LegalCo
     publishedLink = stringResource(Res.string.legal_published_link),
     publishedVersion = stringResource(Res.string.legal_published_version, publishedVersion),
     draftLink = stringResource(Res.string.legal_draft_link),
-    draftStatus = stringResource(Res.string.legal_draft_status),
     loading = stringResource(Res.string.legal_loading),
     loadError = stringResource(Res.string.legal_load_error),
     openError = stringResource(Res.string.legal_open_error),

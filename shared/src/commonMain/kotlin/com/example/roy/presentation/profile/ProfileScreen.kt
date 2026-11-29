@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.roy.presentation.core.CollectMviActions
 
 @Composable
@@ -19,6 +21,7 @@ internal fun ProfileScreen(
     val eventHandler = remember(model) { model::handleEvent }
     val pickImage = rememberProfileImagePicker { eventHandler(ProfileViewEvent.OnAvatarPicked(it)) }
     LaunchedEffect(model) { eventHandler(ProfileViewEvent.OnLoad) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { eventHandler(ProfileViewEvent.OnRefreshPolicy) }
     DisposableEffect(model) { onDispose { eventHandler(ProfileViewEvent.OnScreenClosed) } }
     CollectMviActions(model.viewAction) { action ->
         when (action) {

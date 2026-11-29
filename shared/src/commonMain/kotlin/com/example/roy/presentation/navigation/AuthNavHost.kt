@@ -1,5 +1,6 @@
 package com.example.roy.presentation.navigation
 
+import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -12,12 +13,13 @@ import com.example.roy.presentation.auth.AuthScreen
 @Composable
 internal fun AuthNavHost(
     session: SessionCoordinator,
+    legalDocuments: LegalDocumentLoader,
     onCancel: (() -> Unit)? = null,
     onSucceeded: () -> Unit = {},
 ) {
     val nav = rememberNavController()
     NavHost(nav, startDestination = RoyRoute.Login) {
-        legalDocumentDestination(nav)
+        legalDocumentDestination(nav, legalDocuments)
         composable<RoyRoute.Login> {
             AuthScreen(AuthMode.Login, session, onCancel, onSucceeded, onOpenPolicy = { url, version ->
                 nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }

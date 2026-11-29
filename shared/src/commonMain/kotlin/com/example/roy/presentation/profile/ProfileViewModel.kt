@@ -30,6 +30,7 @@ internal class ProfileViewModel(
 ) : BaseViewModel<ProfileViewState, ProfileViewEvent, ProfileViewAction>(ProfileViewState()) {
     private val isCurrent get() = session.state.value == SessionStatus.Active(scopeId)
     private var reloadAfterReconnect = false
+    private var isPolicyRefreshing = false
 
     init {
         viewModelScope.launch {
@@ -55,6 +56,7 @@ internal class ProfileViewModel(
             is ProfileViewEvent.OnEditorOpened -> onEditorOpened(event.editor)
             ProfileViewEvent.OnEditorDismissed -> onEditorDismissed()
             ProfileViewEvent.OnLoad -> onLoad()
+            ProfileViewEvent.OnRefreshPolicy -> onRefreshPolicy()
             ProfileViewEvent.OnScreenClosed -> onScreenClosed()
             is ProfileViewEvent.OnNameChanged -> onNameChanged(event)
             ProfileViewEvent.OnSaveName -> onSaveName()
@@ -153,6 +155,19 @@ internal class ProfileViewModel(
         val state = viewState.value
         state.policy?.let { policy ->
             viewModelScope.launch { sendAction(ProfileViewAction.OpenPublishedPolicy(policy.url)) }
+        }
+    }
+
+    private fun onRefreshPolicy() {
+        if (!isCurrent || isPolicyRefreshing) return
+        isPolicyRefreshing = true
+        viewModelScope.launch {
+            try {
+                val policy = (session.policy() as? AuthResult.Success)?.value
+                if (isCurrent && policy != null) updateState { it.copy(policy = policy) }
+            } finally {
+                isPolicyRefreshing = false
+            }
         }
     }
 
