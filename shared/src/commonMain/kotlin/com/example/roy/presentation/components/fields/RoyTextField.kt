@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription as describeContent
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,7 @@ fun RoyTextField(
     placeholder: String? = null,
     isCompact: Boolean = false,
     isReadOnly: Boolean = false,
+    valueTextStyle: TextStyle? = null,
 ) {
     val colors = RoyTheme.colors
     val typography = RoyTheme.typography
@@ -62,6 +64,7 @@ fun RoyTextField(
     val borderWidth = if (isEnabled && (isFocused || (errorText != null && !isCompact))) 2.dp else 1.dp
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
     val labelColor = if (isEnabled) colors.textSecondary else colors.textDisabled
+    val fieldTextStyle = valueTextStyle ?: if (isCompact) typography.bodySmall else typography.body
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
         BasicTextField(
@@ -75,7 +78,7 @@ fun RoyTextField(
                 },
             enabled = isEnabled,
             readOnly = isReadOnly,
-            textStyle = (if (isCompact) typography.bodySmall else typography.body).copy(color = valueColor),
+            textStyle = fieldTextStyle.copy(color = valueColor),
             keyboardOptions = keyboardOptions,
             keyboardActions = onImeAction?.let(::keyboardActionsFor) ?: KeyboardActions.Default,
             singleLine = true,
@@ -105,7 +108,7 @@ fun RoyTextField(
                             if (value.isEmpty() && placeholder != null) BasicText(
                                 text = placeholder,
                                 modifier = Modifier.clearAndSetSemantics {},
-                                style = typography.bodySmall.copy(color = labelColor),
+                                style = (valueTextStyle ?: typography.bodySmall).copy(color = labelColor),
                             )
                             innerField()
                         }

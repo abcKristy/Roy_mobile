@@ -83,7 +83,7 @@ private fun RegistrationStatePreview(dark: Boolean, hasErrors: Boolean = false, 
             com.example.roy.domain.auth.AuthField.Password to "Минимум 8 символов",
             com.example.roy.domain.auth.AuthField.AgeYears to "Вам должно быть не меньше 12 лет",
         ) else emptyMap()
-        AuthView(state, errors, null, "password") {}
+        AuthView(state, errors, null, "password12") {}
         if (picker) com.example.roy.presentation.auth.components.BirthDateDialog(
             date = state.birthDateDraft, onChange = {}, onConfirm = {}, onDismiss = {},
         )
