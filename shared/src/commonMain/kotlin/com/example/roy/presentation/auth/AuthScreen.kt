@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.roy.presentation.auth.components.BirthDateDialog
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthFieldError
@@ -26,6 +27,7 @@ import com.example.roy.presentation.core.CollectMviActions
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.registration_minimum_age
 import roy.shared.generated.resources.auth_consent
 import roy.shared.generated.resources.auth_duplicate_phone
 import roy.shared.generated.resources.auth_invalid_age
@@ -50,6 +52,7 @@ internal fun AuthScreen(
     onCancel: (() -> Unit)?,
     onSucceeded: () -> Unit,
     onOpenPolicy: (String, String) -> Unit,
+    onRegistrationSubmitted: (BirthDate?) -> Unit = {},
     onSwitchMode: () -> Unit,
 ) {
     val model = viewModel { AuthViewModel(mode, session, ValidateAuthInput()) }
@@ -72,6 +75,10 @@ internal fun AuthScreen(
             modeSwitchRequested = true
         }
         if (event is AuthViewEvent.OnPasswordChanged && !model.viewState.value.isSubmitting) password = event.value
+        if (event is AuthViewEvent.OnSubmit && mode == AuthMode.Register && !model.viewState.value.isSubmitting) {
+            // Capture the confirmed form date before Active session removes the outgoing registration form.
+            onRegistrationSubmitted(model.viewState.value.birthDate)
+        }
         model.handleEvent(event)
         if (event is AuthViewEvent.OnSubmit && model.viewState.value.isSubmitting) password = ""
     }
@@ -93,7 +100,8 @@ internal fun AuthScreen(
 
     val errors = mutableMapOf<AuthField, String>()
     for ((field, error) in viewState.fieldErrors) {
-        errors[field] = stringResource(error.resource())
+        errors[field] = stringResource(if (mode == AuthMode.Register && field == AuthField.AgeYears)
+            Res.string.registration_minimum_age else error.resource())
     }
     val remoteField = viewState.remoteFieldError
     if (remoteField != null) {
@@ -120,6 +128,12 @@ internal fun AuthScreen(
             AuthView(viewState, errors, formError, password, eventHandler)
         }
     }
+    if (viewState.isBirthDatePickerVisible) BirthDateDialog(
+        date = viewState.birthDateDraft,
+        onChange = { eventHandler(AuthViewEvent.OnBirthDateDraftChanged(it)) },
+        onConfirm = { eventHandler(AuthViewEvent.OnBirthDateConfirmed) },
+        onDismiss = { eventHandler(AuthViewEvent.OnBirthDatePickerDismissed) },
+    )
 }
 
 @Suppress("DEPRECATION")

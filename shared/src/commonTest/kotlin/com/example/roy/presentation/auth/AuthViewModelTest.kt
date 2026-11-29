@@ -86,4 +86,68 @@ class AuthViewModelTest {
             Dispatchers.resetMain()
         }
     }
+    @Test
+    fun cancellingDatePickerKeepsCommittedBirthdayAndReopeningDropsDraft() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val session = SessionCoordinator(SessionTestRepository(), SessionTestStore())
+            session.restore()
+            val model = AuthViewModel(AuthMode.Register, session, ValidateAuthInput())
+            runCurrent()
+            val first = BirthDate(2002, 5, 14)
+            model.handleEvent(AuthViewEvent.OnBirthDatePickerOpened)
+            model.handleEvent(AuthViewEvent.OnBirthDateDraftChanged(first))
+            model.handleEvent(AuthViewEvent.OnBirthDateConfirmed)
+            assertEquals(first, model.viewState.value.birthDate)
+            assertEquals(false, model.viewState.value.isBirthDatePickerVisible)
+            model.handleEvent(AuthViewEvent.OnBirthDatePickerOpened)
+            model.handleEvent(AuthViewEvent.OnBirthDateDraftChanged(BirthDate(2018, 6, 1)))
+            model.handleEvent(AuthViewEvent.OnBirthDatePickerDismissed)
+            assertEquals(first, model.viewState.value.birthDate)
+            model.handleEvent(AuthViewEvent.OnBirthDatePickerOpened)
+            assertEquals(first, model.viewState.value.birthDateDraft)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun registrationConvertsSelectedCalendarDateToFullYearsAndRejectsUnderageBeforeRequest() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = SessionTestRepository()
+            var submitted: AuthCredentials.Register? = null
+            val repository = object : com.example.roy.domain.auth.AuthRepository by fixture {
+                override suspend fun register(credentials: AuthCredentials.Register): AuthResult.Success<com.example.roy.domain.auth.AuthSession> {
+                    submitted = credentials
+                    return AuthResult.Success(fixture.first)
+                }
+            }
+            val session = SessionCoordinator(repository, SessionTestStore())
+            session.restore()
+            assertIs<SessionStatus.Guest>(session.state.value)
+            val model = AuthViewModel(AuthMode.Register, session, ValidateAuthInput())
+            runCurrent()
+            model.handleEvent(AuthViewEvent.OnDisplayNameChanged("Fixture"))
+            model.handleEvent(AuthViewEvent.OnPhoneChanged("+79991234567"))
+            model.handleEvent(AuthViewEvent.OnConsentChanged(true))
+            val today = currentBirthDate()
+            model.handleEvent(AuthViewEvent.OnBirthDateDraftChanged(today.copy(year = today.year - 11)))
+            model.handleEvent(AuthViewEvent.OnBirthDateConfirmed)
+            model.handleEvent(AuthViewEvent.OnSubmit("password"))
+            runCurrent()
+            assertEquals(null, submitted)
+            assertEquals(com.example.roy.domain.auth.AuthFieldError.InvalidAge,
+                model.viewState.value.fieldErrors[com.example.roy.domain.auth.AuthField.AgeYears])
+            model.handleEvent(AuthViewEvent.OnBirthDateDraftChanged(today.copy(year = today.year - 20)))
+            model.handleEvent(AuthViewEvent.OnBirthDateConfirmed)
+            model.handleEvent(AuthViewEvent.OnAgeChanged("99"))
+            model.handleEvent(AuthViewEvent.OnSubmit("password"))
+            runCurrent()
+            assertEquals(20, submitted?.ageYears)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
 }

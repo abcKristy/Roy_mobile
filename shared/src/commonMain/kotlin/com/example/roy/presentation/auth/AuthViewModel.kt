@@ -24,6 +24,10 @@ internal class AuthViewModel(
     override fun handleEvent(event: AuthViewEvent) {
         if (viewState.value.isSubmitting) return
         when (event) {
+            AuthViewEvent.OnBirthDatePickerOpened -> onBirthDatePickerOpened()
+            AuthViewEvent.OnBirthDatePickerDismissed -> onBirthDatePickerDismissed()
+            AuthViewEvent.OnBirthDateConfirmed -> onBirthDateConfirmed()
+            is AuthViewEvent.OnBirthDateDraftChanged -> onBirthDateDraftChanged(event)
             is AuthViewEvent.OnPhoneChanged -> onPhoneChanged(event)
             is AuthViewEvent.OnDisplayNameChanged -> onDisplayNameChanged(event)
             is AuthViewEvent.OnAgeChanged -> onAgeChanged(event)
@@ -34,6 +38,25 @@ internal class AuthViewModel(
             AuthViewEvent.OnOpenPolicy -> onOpenPolicy()
             AuthViewEvent.OnRetryPolicy -> onRetryPolicy()
             AuthViewEvent.OnSwitchMode -> onSwitchMode()
+        }
+    }
+
+    private fun onBirthDatePickerOpened() {
+        updateState { it.copy(isBirthDatePickerVisible = true, birthDateDraft = it.birthDate ?: it.birthDateDraft) }
+    }
+
+    private fun onBirthDatePickerDismissed() {
+        updateState { it.copy(isBirthDatePickerVisible = false) }
+    }
+
+    private fun onBirthDateDraftChanged(event: AuthViewEvent.OnBirthDateDraftChanged) {
+        updateState { it.copy(birthDateDraft = event.value.coerceDay()) }
+    }
+
+    private fun onBirthDateConfirmed() {
+        edit(AuthField.AgeYears) {
+            copy(birthDate = birthDateDraft, ageInput = birthDateDraft.ageOn(currentBirthDate()).toString(),
+                isBirthDatePickerVisible = false)
         }
     }
 
@@ -97,7 +120,7 @@ internal class AuthViewModel(
                 phone = state.phone,
                 password = password,
                 displayName = state.displayName,
-                ageInput = state.ageInput,
+                ageInput = state.birthDate?.ageOn(currentBirthDate())?.toString() ?: state.ageInput,
                 acceptedPrivacyPolicyVersion = state.acceptedPrivacyPolicyVersion,
             ),
         )
