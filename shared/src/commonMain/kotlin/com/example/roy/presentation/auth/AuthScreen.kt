@@ -53,6 +53,7 @@ internal fun AuthScreen(
     session: SessionCoordinator,
     onCancel: (() -> Unit)?,
     onSucceeded: () -> Unit,
+    onRegistrationSubmitted: (BirthDate?) -> Unit = {},
     onSwitchMode: () -> Unit,
 ) {
     val model = viewModel { AuthViewModel(mode, session, ValidateAuthInput()) }
@@ -75,6 +76,10 @@ internal fun AuthScreen(
         }
         if (event is AuthViewEvent.OnPasswordChanged && !model.viewState.value.isSubmitting) password = event.value
         if (event is AuthViewEvent.OnSubmit || event == AuthViewEvent.OnRetryPolicy) policyOpenFailed = false
+        if (event is AuthViewEvent.OnSubmit && mode == AuthMode.Register && !model.viewState.value.isSubmitting) {
+            // Capture the confirmed form date before Active session removes the outgoing registration form.
+            onRegistrationSubmitted(model.viewState.value.birthDate)
+        }
         model.handleEvent(event)
         if (event is AuthViewEvent.OnSubmit && model.viewState.value.isSubmitting) password = ""
     }

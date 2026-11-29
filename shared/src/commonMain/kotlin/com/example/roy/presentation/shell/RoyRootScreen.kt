@@ -364,7 +364,10 @@ internal fun RoyRootScreen(
                                 isProfileAuthOpen = false
                                 navController.openTab(MainTab.Map)
                             },
-                            onRegistrationSucceeded = { isProfileAuthOpen = false },
+                            onRegistrationSucceeded = {
+                                isProfileAuthOpen = false
+                                navController.openTab(MainTab.Map)
+                            },
                         )
                         profileModel != null -> ProfileScreen(
                             profileModel,
