@@ -3,6 +3,7 @@ package com.example.roy.presentation.shell
 import androidx.compose.runtime.Composable
 import com.example.roy.MeetingNotificationTarget
 import com.example.roy.AppRuntimeViewModel
+import com.example.roy.presentation.onboarding.OnboardingGate
 import com.example.roy.domain.auth.AuthResult
 import roy.shared.generated.resources.notifications_target_unavailable
 import androidx.compose.runtime.DisposableEffect
@@ -124,6 +125,7 @@ internal fun RoyRootScreen(
     offlineCache: OfflineCache?,
     guestProfile: (@Composable () -> Unit)? = null,
 ) {
+    if (OnboardingGate()) return
     val owner = remember {
         object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()

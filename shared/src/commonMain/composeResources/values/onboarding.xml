@@ -1,0 +1,27 @@
+<resources>
+    <string name="onboarding_title_nearby">Игра начинается рядом</string>
+    <string name="onboarding_body_nearby">Откройте встречи в своём районе и присоединяйтесь за минуту.</string>
+    <string name="onboarding_title_chat">Чат живёт у встречи, не в общей ленте</string>
+    <string name="onboarding_body_chat">Сообщения, состав и время — в одном экране точки. Без переписок на весь район.</string>
+    <string name="onboarding_title_point">Сначала карточка точки, потом маршрут</string>
+    <string name="onboarding_body_point">Спорт, время и кто уже идёт. Карта нужна только чтобы дойти, не чтобы понять встречу.</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_back">Назад</string>
+    <string name="onboarding_step">Шаг %1$d из 3</string>
+    <string name="onboarding_today">Сегодня рядом</string>
+    <string name="onboarding_meeting">Футбол 5×5 · 18:30 · 420 м</string>
+    <string name="onboarding_people_title">На поле уже собираются</string>
+    <string name="onboarding_people_body">Анна, Максим и ещё 6 на футбол рядом</string>
+    <string name="onboarding_chat_title">В чате уже обсуждают</string>
+    <string name="onboarding_chat_body">4 сообщения про состав и время</string>
+    <string name="onboarding_message_first">Кто уже на площадке?</string>
+    <string name="onboarding_message_second">Мы у сетки, 4 человека</string>
+    <string name="onboarding_message_third">Ок, буду к 18:30</string>
+    <string name="onboarding_point_title">Футбол 5×5 · Школьный двор</string>
+    <string name="onboarding_point_details">Сегодня 18:30 · 8 из 10 · 420 м</string>
+    <string name="onboarding_point_people">Анна, Максим, Лера и ещё 5</string>
+    <string name="onboarding_point_status">На точку уже идут</string>
+    <string name="onboarding_point_capacity">8 из 10 мест, старт в 18:30</string>
+</resources>
