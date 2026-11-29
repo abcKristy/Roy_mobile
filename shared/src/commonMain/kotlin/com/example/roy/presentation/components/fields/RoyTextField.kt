@@ -43,6 +43,9 @@ fun RoyTextField(
     onImeAction: ((ImeAction) -> Unit)? = null,
     contentDescription: String = label,
     trailingContent: (@Composable () -> Unit)? = null,
+    placeholder: String? = null,
+    isCompact: Boolean = false,
+    isReadOnly: Boolean = false,
 ) {
     val colors = RoyTheme.colors
     val typography = RoyTheme.typography
@@ -52,11 +55,11 @@ fun RoyTextField(
     val isFocused by interactions.collectIsFocusedAsState()
     val borderColor = when {
         !isEnabled -> colors.outline
-        errorText != null -> colors.error
+        errorText != null && !isCompact -> colors.error
         isFocused -> colors.accent
         else -> colors.surface
     }
-    val borderWidth = if (isEnabled && (isFocused || errorText != null)) 2.dp else 1.dp
+    val borderWidth = if (isEnabled && (isFocused || (errorText != null && !isCompact))) 2.dp else 1.dp
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
     val labelColor = if (isEnabled) colors.textSecondary else colors.textDisabled
 
@@ -71,7 +74,8 @@ fun RoyTextField(
                     errorText?.let { error(it) }
                 },
             enabled = isEnabled,
-            textStyle = typography.body.copy(color = valueColor),
+            readOnly = isReadOnly,
+            textStyle = (if (isCompact) typography.bodySmall else typography.body).copy(color = valueColor),
             keyboardOptions = keyboardOptions,
             keyboardActions = onImeAction?.let(::keyboardActionsFor) ?: KeyboardActions.Default,
             singleLine = true,
@@ -82,7 +86,7 @@ fun RoyTextField(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = dimensions.textFieldMinHeight)
+                        .heightIn(min = if (isCompact) dimensions.minimumTouchTarget else dimensions.textFieldMinHeight)
                         .background(colors.surface, shape)
                         .border(borderWidth, borderColor, shape)
                         .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.small),
@@ -97,13 +101,24 @@ fun RoyTextField(
                             modifier = Modifier.clearAndSetSemantics {},
                             style = typography.caption.copy(color = labelColor),
                         )
-                        innerField()
+                        androidx.compose.foundation.layout.Box {
+                            if (value.isEmpty() && placeholder != null) BasicText(
+                                text = placeholder,
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = typography.bodySmall.copy(color = labelColor),
+                            )
+                            innerField()
+                        }
+                        if (isCompact && errorText != null) BasicText(
+                            text = errorText,
+                            style = typography.caption.copy(color = colors.error),
+                        )
                     }
                     trailingContent?.invoke()
                 }
             },
         )
-        if (errorText != null) {
+        if (errorText != null && !isCompact) {
             BasicText(
                 text = errorText,
                 modifier = Modifier.padding(horizontal = dimensions.spacing.medium),

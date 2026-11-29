@@ -1,0 +1,20 @@
+<resources>
+    <string name="registration_check_title">Проверьте данные</string>
+    <string name="registration_check_intro">Проверьте данные перед созданием профиля.</string>
+    <string name="registration_placeholder">Введите данные</string>
+    <string name="registration_birth_date">Дата рождения</string>
+    <string name="registration_date_placeholder">ДД.ММ.ГГГГ</string>
+    <string name="registration_errors_title">Исправьте поля</string>
+    <string name="registration_errors_intro">Проверьте введённые данные.</string>
+    <string name="registration_minimum_age">Вам должно быть не меньше 12 лет</string>
+    <string name="registration_consent_intro">Я соглашаюсь с </string>
+    <string name="registration_policy">Политикой конфиденциальности</string>
+    <string name="registration_done">Готово</string>
+    <string name="registration_close">Закрыть выбор даты</string>
+    <string name="registration_day">День</string>
+    <string name="registration_month">Месяц</string>
+    <string name="registration_year">Год</string>
+    <string name="registration_months">Янв,Фев,Мар,Апр,Май,Июн,Июл,Авг,Сен,Окт,Ноя,Дек</string>
+    <string name="registration_name_error">Укажите имя длиной от 1 до 80 символов</string>
+    <string name="registration_password_error">От 8 до 128 символов</string>
+</resources>
