@@ -1,15 +1,17 @@
 <resources>
     <string name="registration_success_title">Профиль создан</string>
-    <string name="registration_success_welcome">Добро пожаловать в Рой, %1$s.</string>
-    <string name="registration_success_welcome_generic">Добро пожаловать в Рой.</string>
+    <string name="registration_success_welcome">Добро пожаловать\nв Рой, %1$s!</string>
+    <string name="registration_success_welcome_generic">Добро пожаловать\nв Рой!</string>
     <string name="registration_success_profile">%1$s · профиль создан</string>
     <string name="registration_success_phone">Телефон %1$s</string>
     <string name="registration_success_phone_and_birth_date">Телефон %1$s · %2$s</string>
     <string name="registration_success_birth_date">Дата рождения %1$s</string>
-    <string name="registration_success_next_title">Следующий шаг</string>
-    <string name="registration_success_next_body">Выберите встречу рядом или создайте свою</string>
-    <string name="registration_success_protected_body">Продолжите выбранное действие</string>
+    <string name="registration_success_next_title">Выберите встречу</string>
+    <string name="registration_success_next_body">Откройте карту и посмотрите, кто собирается рядом.</string>
+    <string name="registration_success_protected_body">Вернитесь к действию, ради которого вы зарегистрировались.</string>
     <string name="registration_success_open_map">Открыть карту</string>
     <string name="registration_success_continue">Продолжить</string>
     <string name="registration_success_back">Продолжить после регистрации</string>
+    <string name="registration_success_completed_body">Регистрация завершена.</string>
+    <string name="registration_success_protected_title">Продолжите начатое</string>
 </resources>
