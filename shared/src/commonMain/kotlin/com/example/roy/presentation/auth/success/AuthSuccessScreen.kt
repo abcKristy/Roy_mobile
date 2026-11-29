@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.domain.meetings.NearbyMeetingRepository
-import com.example.roy.presentation.core.formatLocalDateTime
+import kotlin.time.Clock
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import com.example.roy.domain.auth.SessionCoordinator
@@ -36,11 +36,12 @@ import roy.shared.generated.resources.auth_success_retry
 import roy.shared.generated.resources.auth_success_source_map
 import roy.shared.generated.resources.auth_success_source_location
 import roy.shared.generated.resources.auth_success_more
-import roy.shared.generated.resources.auth_success_meeting_title
 import roy.shared.generated.resources.auth_success_meeting_details
 import roy.shared.generated.resources.meetings_vote_count
 import roy.shared.generated.resources.auth_success_continue
 import roy.shared.generated.resources.auth_success_map
+import roy.shared.generated.resources.auth_success_today
+import roy.shared.generated.resources.auth_success_tomorrow
 import roy.shared.generated.resources.auth_success_status
 import roy.shared.generated.resources.auth_success_unavailable_body
 import roy.shared.generated.resources.auth_success_unavailable_title
@@ -115,13 +116,16 @@ internal fun AuthSuccessScreen(
         composition = composition,
         progress = { model.animation.progress },
     ) else null
+    val now = Clock.System.now()
+    val todayLabel = stringResource(Res.string.auth_success_today)
+    val tomorrowLabel = stringResource(Res.string.auth_success_tomorrow)
     val rows = state.meetings.map { meeting ->
         AuthSuccessMeetingUi(
-            title = stringResource(Res.string.auth_success_meeting_title,
-                meeting.topicLabel, formatLocalDateTime(meeting.startsAt)),
+            title = meeting.topicLabel,
+            time = formatAgendaTime(meeting.startsAt, now, todayLabel, tomorrowLabel),
             details = stringResource(Res.string.auth_success_meeting_details,
-                stringResource(Res.string.meetings_vote_count, meeting.goingCount),
-                meeting.distanceMeters.roundToInt().toString()),
+                meeting.distanceMeters.roundToInt().toString(),
+                stringResource(Res.string.meetings_vote_count, meeting.goingCount)),
         )
     }
     AuthSuccessView(
@@ -136,7 +140,7 @@ internal fun AuthSuccessScreen(
         emptyBody = stringResource(Res.string.auth_success_empty_body),
         retryLabel = stringResource(Res.string.auth_success_retry),
         nearestMeeting = rows.firstOrNull(),
-        nearbyMeetings = rows.drop(1).map { it.copy(details = null) },
+        nearbyMeetings = rows.drop(1),
         isLoadingMeetings = state.isLoadingMeetings,
         hasMeetingsError = state.hasMeetingsError,
         sourceNote = state.meetingContext?.let { stringResource(if (it.isUsingMapCenter) Res.string.auth_success_source_map else Res.string.auth_success_source_location) },
