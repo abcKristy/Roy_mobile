@@ -54,10 +54,10 @@ private fun SuccessPreviewContent(isLoading: Boolean = false, hasError: Boolean 
     }
     // Fixtures stay in tooling previews; production labels come from the real nearby feed.
     val nearby = listOf(
-        AuthSuccessMeetingUi("Волейбол · 19:00"),
-        AuthSuccessMeetingUi("Пробежка · 07:30"),
-        AuthSuccessMeetingUi("Баскетбол · 20:15"),
-        AuthSuccessMeetingUi("Футбол 8×8 · завтра 10:00"),
+        AuthSuccessMeetingUi("Волейбол", "Сегодня, 19:00"),
+        AuthSuccessMeetingUi("Пробежка", "Завтра, 07:30"),
+        AuthSuccessMeetingUi("Баскетбол", "Завтра, 20:15"),
+        AuthSuccessMeetingUi("Футбол 8×8", "1 дек., 10:00"),
     )
     AuthSuccessView(
         viewState = AuthSuccessViewState(displayName = "Анна", hasAnimationFinished = true),
@@ -74,7 +74,7 @@ private fun SuccessPreviewContent(isLoading: Boolean = false, hasError: Boolean 
         actionLabel = stringResource(Res.string.auth_success_map),
         animationPainter = if (composition != null) rememberLottiePainter(composition, progress = { 1f }) else null,
         eventHandler = {},
-        nearestMeeting = if (isEmpty) null else AuthSuccessMeetingUi("Футбол 5×5 · сегодня 18:30", "8 участников · 420 м"),
+        nearestMeeting = if (isEmpty) null else AuthSuccessMeetingUi("Футбол 5×5", "Сегодня, 18:30", "8 участников · 420 м"),
         nearbyMeetings = if (isEmpty) emptyList() else nearby,
         isLoadingMeetings = isLoading,
         hasMeetingsError = hasError,

@@ -6,5 +6,6 @@ import androidx.compose.runtime.Immutable
 @Immutable
 internal data class AuthSuccessMeetingUi(
     val title: String,
+    val time: String,
     val details: String? = null,
 )
