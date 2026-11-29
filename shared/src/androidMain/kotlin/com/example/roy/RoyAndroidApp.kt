@@ -29,6 +29,7 @@ import com.example.roy.domain.points.CreatePointRepository
 import com.example.roy.domain.points.PointDetailOperations
 import com.example.roy.location.rememberAndroidDeviceLocation
 import com.example.roy.presentation.navigation.AuthReturnCoordinator
+import com.example.roy.presentation.startup.FirstLaunchStore
 
 @Composable
 fun RoyAndroidApp(
@@ -49,6 +50,13 @@ fun RoyAndroidApp(
         val points = PointRemoteDataSource(apiOrigin, transport)
         val createPoints = CreatePointRemoteDataSource(apiOrigin, transport)
         val preferences = context.applicationContext.getSharedPreferences("roy_map", Context.MODE_PRIVATE)
+        val startupPreferences = context.applicationContext.getSharedPreferences("roy_startup", Context.MODE_PRIVATE)
+        val firstLaunchStore = object : FirstLaunchStore {
+            override fun hasCompletedLoading() = startupPreferences.getBoolean("has_completed_loading", false)
+            override fun completeLoading() {
+                startupPreferences.edit().putBoolean("has_completed_loading", true).apply()
+            }
+        }
         val filterStore = FilterPreferencesStore(
             readValue = { preferences.getString("point_filter", null) },
             writeValue = { preferences.edit().putString("point_filter", it).apply() },
@@ -62,6 +70,7 @@ fun RoyAndroidApp(
             createPoints,
             filterStore,
             cache,
+            firstLaunchStore,
             PointDetailOperations(
                 LoadPoint(points), session, PointDetailRemoteDataSource(apiOrigin, transport), createPoints::getPresets,
             ),
@@ -71,6 +80,7 @@ fun RoyAndroidApp(
         model.session, model.points, rememberAndroidDeviceLocation(context), model.continuation,
         model.createPoints, model.pointDetails, model.filterStore, model.origin, model.transport, model.connectivity,
         meetingTargets, notificationTargets, pushRuntime, model.offlineCache,
+        firstLaunchStore = model.firstLaunchStore,
     )
 }
 
@@ -83,6 +93,7 @@ private class AndroidAppModel(
     val createPoints: CreatePointRepository,
     val filterStore: PointFilterStore,
     val offlineCache: OfflineCache,
+    val firstLaunchStore: FirstLaunchStore,
     val pointDetails: PointDetailOperations,
 ) : ViewModel() {
     val continuation = AuthReturnCoordinator()

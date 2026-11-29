@@ -16,6 +16,7 @@ import com.example.roy.domain.map.LoadPoint
 import com.example.roy.domain.points.PointDetailOperations
 import com.example.roy.location.IosDeviceLocation
 import com.example.roy.presentation.navigation.AuthReturnCoordinator
+import com.example.roy.presentation.startup.FirstLaunchStore
 import com.example.roy.data.offline.iosOfflineCache
 import com.example.roy.push.IosPush
 import androidx.compose.runtime.remember
@@ -48,8 +49,18 @@ fun MainViewController(apiOrigin: String?): UIViewController = ComposeUIViewCont
         )
     }
     val connectivity = remember { chatConnectivity() }
+    val firstLaunchStore = remember {
+        val preferences = NSUserDefaults.standardUserDefaults
+        object : FirstLaunchStore {
+            override fun hasCompletedLoading() = preferences.boolForKey("has_completed_loading")
+            override fun completeLoading() {
+                preferences.setBool(true, forKey = "has_completed_loading")
+            }
+        }
+    }
     App(
         session, points, location, continuation, createPoints, pointDetails, filterStore, origin, transport, connectivity,
         notificationTargets = IosPush.notificationTargets, pushRuntime = IosPush.runtime, offlineCache = cache,
+        firstLaunchStore = firstLaunchStore,
     )
 }

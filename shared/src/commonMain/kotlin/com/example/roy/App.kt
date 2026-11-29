@@ -32,8 +32,9 @@ import com.example.roy.domain.map.PointFilterStore
 import com.example.roy.domain.points.CreatePointRepository
 import com.example.roy.domain.points.PointDetailOperations
 import com.example.roy.presentation.components.feedback.ErrorState
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.startup.StartupScreen
+import com.example.roy.presentation.startup.StartupViewModel
+import com.example.roy.presentation.startup.FirstLaunchStore
 import com.example.roy.presentation.shell.RoyRootScreen
 import com.example.roy.presentation.navigation.AuthReturnCoordinator
 import com.example.roy.presentation.theme.RoyTheme
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
-import roy.shared.generated.resources.auth_restore
 import roy.shared.generated.resources.auth_storage_failed
 
 @Composable
@@ -62,8 +62,11 @@ internal fun App(
     notificationTargets: Flow<NotificationTarget> = emptyFlow(),
     pushRuntime: PushRuntime? = null,
     offlineCache: OfflineCache? = null,
+    firstLaunchStore: FirstLaunchStore,
 ) {
     val state by session.state.collectAsStateWithLifecycle()
+    val startup = viewModel { StartupViewModel(firstLaunchStore) }
+    val startupState by startup.viewState.collectAsStateWithLifecycle()
     // Both platform shells keep session/origin stable for their root ViewModelStore.
     val runtime = viewModel {
         AppRuntimeViewModel(origin, session, connectivity, createChatSocketTransport())
@@ -96,8 +99,8 @@ internal fun App(
     LaunchedEffect(registration, readyConnectivity) { registration?.observe(readyConnectivity) }
     RoyTheme {
         val current = state
-        if (current == SessionStatus.Restoring) {
-            LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.auth_restore))
+        if (startupState.shouldShowStartup(current == SessionStatus.Restoring)) {
+            StartupScreen(startup)
         } else {
             val profileError = when (current) {
                 SessionStatus.StorageUnavailable -> Res.string.auth_storage_failed
