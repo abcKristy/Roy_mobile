@@ -26,4 +26,14 @@
     <string name="notifications_empty_hint">Здесь появятся события и напоминания о ваших встречах.</string>
     <string name="notifications_enabled">Включено</string>
     <string name="notifications_disabled">Выключено</string>
+    <string name="notifications_filter_all">Все</string>
+    <string name="notifications_filter_reminders">Напоминания</string>
+    <string name="notifications_filter_personal">Личные</string>
+    <string name="notifications_filter_additional">Дополнительно</string>
+    <string name="notifications_filter_empty">В этой категории пока нет уведомлений</string>
+    <string name="notifications_filter_empty_hint">Выберите другую категорию или загрузите более ранние уведомления.</string>
+    <string name="notifications_loaded_unread">Непрочитанных среди загруженных: %1$d</string>
+    <string name="notifications_now">Сейчас</string>
+    <string name="notifications_minutes">%1$d мин</string>
+    <string name="notifications_hours">%1$d ч</string>
 </resources>

@@ -117,3 +117,46 @@ private fun NotificationTargetUnavailablePreview(darkTheme: Boolean) {
         )
     }
 }
+
+@Preview(name = "Центр уведомлений — макет", widthDp = 412, heightDp = 859)
+@Composable
+private fun NotificationDesignLightPreview() { NotificationDesignPreview(false) }
+
+@Preview(name = "Центр уведомлений — макет, тёмная тема", widthDp = 412, heightDp = 859)
+@Composable
+private fun NotificationDesignDarkPreview() { NotificationDesignPreview(true) }
+
+@Preview(name = "Категория без уведомлений", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun NotificationCategoryEmptyPreview() {
+    RoyTheme(darkTheme = false) {
+        NotificationCenterView(notificationDesignState().copy(filter = NotificationFilter.Personal,
+            items = notificationDesignState().items.filter { it.kind != "chat_message" }), {})
+    }
+}
+
+@Preview(name = "Уведомления — крупный шрифт", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun NotificationDesignLargeTextPreview() { NotificationDesignPreview(false) }
+
+@Composable
+private fun NotificationDesignPreview(darkTheme: Boolean) {
+    RoyTheme(darkTheme = darkTheme) { NotificationCenterView(notificationDesignState(), {}) }
+}
+
+private fun notificationDesignState(): NotificationViewState {
+    val now = kotlin.time.Clock.System.now()
+    return NotificationViewState(
+        items = listOf(
+            NotificationEntry("nearby", "nearby_meeting", "Встреча рядом", "Баскетбол вечером · Петровский парк · 180 м",
+                null, now - kotlin.time.Duration.parse("5m"), null),
+            NotificationEntry("message", "chat_message", "Максим написал", "«Мяч беру» · Футбол 5×5",
+                null, now - kotlin.time.Duration.parse("20m"), null),
+            NotificationEntry("reminder", "reminder_1h", "До встречи 1 час", "Парк Ходынское поле · Сегодня 18:30",
+                null, now - kotlin.time.Duration.parse("1h"), null),
+            NotificationEntry("participant", "proposal_ready", "Новый участник", "Лера вступила в чат «Пробежка 5 км»",
+                null, now - kotlin.time.Duration.parse("2h"), now),
+        ),
+        isOnline = true, isCenterLoading = false,
+    )
+}
