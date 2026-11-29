@@ -1,0 +1,32 @@
+<resources>
+    <string name="auth_success_welcome">Добро пожаловать</string>
+    <string name="auth_success_welcome_name">Добро пожаловать, %1$s</string>
+    <string name="auth_success_status">Вы вошли в аккаунт</string>
+    <string name="auth_success_nearby">Встречи рядом</string>
+    <string name="auth_success_unavailable_title">Не удалось загрузить встречи</string>
+    <string name="auth_success_unavailable_body">Проверьте подключение и попробуйте ещё раз. Можно продолжить без подборки встреч.</string>
+    <string name="auth_success_map">К карте</string>
+    <string name="auth_success_continue">Продолжить</string>
+    <string name="auth_success_nearest">Ближайшая встреча</string>
+    <string name="auth_success_loading">Ищем встречи рядом…</string>
+    <string name="auth_success_empty_title">Пока нет предстоящих встреч</string>
+    <string name="auth_success_empty_body">Посмотрите точки на карте — там можно присоединиться к чату и договориться о встрече.</string>
+    <string name="auth_success_retry">Повторить</string>
+    <string name="auth_success_source_map">В радиусе 1 км от центра карты</string>
+    <string name="auth_success_source_location">В радиусе 1 км от вас</string>
+    <string name="auth_success_more">Больше встреч — на карте</string>
+    <string name="auth_success_meeting_title">%1$s · %2$s</string>
+    <string name="auth_success_meeting_details">%1$s · %2$s м</string>
+    <plurals name="auth_success_participants">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участника</item>
+    </plurals>
+    <plurals name="auth_success_nearby_count">
+        <item quantity="one">Ещё %1$d встреча рядом</item>
+        <item quantity="few">Ещё %1$d встречи рядом</item>
+        <item quantity="many">Ещё %1$d встреч рядом</item>
+        <item quantity="other">Ещё %1$d встречи рядом</item>
+    </plurals>
+</resources>

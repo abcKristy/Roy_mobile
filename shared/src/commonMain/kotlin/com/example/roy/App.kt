@@ -13,6 +13,7 @@ import com.example.roy.data.chat.ChatHistoryRemoteDataSource
 import com.example.roy.data.chat.ChatListRemoteDataSource
 import com.example.roy.data.chat.ChatWriteRemoteDataSource
 import com.example.roy.data.chat.createChatSocketTransport
+import com.example.roy.data.meetings.NearbyMeetingRemoteDataSource
 import com.example.roy.data.meetings.MeetingRemoteDataSource
 import com.example.roy.data.meetings.MeetingAvatarAdapter
 import com.example.roy.data.notifications.NotificationRemoteDataSource
@@ -70,6 +71,7 @@ internal fun App(
     val scope = rememberCoroutineScope()
     val chatHistory = remember(origin, transport) { ChatHistoryRemoteDataSource(origin, transport) }
     val chatWriter = remember(origin, transport) { ChatWriteRemoteDataSource(origin, transport) }
+    val nearbyMeetings = remember(origin, transport) { NearbyMeetingRemoteDataSource(origin, transport) }
     val meetings = remember(origin, transport) { MeetingRemoteDataSource(origin, transport) }
     val meetingAvatars = remember(origin, transport, session) { MeetingAvatarAdapter(origin, transport, session) }
     val profiles = remember(origin, transport) { ProfileRemoteDataSource(origin, transport) }
@@ -113,7 +115,7 @@ internal fun App(
                 session, points, location, current, continuation, createPoints, pointDetails, filterStore,
                 chatHistory, chatWriter, chatList, chatRealtime, runtime, meetings, meetingAvatars::forScope,
                 readyConnectivity, meetingTargets, notificationTargets, profiles, notifications,
-                pushRuntime, registration, offlineCache, guestProfile,
+                pushRuntime, registration, offlineCache, nearbyMeetings, guestProfile,
             )
         }
     }
