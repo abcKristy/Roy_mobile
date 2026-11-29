@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -145,7 +146,7 @@ internal fun TopicChatView(
                         if (mayRetry) {
                             val message = if (issue == TopicChatIssue.Network && visibleDetail == null) Res.string.offline_no_cache
                                 else issue.stringResource
-                            ErrorState(stringResource(message), true, { eventHandler(TopicChatViewEvent.OnRetry) })
+                            ErrorState(stringResource(message), true, { eventHandler(TopicChatViewEvent.OnRetry) }, mode = ErrorMode.Fullscreen)
                         } else {
                             BasicText(
                                 text = stringResource(issue.stringResource),

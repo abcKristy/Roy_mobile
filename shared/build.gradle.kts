@@ -39,6 +39,8 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.compottie)
+            implementation(libs.compottie.dot)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

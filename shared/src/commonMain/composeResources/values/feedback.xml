@@ -1,0 +1,4 @@
+<resources>
+    <string name="feedback_loading_title">Загрузка</string>
+    <string name="feedback_loading_subtitle">Рой собирает людей рядом</string>
+</resources>

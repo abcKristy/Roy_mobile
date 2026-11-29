@@ -43,6 +43,7 @@ import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.EmptyCourtyardIllustration
 import com.example.roy.presentation.components.feedback.EmptyState
 import com.example.roy.presentation.components.feedback.EmptyStateAction
+import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -80,7 +81,7 @@ internal fun ChatListView(
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when {
                     viewState.isLoading -> LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.chat_list_loading))
-                    viewState.error != null -> ErrorState(chatListError(viewState.error), true, { eventHandler(ChatListViewEvent.OnRetry) })
+                    viewState.error != null -> ErrorState(chatListError(viewState.error), true, { eventHandler(ChatListViewEvent.OnRetry) }, mode = ErrorMode.Fullscreen)
                     else -> EmptyChatList { eventHandler(ChatListViewEvent.OnOpenMap) }
                 }
             }

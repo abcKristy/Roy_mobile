@@ -51,6 +51,7 @@ import com.example.roy.presentation.components.overlays.RoySnackbarMessage
 import com.example.roy.presentation.core.CollectMviActions
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.navigation.MainTab
 import com.example.roy.presentation.navigation.AuthReturnCoordinator
@@ -517,6 +518,7 @@ internal fun RoyRootScreen(
                                 stringResource(Res.string.protected_unavailable),
                                 isRetryEnabled = true,
                                 onRetry = { failed = false; retry++ },
+                                mode = ErrorMode.Fullscreen,
                             )
                         } else LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.auth_restore))
                         LaunchedEffect(current, retry) {
