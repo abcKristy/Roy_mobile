@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -27,6 +28,7 @@ fun RoyCard(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     onClick: (() -> Unit)? = null,
+    containerColor: Color = RoyTheme.colors.surfaceElevated,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = RoyTheme.colors
@@ -60,7 +62,7 @@ fun RoyCard(
         modifier = modifier
             .then(action)
             .clip(shape)
-            .background(if (isPressed) colors.surface else colors.surfaceElevated)
+            .background(if (isPressed) colors.surface else containerColor)
             .then(outline)
             .padding(dimensions.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),

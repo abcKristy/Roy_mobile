@@ -7,6 +7,7 @@ import com.example.roy.domain.notifications.NotificationSettings
 internal data class NotificationViewState(
     val settings: NotificationSettings? = null,
     val items: List<NotificationEntry> = emptyList(),
+    val filter: NotificationFilter = NotificationFilter.All,
     val nextCursor: String? = null,
     val isOnline: Boolean = false,
     val isSettingsLoading: Boolean = true,
@@ -16,4 +17,15 @@ internal data class NotificationViewState(
     val settingsIssue: NotificationIssue? = null,
     val centerIssue: NotificationIssue? = null,
     val isPermissionBannerDismissed: Boolean = false,
-)
+) {
+    val visibleItems: List<NotificationEntry>
+        get() = if (filter == NotificationFilter.All) items else items.filter { it.category() == filter }
+}
+
+internal enum class NotificationFilter { All, Reminders, Personal, Additional }
+
+internal fun NotificationEntry.category(): NotificationFilter = when (kind) {
+    "nearby_meeting", "reminder_1h" -> NotificationFilter.Reminders
+    "chat_message" -> NotificationFilter.Personal
+    else -> NotificationFilter.Additional
+}
