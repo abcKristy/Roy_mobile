@@ -1,6 +1,6 @@
 <resources>
     <string name="registration_check_title">Проверьте данные</string>
-    <string name="registration_check_intro">Проверьте данные перед созданием профиля.</string>
+    <string name="registration_check_intro">%1$s присоединяется к спортивному району.</string>
     <string name="registration_placeholder">Введите данные</string>
     <string name="registration_birth_date">Дата рождения</string>
     <string name="registration_date_placeholder">ДД.ММ.ГГГГ</string>
