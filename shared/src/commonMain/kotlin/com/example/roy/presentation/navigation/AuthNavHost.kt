@@ -34,6 +34,7 @@ internal fun AuthNavHost(
     onCancel: (() -> Unit)? = null,
     onSucceeded: () -> Unit = {},
     onRegistrationSucceeded: () -> Unit = onSucceeded,
+    onLoginBack: (() -> Unit)? = null,
 ) {
     val nav = rememberNavController()
     val status by session.state.collectAsStateWithLifecycle()
@@ -51,7 +52,7 @@ internal fun AuthNavHost(
                     isReturningToAction = onCancel != null,
                 )
             } else {
-                AuthScreen(AuthMode.Login, session, onCancel, onSucceeded = {}, onOpenPolicy = { url, version ->
+                AuthScreen(AuthMode.Login, session, onCancel ?: onLoginBack, onSucceeded = {}, onOpenPolicy = { url, version ->
                         nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
                     }) {
                     if (nav.currentDestination?.hasRoute<RoyRoute.Login>() == true) {

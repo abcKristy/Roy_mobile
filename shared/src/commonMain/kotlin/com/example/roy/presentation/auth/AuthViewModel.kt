@@ -38,6 +38,7 @@ internal class AuthViewModel(
             AuthViewEvent.OnOpenPolicy -> onOpenPolicy()
             AuthViewEvent.OnRetryPolicy -> onRetryPolicy()
             AuthViewEvent.OnSwitchMode -> onSwitchMode()
+            AuthViewEvent.OnBack -> onBack()
         }
     }
 
@@ -94,6 +95,11 @@ internal class AuthViewModel(
 
     private fun onRetryPolicy() {
         loadPolicy()
+    }
+
+    private fun onBack() {
+        updateState { it.copy(isPasswordVisible = false) }
+        viewModelScope.launch { sendAction(AuthViewAction.Back) }
     }
 
     private fun onSwitchMode() {
