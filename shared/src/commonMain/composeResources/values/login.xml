@@ -1,0 +1,16 @@
+<resources>
+    <string name="login_errors_title">Проверьте данные</string>
+    <string name="login_errors_intro">Исправьте поля, отмеченные ниже.</string>
+    <string name="login_placeholder">Введите данные</string>
+    <string name="login_back">Назад</string>
+    <string name="login_guest_title">Возможности с профилем</string>
+    <string name="login_guest_intro">Сохранять встречи, писать в чат точки и создавать свои.</string>
+    <string name="login_guest_nearby_title">Встречи рядом</string>
+    <string name="login_guest_nearby_intro">Находите встречи поблизости</string>
+    <string name="login_guest_neighborhood_title">Ваш район</string>
+    <string name="login_guest_neighborhood_intro">Сохранённые места и быстрый вход в чаты</string>
+    <string name="login_guest_after_title">После входа</string>
+    <string name="login_guest_after_intro">История встреч, уведомления и профиль</string>
+    <string name="login_guest_continue">Продолжить как гость</string>
+    <string name="login_guest_close">Закрыть возможности профиля</string>
+</resources>

@@ -16,4 +16,5 @@ internal sealed class AuthViewEvent {
     data object OnOpenPolicy : AuthViewEvent()
     data object OnRetryPolicy : AuthViewEvent()
     data object OnSwitchMode : AuthViewEvent()
+    data object OnBack : AuthViewEvent()
 }

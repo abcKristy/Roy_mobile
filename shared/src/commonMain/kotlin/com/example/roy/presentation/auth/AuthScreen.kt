@@ -90,6 +90,10 @@ internal fun AuthScreen(
                 onSwitchMode()
             }
             AuthViewAction.Succeeded -> onSucceeded()
+            AuthViewAction.Back -> {
+                password = ""
+                onCancel?.invoke()
+            }
             is AuthViewAction.OpenPolicy -> {
                 viewState.policy?.takeIf { it.url == action.url }?.let {
                     onOpenPolicy(it.url, it.version)
@@ -116,8 +120,8 @@ internal fun AuthScreen(
         viewState.remoteFieldError != null -> null
         else -> viewState.formError?.let { stringResource(it.resource()) }
     }
-    if (onCancel == null) {
-        AuthView(viewState, errors, formError, password, eventHandler)
+    if (mode == AuthMode.Login || onCancel == null) {
+        AuthView(viewState, errors, formError, password, canGoBack = onCancel != null, eventHandler = eventHandler)
     } else {
         Column(Modifier.fillMaxSize()) {
             TertiaryButton(
@@ -125,7 +129,7 @@ internal fun AuthScreen(
                 onClick = onCancel,
                 isEnabled = !viewState.isSubmitting,
             )
-            AuthView(viewState, errors, formError, password, eventHandler)
+            AuthView(viewState, errors, formError, password, eventHandler = eventHandler)
         }
     }
     if (viewState.isBirthDatePickerVisible) BirthDateDialog(
