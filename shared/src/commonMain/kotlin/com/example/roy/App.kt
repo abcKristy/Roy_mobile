@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.roy.data.legal.LegalDocumentRemoteDataSource
 import com.example.roy.data.auth.AuthHttpTransport
 import com.example.roy.data.chat.ChatHistoryRemoteDataSource
 import com.example.roy.data.chat.ChatListRemoteDataSource
@@ -74,6 +75,7 @@ internal fun App(
     val nearbyMeetings = remember(origin, transport) { NearbyMeetingRemoteDataSource(origin, transport) }
     val meetings = remember(origin, transport) { MeetingRemoteDataSource(origin, transport) }
     val meetingAvatars = remember(origin, transport, session) { MeetingAvatarAdapter(origin, transport, session) }
+    val legalDocuments = remember(origin, transport) { LegalDocumentRemoteDataSource(origin, transport) }
     val profiles = remember(origin, transport) { ProfileRemoteDataSource(origin, transport) }
     val notifications = remember(origin, transport) { NotificationRemoteDataSource(origin, transport) }
     val registration = remember(origin, transport, session, pushRuntime) {
@@ -115,7 +117,7 @@ internal fun App(
                 session, points, location, current, continuation, createPoints, pointDetails, filterStore,
                 chatHistory, chatWriter, chatList, chatRealtime, runtime, meetings, meetingAvatars::forScope,
                 readyConnectivity, meetingTargets, notificationTargets, profiles, notifications,
-                pushRuntime, registration, offlineCache, nearbyMeetings, guestProfile,
+                pushRuntime, registration, offlineCache, legalDocuments, nearbyMeetings, guestProfile,
             )
         }
     }

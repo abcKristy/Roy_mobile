@@ -1,0 +1,12 @@
+<resources>
+    <string name="legal_privacy_title">Политика конфиденциальности</string>
+    <string name="legal_terms_title">Условия использования</string>
+    <string name="legal_back">Назад</string>
+    <string name="legal_published_link">Открыть документ в браузере</string>
+    <string name="legal_published_version">Редакция %1$s</string>
+    <string name="legal_draft_link">Условия использования</string>
+    <string name="legal_loading">Загружаем полный текст документа…</string>
+    <string name="legal_load_error">Не удалось загрузить документ выбранной редакции. Повторите попытку или вернитесь назад, чтобы обновить сведения о документе.</string>
+    <string name="legal_open_error">Не удалось открыть документ с сервера. Попробуйте ещё раз.</string>
+    <string name="legal_retry">Повторить</string>
+</resources>

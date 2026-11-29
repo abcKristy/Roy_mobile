@@ -194,7 +194,7 @@ internal fun ProfileView(
             )
         } else if (viewState.isOnline && user != null) {
             TertiaryButton(
-                stringResource(Res.string.profile_policy_retry), { eventHandler(ProfileViewEvent.OnLoad) },
+                stringResource(Res.string.profile_policy_retry), { eventHandler(ProfileViewEvent.OnRefreshPolicy) },
                 isEnabled = viewState.operation == null,
             )
         }

@@ -29,6 +29,23 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
     @Test
+    fun policyMetadataLoadsIndependentlyWhenProfileRequestFails() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            fixture.repository.isUnavailable = true
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            assertEquals(ProfileProblem.Unavailable, fixture.model.viewState.value.error)
+            fixture.model.handleEvent(ProfileViewEvent.OnRefreshPolicy)
+            runCurrent()
+            assertTrue(fixture.model.viewState.value.policy != null)
+            assertEquals(1, fixture.repository.profileReads)
+            assertEquals(ProfileProblem.Unavailable, fixture.model.viewState.value.error)
+        } finally { Dispatchers.resetMain() }
+    }
+
+    @Test
     fun dismissingEditorsClearsSecretsAndDiscardsOnlyUnsavedName() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {

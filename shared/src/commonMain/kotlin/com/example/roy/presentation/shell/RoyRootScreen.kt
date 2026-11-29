@@ -1,5 +1,6 @@
 package com.example.roy.presentation.shell
 
+import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.runtime.Composable
 import com.example.roy.MeetingNotificationTarget
 import com.example.roy.AppRuntimeViewModel
@@ -127,6 +128,7 @@ internal fun RoyRootScreen(
     pushRuntime: PushRuntime?,
     registration: PushRegistration?,
     offlineCache: OfflineCache?,
+    legalDocuments: LegalDocumentLoader,
     nearbyMeetings: NearbyMeetingRepository,
     guestProfile: (@Composable () -> Unit)? = null,
 ) {
@@ -317,6 +319,7 @@ internal fun RoyRootScreen(
             is RoyRootViewAction.OpenTab -> {
                 val current = navController.currentDestination
                 if (!isProfileAuthConfirmationVisible &&
+                    current?.hasRoute<RoyRoute.LegalDocument>() != true &&
                     current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                     current?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                     current?.hasRoute<RoyRoute.MapFilters>() != true &&
@@ -333,6 +336,7 @@ internal fun RoyRootScreen(
         tabs = {
             val destination = backStackEntry?.destination
             if (!isProfileAuthConfirmationVisible &&
+                destination?.hasRoute<RoyRoute.LegalDocument>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
                 destination?.hasRoute<RoyRoute.MapFilters>() != true &&
@@ -348,12 +352,14 @@ internal fun RoyRootScreen(
         },
         content = {
             RoyNavHost(
+                legalDocuments = legalDocuments,
                 navController = navController,
                 profile = {
                     when {
                         guestProfile != null -> guestProfile()
                         sessionStatus == SessionStatus.Guest || isProfileAuthOpen -> AuthNavHost(
                             session = session,
+                            legalDocuments = legalDocuments,
                             nearbyMeetings = nearbyMeetings,
                             meetingContext = {
                                 val map = mapModel.viewState.value
@@ -371,6 +377,9 @@ internal fun RoyRootScreen(
                         )
                         profileModel != null -> ProfileScreen(
                             profileModel,
+                            onOpenPolicy = { url, version ->
+                                navController.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                            },
                             onOpenNotifications = { navController.navigate(RoyRoute.Notifications()) },
                             onOpenNotificationSettings = { navController.navigate(RoyRoute.Notifications(settings = true)) },
                         )
@@ -519,6 +528,7 @@ internal fun RoyRootScreen(
                     if (continuation.isAuthOpen(flowId)) {
                         AuthNavHost(
                             session = session,
+                            legalDocuments = legalDocuments,
                             nearbyMeetings = nearbyMeetings,
                             meetingContext = {
                                 val map = mapModel.viewState.value

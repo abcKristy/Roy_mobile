@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 internal sealed interface RoyRoute {
     @Serializable data object Login : RoyRoute
     @Serializable data object Register : RoyRoute
+    @Serializable
+    data class LegalDocument(val url: String, val version: String, val isTerms: Boolean = false) : RoyRoute
     @Serializable data object Profile : RoyRoute
     @Serializable data object Map : RoyRoute
     @Serializable data object MapFilters : RoyRoute

@@ -1,5 +1,6 @@
 package com.example.roy.presentation.navigation
 
+import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import com.example.roy.presentation.auth.success.AuthSuccessScreen
 @Composable
 internal fun AuthNavHost(
     session: SessionCoordinator,
+    legalDocuments: LegalDocumentLoader,
     nearbyMeetings: NearbyMeetingRepository,
     meetingContext: () -> AuthSuccessMeetingContext,
     onCancel: (() -> Unit)? = null,
@@ -36,6 +38,7 @@ internal fun AuthNavHost(
     val nav = rememberNavController()
     val status by session.state.collectAsStateWithLifecycle()
     NavHost(nav, startDestination = RoyRoute.Login) {
+        legalDocumentDestination(nav, legalDocuments)
         composable<RoyRoute.Login> {
             val active = status as? SessionStatus.Active
             if (active != null) {
@@ -48,7 +51,9 @@ internal fun AuthNavHost(
                     isReturningToAction = onCancel != null,
                 )
             } else {
-                AuthScreen(AuthMode.Login, session, onCancel, onSucceeded = {}) {
+                AuthScreen(AuthMode.Login, session, onCancel, onSucceeded = {}, onOpenPolicy = { url, version ->
+                        nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                    }) {
                     if (nav.currentDestination?.hasRoute<RoyRoute.Login>() == true) {
                         nav.navigate(RoyRoute.Register) { launchSingleTop = true }
                     }
@@ -80,6 +85,9 @@ internal fun AuthNavHost(
                     session = session,
                     onCancel = onCancel,
                     onSucceeded = {},
+                    onOpenPolicy = { url, version ->
+                        nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                    },
                     onRegistrationSubmitted = { birthDateLabel = it?.formatted.orEmpty() },
                     onSwitchMode = {
                         if (nav.currentDestination?.hasRoute<RoyRoute.Register>() == true) {
