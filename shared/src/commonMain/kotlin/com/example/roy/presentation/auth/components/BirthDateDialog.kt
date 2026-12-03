@@ -20,8 +20,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.auth.BirthDate
@@ -45,15 +47,17 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
     val isScrolling = dayList.isScrollInProgress || monthList.isScrollInProgress || yearList.isScrollInProgress
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(horizontal = spacing.extraLarge, vertical = spacing.large)
-            .widthIn(max = 420.dp).fillMaxWidth()
+            .widthIn(max = 340.dp).fillMaxWidth()
             .background(colors.background, RoundedCornerShape(dimensions.radii.dialog))) {
-            val useVerticalWheels = LocalDensity.current.fontScale > 1.3f || maxWidth < 300.dp
+            // A compact viewport still has room for three columns. Only enlarged text needs a vertical layout.
+            val useVerticalWheels = LocalDensity.current.fontScale > 1.3f
             Column(Modifier.fillMaxWidth().heightIn(max = maxHeight)
-                .verticalScroll(rememberScrollState()).padding(spacing.comfortable),
+                .padding(spacing.comfortable),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
                 BasicText(stringResource(Res.string.registration_birth_date),
                     Modifier.padding(end = spacing.large).semantics { heading() },
-                    style = RoyTheme.typography.headingSmall.copy(color = colors.textPrimary))
+                    style = RoyTheme.typography.headingSmall.copy(
+                        fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary))
                 val months = stringResource(Res.string.registration_months).split(',')
                 val year = currentBirthDate().year
                 val wheels: @Composable (Modifier) -> Unit = { wheelModifier ->
@@ -65,13 +69,17 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                     DateWheel(stringResource(Res.string.registration_year), (1900..year).map(Int::toString), date.year - 1900,
                         { onChange(date.copy(year = it + 1900)) }, yearList, wheelModifier)
                 }
-                if (useVerticalWheels) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                        wheels(Modifier.fillMaxWidth())
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
-                        wheels(Modifier.weight(1f))
+                // Reserve the header and action before measuring scrollable wheels, keeping Done reachable.
+                Column(Modifier.weight(1f, fill = false).fillMaxWidth()
+                    .verticalScroll(rememberScrollState()).padding(end = spacing.large)) {
+                    if (useVerticalWheels) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
+                            wheels(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+                            wheels(Modifier.weight(1f))
+                        }
                     }
                 }
                 RoyActionButton(stringResource(Res.string.registration_done), {
@@ -82,7 +90,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                         day = (dayList.centredIndex() ?: (date.day - 1)) + 1,
                     ).coerceDay())
                     onConfirm()
-                }, Modifier.fillMaxWidth(), !isScrolling, false,
+                }, Modifier.fillMaxWidth().padding(end = spacing.large), !isScrolling, false,
                     SolidColor(colors.primaryPressed.copy(alpha = if (isScrolling) .4f else 1f)), colors.textOnPrimary)
             }
             Box(Modifier.align(Alignment.TopEnd).size(dimensions.minimumTouchTarget)
@@ -99,7 +107,7 @@ private fun DateWheel(label: String, options: List<String>, selected: Int, onSel
     val dimensions = RoyTheme.dimensions
     val colors = RoyTheme.colors
     val textHeight = with(LocalDensity.current) {
-        maxOf(RoyTheme.typography.body.lineHeight.toDp(), RoyTheme.typography.button.lineHeight.toDp())
+        RoyTheme.typography.button.lineHeight.toDp()
     }
     val rowHeight = maxOf(dimensions.minimumTouchTarget, textHeight + dimensions.spacing.medium)
     val latestOnSelect by rememberUpdatedState(onSelect)
@@ -117,7 +125,8 @@ private fun DateWheel(label: String, options: List<String>, selected: Int, onSel
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
-        BasicText(label, style = RoyTheme.typography.caption.copy(color = colors.textSecondary))
+        BasicText(label, style = RoyTheme.typography.caption.copy(
+            fontWeight = FontWeight.Normal, color = colors.textSecondary))
         LazyColumn(state = list, modifier = Modifier.height(rowHeight * 3).fillMaxWidth()
             .semantics { contentDescription = label },
             contentPadding = PaddingValues(vertical = rowHeight),
@@ -129,8 +138,10 @@ private fun DateWheel(label: String, options: List<String>, selected: Int, onSel
                         RoundedCornerShape(dimensions.radii.medium))
                     .clickable(role = Role.RadioButton) { onSelect(index) }
                     .semantics { this.selected = isSelected }, contentAlignment = Alignment.Center) {
-                    BasicText(option, style = (if (isSelected) RoyTheme.typography.button else RoyTheme.typography.body)
-                        .copy(color = if (isSelected) colors.textPrimary else colors.textSecondary, textAlign = TextAlign.Center))
+                    BasicText(option, style = RoyTheme.typography.button.copy(
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelected) colors.textPrimary else colors.textSecondary,
+                        textAlign = TextAlign.Center))
                 }
             }
         }

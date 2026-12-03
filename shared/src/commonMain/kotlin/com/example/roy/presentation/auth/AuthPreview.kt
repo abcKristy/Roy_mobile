@@ -61,6 +61,18 @@ internal fun RegistrationPickerLightPreview() = RegistrationStatePreview(dark = 
 @Composable
 internal fun RegistrationPickerDarkPreview() = RegistrationStatePreview(dark = true, picker = true)
 
+@Preview(name = "Registration picker compact light", widthDp = 360, heightDp = 640)
+@Composable
+internal fun RegistrationPickerCompactLightPreview() = RegistrationStatePreview(dark = false, picker = true)
+
+@Preview(name = "Registration picker compact dark", widthDp = 360, heightDp = 640)
+@Composable
+internal fun RegistrationPickerCompactDarkPreview() = RegistrationStatePreview(dark = true, picker = true)
+
+@Preview(name = "Registration picker enlarged", fontScale = 2f, widthDp = 360, heightDp = 640)
+@Composable
+internal fun RegistrationPickerEnlargedPreview() = RegistrationStatePreview(dark = false, picker = true)
+
 @Preview(name = "Registration enlarged", fontScale = 2f, widthDp = 320, heightDp = 640)
 @Composable
 internal fun RegistrationEnlargedPreview() = RegistrationStatePreview(dark = false, hasErrors = true)

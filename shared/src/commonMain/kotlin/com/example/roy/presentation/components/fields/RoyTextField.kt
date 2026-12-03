@@ -48,6 +48,7 @@ fun RoyTextField(
     isCompact: Boolean = false,
     isReadOnly: Boolean = false,
     valueTextStyle: TextStyle? = null,
+    labelTextStyle: TextStyle? = null,
 ) {
     val colors = RoyTheme.colors
     val typography = RoyTheme.typography
@@ -102,7 +103,7 @@ fun RoyTextField(
                         BasicText(
                             text = label,
                             modifier = Modifier.clearAndSetSemantics {},
-                            style = typography.caption.copy(color = labelColor),
+                            style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
                         )
                         androidx.compose.foundation.layout.Box {
                             if (value.isEmpty() && placeholder != null) BasicText(
