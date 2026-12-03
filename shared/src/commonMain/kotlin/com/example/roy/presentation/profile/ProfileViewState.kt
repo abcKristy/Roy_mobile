@@ -8,12 +8,14 @@ import com.example.roy.domain.profile.ProfileOverview
 import com.example.roy.domain.location.DeviceLocationResult
 
 internal enum class ProfileEditor { Identity, Password }
+internal enum class ProfileSettingsSection { Identity, Notifications, Account }
 
 internal data class ProfileViewState(
     val overview: ProfileOverview? = null,
     val isOverviewLoading: Boolean = false,
     val overviewError: ProfileProblem? = null,
     val isSettingsOpen: Boolean = false,
+    val expandedSettingsSection: ProfileSettingsSection? = null,
     val isFavoritesEditorOpen: Boolean = false,
     val favoriteSportKeysDraft: Set<String> = emptySet(),
     val isFavoritesSaving: Boolean = false,

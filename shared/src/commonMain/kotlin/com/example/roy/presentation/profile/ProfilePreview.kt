@@ -161,3 +161,23 @@ private fun ProfileFavoritesPreview(darkTheme: Boolean) {
 private fun ProfileStatePreview(darkTheme: Boolean, state: ProfileViewState) {
     RoyTheme(darkTheme = darkTheme) { ProfileView(state, {}) }
 }
+
+@Preview(name = "Profile settings offline light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSettingsOfflineLightPreview() = ProfileStatePreview(false,
+    previewState.copy(isSettingsOpen = true, isOnline = false, isCached = true))
+
+@Preview(name = "Profile settings account dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSettingsAccountDarkPreview() = ProfileStatePreview(true,
+    previewState.copy(isSettingsOpen = true, expandedSettingsSection = ProfileSettingsSection.Account))
+
+@Preview(name = "Profile settings offline dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSettingsOfflineDarkPreview() = ProfileStatePreview(true,
+    previewState.copy(isSettingsOpen = true, isOnline = false, isCached = true))
+
+@Preview(name = "Profile settings account light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSettingsAccountLightPreview() = ProfileStatePreview(false,
+    previewState.copy(isSettingsOpen = true, expandedSettingsSection = ProfileSettingsSection.Account))

@@ -60,6 +60,7 @@ internal class ProfileViewModel(
     override fun handleEvent(event: ProfileViewEvent) {
         if (!isCurrent) return
         when (event) {
+            is ProfileViewEvent.OnSettingsSectionToggled -> onSettingsSectionToggled(event.section)
             ProfileViewEvent.OnSettingsOpened -> onSettingsOpened()
             ProfileViewEvent.OnSettingsDismissed -> onSettingsDismissed()
             ProfileViewEvent.OnOverviewRetry -> loadOverview()
@@ -94,8 +95,13 @@ internal class ProfileViewModel(
         }
     }
 
+    private fun onSettingsSectionToggled(section: ProfileSettingsSection) {
+        if (!viewState.value.isSettingsOpen) return
+        updateState { it.copy(expandedSettingsSection = section.takeUnless { selected -> selected == it.expandedSettingsSection }) }
+    }
+
     private fun onSettingsOpened() {
-        updateState { it.copy(isSettingsOpen = true) }
+        updateState { it.copy(isSettingsOpen = true, expandedSettingsSection = null) }
     }
 
     private fun onResumed() {
@@ -107,7 +113,7 @@ internal class ProfileViewModel(
         val state = viewState.value
         if (state.operation != null || state.isPickerPending || state.editor != null ||
             state.dialog != null || state.isFavoritesSaving || state.isFavoritesEditorOpen) return
-        updateState { it.copy(isSettingsOpen = false) }
+        updateState { it.copy(isSettingsOpen = false, expandedSettingsSection = null) }
     }
 
     private fun onFavoritesEditorOpened() {
