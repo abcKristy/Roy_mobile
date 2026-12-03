@@ -1,13 +1,13 @@
 package com.example.roy.presentation.profile
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -20,30 +20,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.RoyScreenHeader
-import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -57,7 +60,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import roy.shared.generated.resources.profile_settings_expanded
+import roy.shared.generated.resources.profile_settings_collapsed
+import roy.shared.generated.resources.profile_settings_identity
+import roy.shared.generated.resources.profile_settings_notification_feed
+import roy.shared.generated.resources.auth_back
+import roy.shared.generated.resources.profile_settings_logout
+import roy.shared.generated.resources.profile_settings_intro
+import roy.shared.generated.resources.profile_settings_edit_hint
+import roy.shared.generated.resources.profile_settings_notifications_hint
+import roy.shared.generated.resources.profile_settings_security
+import roy.shared.generated.resources.profile_settings_security_hint
+import roy.shared.generated.resources.profile_settings_account
+import roy.shared.generated.resources.profile_settings_account_hint
+import roy.shared.generated.resources.profile_settings_language
+import roy.shared.generated.resources.profile_settings_language_hint
+import roy.shared.generated.resources.profile_settings_theme
+import roy.shared.generated.resources.profile_settings_logout_hint
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_logout
 import roy.shared.generated.resources.auth_network
@@ -65,10 +86,6 @@ import roy.shared.generated.resources.profile_edit
 import roy.shared.generated.resources.profile_edit_hint
 import roy.shared.generated.resources.profile_back
 import roy.shared.generated.resources.profile_favorite_sports
-import roy.shared.generated.resources.profile_favorite_sports_hint
-import roy.shared.generated.resources.profile_overview_explanation
-import roy.shared.generated.resources.profile_notifications_hint
-import roy.shared.generated.resources.profile_notification_settings_hint
 import roy.shared.generated.resources.profile_settings_heading
 import roy.shared.generated.resources.profile_security_hint
 import roy.shared.generated.resources.profile_close
@@ -132,13 +149,31 @@ private fun ProfileSettingsView(
     val spacing = RoyTheme.dimensions.spacing
     Column(
         Modifier.fillMaxSize().background(RoyTheme.colors.background)
-            .verticalScroll(rememberScrollState()).imePadding().padding(spacing.comfortable),
-        verticalArrangement = Arrangement.spacedBy(spacing.medium),
+            .verticalScroll(rememberScrollState()).imePadding()
+            .padding(horizontal = spacing.comfortable)
+            .padding(top = spacing.comfortable, bottom = spacing.comfortable),
+        verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
-        RoyScreenHeader(
-            title = stringResource(Res.string.profile_settings_heading),
-            onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
-            backLabel = stringResource(Res.string.profile_back),
+        Column(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
+                    .clickable(role = Role.Button) { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painterResource(Res.drawable.auth_back), stringResource(Res.string.profile_back),
+                    Modifier.size(RoyTheme.dimensions.iconSize),
+                    colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
+                )
+            }
+            BasicText(
+                stringResource(Res.string.profile_settings_heading), Modifier.semantics { heading() },
+                style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+            )
+        }
+        BasicText(
+            stringResource(Res.string.profile_settings_intro),
+            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
         )
         val user = viewState.user
         if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
@@ -150,43 +185,63 @@ private fun ProfileSettingsView(
             ErrorState(stringResource(viewState.error.resource), viewState.isOnline, { eventHandler(ProfileViewEvent.OnLoad) })
         }
         if (user != null) {
-            BoxWithConstraints(
-                Modifier.fillMaxWidth().padding(vertical = spacing.medium),
-            ) {
-                if (maxWidth < 360.dp && LocalDensity.current.fontScale >= 1.5f) {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                        ProfileAvatarImage(user.displayName, viewState.avatar)
-                        ProfileIdentityText(user, Modifier.fillMaxWidth())
-                    }
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        ProfileAvatarImage(user.displayName, viewState.avatar)
-                        ProfileIdentityText(user, Modifier.weight(1f))
-                    }
-                }
-            }
-            ProfileAction(
-                stringResource(Res.string.profile_edit), stringResource(Res.string.profile_edit_hint),
+            ProfileSettingsRow(
+                stringResource(Res.string.profile_edit), stringResource(Res.string.profile_settings_edit_hint),
                 viewState.canEdit,
-            ) { eventHandler(ProfileViewEvent.OnEditorOpened(ProfileEditor.Identity)) }
-            ProfileAction(
-                stringResource(Res.string.profile_notifications), stringResource(Res.string.profile_notifications_hint),
-            ) { eventHandler(ProfileViewEvent.OnNotificationsRequested) }
-            ProfileAction(
-                stringResource(Res.string.profile_favorite_sports), stringResource(Res.string.profile_favorite_sports_hint),
-                viewState.canEditFavorites,
-            ) { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) }
-            ProfileText(stringResource(Res.string.profile_overview_explanation))
-            ProfileAction(
-                stringResource(Res.string.profile_notification_settings), stringResource(Res.string.profile_notification_settings_hint),
-            ) { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) }
-            ProfileAction(
-                stringResource(Res.string.profile_password_heading), stringResource(Res.string.profile_security_hint),
+                isExpanded = viewState.expandedSettingsSection == ProfileSettingsSection.Identity,
+            ) { eventHandler(ProfileViewEvent.OnSettingsSectionToggled(ProfileSettingsSection.Identity)) }
+            if (viewState.expandedSettingsSection == ProfileSettingsSection.Identity) {
+                TertiaryButton(
+                    stringResource(Res.string.profile_settings_identity),
+                    { eventHandler(ProfileViewEvent.OnEditorOpened(ProfileEditor.Identity)) },
+                    isEnabled = viewState.canEdit,
+                )
+                TertiaryButton(
+                    stringResource(Res.string.profile_favorite_sports),
+                    { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) },
+                    isEnabled = viewState.canEditFavorites,
+                )
+            }
+            ProfileSettingsRow(
+                stringResource(Res.string.profile_notifications), stringResource(Res.string.profile_settings_notifications_hint),
+                isExpanded = viewState.expandedSettingsSection == ProfileSettingsSection.Notifications,
+            ) { eventHandler(ProfileViewEvent.OnSettingsSectionToggled(ProfileSettingsSection.Notifications)) }
+            if (viewState.expandedSettingsSection == ProfileSettingsSection.Notifications) {
+                TertiaryButton(
+                    stringResource(Res.string.profile_settings_notification_feed),
+                    { eventHandler(ProfileViewEvent.OnNotificationsRequested) },
+                )
+                TertiaryButton(
+                    stringResource(Res.string.profile_notification_settings),
+                    { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) },
+                )
+            }
+            ProfileSettingsRow(
+                stringResource(Res.string.profile_settings_security), stringResource(Res.string.profile_settings_security_hint),
                 viewState.canEdit,
             ) { eventHandler(ProfileViewEvent.OnEditorOpened(ProfileEditor.Password)) }
+            ProfileSettingsRow(
+                stringResource(Res.string.profile_settings_account), stringResource(Res.string.profile_settings_account_hint),
+                isExpanded = viewState.expandedSettingsSection == ProfileSettingsSection.Account,
+            ) { eventHandler(ProfileViewEvent.OnSettingsSectionToggled(ProfileSettingsSection.Account)) }
+            if (viewState.expandedSettingsSection == ProfileSettingsSection.Account) {
+                ProfileIdentityText(user, Modifier.fillMaxWidth())
+                val policy = viewState.policy
+                if (policy != null) TertiaryButton(
+                    stringResource(Res.string.profile_policy, policy.version), { eventHandler(ProfileViewEvent.OnOpenPolicy) },
+                ) else if (viewState.isOnline) TertiaryButton(
+                    stringResource(Res.string.profile_policy_retry), { eventHandler(ProfileViewEvent.OnRefreshPolicy) },
+                    isEnabled = viewState.operation == null,
+                )
+                DestructiveButton(
+                    stringResource(Res.string.profile_delete_account), { eventHandler(ProfileViewEvent.OnDeleteAccountRequested) },
+                    isEnabled = viewState.canSubmit,
+                )
+            }
+            ProfileSettingsRow(
+                stringResource(Res.string.profile_settings_language), stringResource(Res.string.profile_settings_language_hint),
+            )
+            ProfileSettingsRow(stringResource(Res.string.profile_settings_theme))
             val error = viewState.error
             if (error != null && viewState.dialog == null &&
                 viewState.failedOperation !in setOf(ProfileOperation.Load, ProfileOperation.Name, ProfileOperation.Avatar, ProfileOperation.Password) &&
@@ -204,26 +259,11 @@ private fun ProfileSettingsView(
                 if (message != null) ProfileText(stringResource(message), live = true)
             }
         }
+        ProfileSettingsRow(
+            stringResource(Res.string.profile_settings_logout), stringResource(Res.string.profile_settings_logout_hint),
+            viewState.operation == null && viewState.dialog == null && !viewState.isPickerPending,
+        ) { eventHandler(ProfileViewEvent.OnLogoutRequested) }
         policyOpenError?.let { ProfileText(it, live = true) }
-        val policy = viewState.policy
-        if (policy != null) {
-            TertiaryButton(
-                stringResource(Res.string.profile_policy, policy.version), { eventHandler(ProfileViewEvent.OnOpenPolicy) },
-            )
-        } else if (viewState.isOnline && user != null) {
-            TertiaryButton(
-                stringResource(Res.string.profile_policy_retry), { eventHandler(ProfileViewEvent.OnRefreshPolicy) },
-                isEnabled = viewState.operation == null,
-            )
-        }
-        DestructiveButton(
-            stringResource(Res.string.auth_logout), { eventHandler(ProfileViewEvent.OnLogoutRequested) },
-            isEnabled = viewState.operation == null && viewState.dialog == null && !viewState.isPickerPending,
-        )
-        if (user != null) DestructiveButton(
-            stringResource(Res.string.profile_delete_account), { eventHandler(ProfileViewEvent.OnDeleteAccountRequested) },
-            isEnabled = viewState.canSubmit,
-        )
         if (viewState.isDeletionUncertain && viewState.dialog == null) {
             ProfileDeletionStatus(viewState)
             PrimaryButton(
@@ -244,18 +284,41 @@ private fun ProfileIdentityText(user: AuthUser, modifier: Modifier) {
     }
 }
 
+/** P08 uses tighter card copy than the general-purpose card's fixed content padding. */
 @Composable
-private fun ProfileAction(title: String, description: String, enabled: Boolean = true, onClick: () -> Unit) {
-    RoyCard(
-        modifier = Modifier.fillMaxWidth().border(
-            1.dp, RoyTheme.colors.outline, RoundedCornerShape(RoyTheme.dimensions.radii.card),
-        ),
-        onClick = onClick.takeIf { enabled },
+private fun ProfileSettingsRow(
+    title: String,
+    description: String? = null,
+    enabled: Boolean = true,
+    isExpanded: Boolean? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val dimensions = RoyTheme.dimensions
+    val shape = RoundedCornerShape(dimensions.radii.large)
+    val expansionDescription = isExpanded?.let { stringResource(
+        if (it) Res.string.profile_settings_expanded else Res.string.profile_settings_collapsed,
+    ) }
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = if (description == null) 76.dp else 80.dp).clip(shape)
+            .background(RoyTheme.colors.surface).border(1.dp, RoyTheme.colors.outline, shape)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) {
+                if (!enabled) disabled()
+                if (expansionDescription != null) stateDescription = expansionDescription
+            }
+            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall, Alignment.CenterVertically),
     ) {
-        BasicText(title, style = RoyTheme.typography.headingSmall.copy(
+        BasicText(title, style = RoyTheme.typography.body.copy(
+            fontWeight = FontWeight.SemiBold,
             color = if (enabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled,
         ))
-        ProfileText(description)
+        if (description != null) BasicText(
+            description, style = RoyTheme.typography.bodySmall.copy(
+                fontSize = 13.sp,
+                color = if (enabled) RoyTheme.colors.textSecondary else RoyTheme.colors.textDisabled,
+            ),
+        )
     }
 }
 

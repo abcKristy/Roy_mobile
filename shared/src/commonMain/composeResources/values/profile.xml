@@ -80,4 +80,20 @@
     <string name="profile_nearby_group_count_one">%1$d группа рядом</string>
     <string name="profile_nearby_group_count_few">%1$d группы рядом</string>
     <string name="profile_nearby_group_count_many">%1$d групп рядом</string>
+    <string name="profile_settings_intro">Аккаунт, уведомления и приватность.</string>
+    <string name="profile_settings_edit_hint">Имя, фото и виды спорта</string>
+    <string name="profile_settings_notifications_hint">Встречи рядом, сообщения, напоминания</string>
+    <string name="profile_settings_security">Безопасность</string>
+    <string name="profile_settings_security_hint">Изменить пароль</string>
+    <string name="profile_settings_account">Аккаунт и приватность</string>
+    <string name="profile_settings_account_hint">Телефон, возраст, политика</string>
+    <string name="profile_settings_language">Язык</string>
+    <string name="profile_settings_language_hint">Русский · изменить нельзя</string>
+    <string name="profile_settings_theme">Тема: как в системе</string>
+    <string name="profile_settings_logout_hint">Завершить текущую сессию</string>
+    <string name="profile_settings_expanded">Развёрнуто</string>
+    <string name="profile_settings_collapsed">Свёрнуто</string>
+    <string name="profile_settings_identity">Имя и фото</string>
+    <string name="profile_settings_notification_feed">Лента уведомлений</string>
+    <string name="profile_settings_logout">Выйти</string>
 </resources>
