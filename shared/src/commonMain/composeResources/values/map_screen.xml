@@ -13,9 +13,19 @@
     <string name="map_location_unavailable">Не удалось определить местоположение</string>
     <string name="map_point_gone">Эта точка больше недоступна</string>
     <string name="map_detail_loading">Загружаем точку</string>
-    <string name="map_details">Подробнее</string>
+    <string name="map_details">Перейти к точке встречи</string>
     <string name="map_close">Закрыть</string>
     <string name="map_reset_filter">Сбросить фильтр</string>
     <string name="map_retry">Повторить</string>
     <string name="map_people">Участников: %1$d</string>
+    <string name="map_location_title">Локация</string>
+    <string name="map_summary_title">Рядом на карте</string>
+    <string name="map_summary_count">Точек в области: %1$d</string>
+    <string name="map_cached_title">Сохранённые точки</string>
+    <string name="map_location_area">Показываем область карты</string>
+    <string name="map_location_hint">Включите геолокацию для точного положения</string>
+    <string name="map_filter_empty_short">Нет точек по фильтру</string>
+    <string name="map_filter_empty_title">По фильтрам ничего нет</string>
+    <string name="map_filter_empty_hint">Переместите карту или измените фильтры</string>
+    <string name="map_change_filters">Изменить фильтры</string>
 </resources>

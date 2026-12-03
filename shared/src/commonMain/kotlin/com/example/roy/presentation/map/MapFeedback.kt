@@ -1,5 +1,6 @@
 package com.example.roy.presentation.map
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,69 +9,134 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.PointError
-import com.example.roy.domain.map.PointFilter
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.core.formatLocalDateTime
 import com.example.roy.presentation.theme.RoyTheme
-import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_api_failed
 import roy.shared.generated.resources.map_basemap_failed
+import roy.shared.generated.resources.map_cached_title
+import roy.shared.generated.resources.map_change_filters
 import roy.shared.generated.resources.map_empty
-import roy.shared.generated.resources.map_filter_empty
+import roy.shared.generated.resources.map_filter_empty_hint
+import roy.shared.generated.resources.map_filter_empty_title
 import roy.shared.generated.resources.map_loading
+import roy.shared.generated.resources.map_location_area
 import roy.shared.generated.resources.map_location_denied
 import roy.shared.generated.resources.map_location_disabled
+import roy.shared.generated.resources.map_location_hint
 import roy.shared.generated.resources.map_location_restricted
 import roy.shared.generated.resources.map_location_unavailable
 import roy.shared.generated.resources.map_offline
-import roy.shared.generated.resources.map_reset_filter
 import roy.shared.generated.resources.map_retry
+import roy.shared.generated.resources.map_summary_count
+import roy.shared.generated.resources.map_summary_title
+import roy.shared.generated.resources.offline_fetched_at
 import roy.shared.generated.resources.offline_no_basemap
 import roy.shared.generated.resources.offline_no_cache
 
 @Composable
 internal fun MapFeedback(state: MapViewState, eventHandler: (MapViewEvent) -> Unit) {
-    if (!state.isOnline || state.isUsingCache) {
+    val isOffline = !state.isOnline || state.isUsingCache
+    if (isOffline) {
         if (state.viewport is ViewportContent.Failed && state.fetchedAt == null) {
             MapStatus(stringResource(Res.string.offline_no_cache), MapViewEvent.OnRetryViewport, eventHandler)
-        } else {
-            OfflineStatus(state.fetchedAt)
-            MapStatus(stringResource(Res.string.offline_no_basemap), null, eventHandler)
+        } else if (state.preview != null) {
+            MapSummaryCard(state)
         }
-        return
-    }
-    if (state.renderStatus == MapRenderStatus.Failed) {
-        MapStatus(stringResource(Res.string.map_basemap_failed), MapViewEvent.OnRetryBasemap, eventHandler)
-    }
-    when (val content = state.viewport) {
-        ViewportContent.Loading -> if (state.points.isEmpty() && (state.query != null || state.renderStatus != MapRenderStatus.Failed)) {
-            RoyCard { LoadingState(LoadingMode.Inline, stringResource(Res.string.map_loading)) }
+    } else {
+        if (state.renderStatus == MapRenderStatus.Failed) {
+            MapStatus(stringResource(Res.string.map_basemap_failed), MapViewEvent.OnRetryBasemap, eventHandler)
         }
-        ViewportContent.Ready -> if (state.points.isEmpty() && state.renderStatus != MapRenderStatus.Failed) {
-            val empty = if (state.query?.filter?.isActive == true) Res.string.map_filter_empty else Res.string.map_empty
-            RoyCard {
-                BasicText(stringResource(empty), style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary))
-                if (state.query?.filter?.isActive == true) {
-                    TertiaryButton(stringResource(Res.string.map_reset_filter), {
-                        eventHandler(MapViewEvent.OnFilterChanged(PointFilter()))
-                    })
+        val content = state.viewport
+        if (content is ViewportContent.Failed) {
+            MapStatus(pointErrorLabel(content.error), MapViewEvent.OnRetryViewport, eventHandler)
+        }
+    }
+    // The bottom summary owns location feedback unless a selected point occupies that space.
+    if (state.preview != null || (state.viewport == ViewportContent.Ready && state.points.isEmpty())) {
+        locationProblemLabel(state)?.let { MapStatus(it, null, eventHandler) }
+    }
+}
+
+@Composable
+internal fun MapSummaryCard(state: MapViewState) {
+    val isOffline = !state.isOnline || state.isUsingCache
+    if (isOffline && state.viewport is ViewportContent.Failed && state.fetchedAt == null) return
+    val location = locationProblemLabel(state)
+    if (!isOffline && location == null && state.viewport is ViewportContent.Failed) return
+    RoyCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        when {
+            isOffline -> {
+                MapSummaryTitle(stringResource(Res.string.map_cached_title))
+                state.fetchedAt?.let {
+                    MapSummaryText(stringResource(Res.string.offline_fetched_at, formatLocalDateTime(it)))
                 }
+                MapSummaryText(stringResource(Res.string.offline_no_basemap))
+                MapSummaryCount(state.points.size)
+            }
+            location != null -> {
+                MapSummaryTitle(stringResource(Res.string.map_location_area))
+                MapSummaryText(location)
+                MapSummaryText(stringResource(Res.string.map_location_hint))
+                MapSummaryCount(state.points.size)
+            }
+            state.viewport == ViewportContent.Loading && state.points.isEmpty() -> {
+                LoadingState(LoadingMode.Inline, stringResource(Res.string.map_loading))
+            }
+            else -> {
+                MapSummaryTitle(stringResource(Res.string.map_summary_title))
+                MapSummaryCount(state.points.size)
             }
         }
-        is ViewportContent.Failed -> MapStatus(pointErrorLabel(content.error), MapViewEvent.OnRetryViewport, eventHandler)
     }
-    val location = when (state.locationProblem) {
+}
+
+@Composable
+internal fun MapEmptyFeedback(isFiltered: Boolean, eventHandler: (MapViewEvent) -> Unit) {
+    RoyCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        MapSummaryTitle(stringResource(if (isFiltered) Res.string.map_filter_empty_title else Res.string.map_empty))
+        if (isFiltered) {
+            MapSummaryText(stringResource(Res.string.map_filter_empty_hint))
+            MapOverlayAction(stringResource(Res.string.map_change_filters), { eventHandler(MapViewEvent.OnOpenFilters) })
+        }
+    }
+}
+
+@Composable
+private fun MapSummaryTitle(text: String) {
+    BasicText(text, style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary))
+}
+
+@Composable
+private fun MapSummaryText(text: String) {
+    BasicText(text, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary))
+}
+
+@Composable
+private fun MapSummaryCount(count: Int) {
+    BasicText(
+        stringResource(Res.string.map_summary_count, count),
+        style = RoyTheme.typography.caption.copy(
+            color = if (RoyTheme.isDark) RoyTheme.colors.primaryHover else RoyTheme.colors.primaryPressed,
+        ),
+    )
+}
+
+@Composable
+private fun locationProblemLabel(state: MapViewState): String? {
+    val label = when (state.locationProblem) {
         DeviceLocationResult.Denied -> Res.string.map_location_denied
         DeviceLocationResult.Restricted -> Res.string.map_location_restricted
         DeviceLocationResult.Disabled -> Res.string.map_location_disabled
         DeviceLocationResult.Unavailable -> Res.string.map_location_unavailable
         else -> null
     }
-    if (location != null) MapStatus(stringResource(location), null, eventHandler)
+    return label?.let { stringResource(it) }
 }
 
 @Composable
