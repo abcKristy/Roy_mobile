@@ -1,16 +1,13 @@
 package com.example.roy.presentation.map
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,17 +38,7 @@ internal fun MapPointPin(
         contentDescription = contentDescription,
         onClick = onClick,
         modifier = modifier,
-    ) {
-        Image(
-            painter = painterResource(mapTopicIcon(topicKey)),
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter)
-                .offset(y = if (isSelected) (-24).dp else (-19).dp)
-                .size(24.dp)
-                .background(RoyTheme.colors.surfaceElevated, CircleShape),
-            colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
-        )
-    }
+    )
 }
 
 internal fun mapTopicIcon(topicKey: String?): DrawableResource = when (topicKey) {

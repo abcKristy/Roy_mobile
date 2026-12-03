@@ -1,19 +1,25 @@
 package com.example.roy.presentation.map
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.BoundingBox
+import com.example.roy.domain.map.Point
+import com.example.roy.domain.map.PointFilter
+import com.example.roy.domain.map.PointTopic
 import com.example.roy.domain.map.Position
+import com.example.roy.domain.map.ViewportQuery
 import com.example.roy.presentation.theme.RoyTheme
+import kotlin.time.Instant
 
 @Preview
 @Composable
@@ -27,13 +33,71 @@ private fun MapViewDarkPreview() = MapViewPreview(dark = true)
 @Composable
 private fun MapLargeTextPreview() = MapViewPreview(dark = false)
 
+@Preview(name = "Selected point light")
 @Composable
-private fun MapViewPreview(dark: Boolean) {
+private fun MapSelectedLightPreview() = MapViewPreview(false, previewMapState.copy(
+    selectedPointId = previewMapPoint.id, preview = PointPreview.Ready(previewMapPoint),
+))
+
+@Preview(name = "Selected point dark")
+@Composable
+private fun MapSelectedDarkPreview() = MapViewPreview(true, previewMapState.copy(
+    selectedPointId = previewMapPoint.id, preview = PointPreview.Ready(previewMapPoint),
+))
+
+@Preview(name = "Filtered empty light")
+@Composable
+private fun MapEmptyLightPreview() = MapViewPreview(false, emptyMapState)
+
+@Preview(name = "Filtered empty dark")
+@Composable
+private fun MapEmptyDarkPreview() = MapViewPreview(true, emptyMapState)
+
+@Preview(name = "Location disabled light")
+@Composable
+private fun MapLocationLightPreview() = MapViewPreview(false, previewMapState.copy(locationProblem = DeviceLocationResult.Disabled))
+
+@Preview(name = "Location disabled dark")
+@Composable
+private fun MapLocationDarkPreview() = MapViewPreview(true, previewMapState.copy(locationProblem = DeviceLocationResult.Disabled))
+
+@Preview(name = "Cached map light")
+@Composable
+private fun MapOfflineLightPreview() = MapViewPreview(false, previewMapState.copy(isOnline = false, isUsingCache = true))
+
+@Preview(name = "Cached map dark")
+@Composable
+private fun MapOfflineDarkPreview() = MapViewPreview(true, previewMapState.copy(isOnline = false, isUsingCache = true))
+
+private val previewMapPoint = Point(
+    id = "preview-point",
+    position = Position(55.75, 37.61),
+    address = "Садовая улица, 12",
+    addressSource = "manual",
+    peopleCount = 3,
+    topics = listOf(PointTopic("football", "football", "Футбол", 3, "preview-chat")),
+    createdAt = Instant.parse("2026-12-03T09:00:00Z"),
+    updatedAt = Instant.parse("2026-12-03T09:00:00Z"),
+)
+private val previewMapState = MapViewState(
+    viewport = ViewportContent.Ready,
+    renderStatus = MapRenderStatus.Ready,
+    points = listOf(previewMapPoint),
+    fetchedAt = previewMapPoint.updatedAt,
+)
+private val emptyMapState = previewMapState.copy(
+    points = emptyList(),
+    appliedFilter = PointFilter(topicKey = "running"),
+    query = ViewportQuery(BoundingBox(37.0, 55.0, 38.0, 56.0), PointFilter(topicKey = "running")),
+)
+
+@Composable
+private fun MapViewPreview(dark: Boolean, state: MapViewState = previewMapState) {
     RoyTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalMapSurface provides PreviewMapSurface) {
             MapView(
-                viewState = MapViewState(viewport = ViewportContent.Ready, renderStatus = MapRenderStatus.Ready),
-                markers = emptyList(),
+                viewState = state,
+                markers = state.points.map { MapMarker(it.id, it.position, it.address, it.topics.map { topic -> topic.presetKey }) },
                 eventHandler = {},
             )
         }
@@ -56,9 +120,15 @@ private object PreviewMapSurface : MapSurface {
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MapPointPin("football", isSelected = false, contentDescription = "Садовая улица, Футбол", onClick = {})
-                MapMultiTopicPin(3, isSelected = true, contentDescription = "Три темы", onClick = {})
-                MapDeviceMarker()
+                state.markers.forEach { marker ->
+                    MapPointPin(
+                        marker.topicKeys.firstOrNull(),
+                        isSelected = marker.pointId == state.selectedPointId,
+                        contentDescription = marker.label,
+                        onClick = {},
+                    )
+                }
+                if (state.devicePosition != null) MapDeviceMarker()
             }
         }
     }
