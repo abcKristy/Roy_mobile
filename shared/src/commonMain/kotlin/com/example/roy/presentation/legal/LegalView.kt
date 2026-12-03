@@ -1,6 +1,7 @@
 package com.example.roy.presentation.legal
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -30,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.painterResource
@@ -65,11 +72,10 @@ internal fun LegalView(
     )
     Column(
         Modifier.fillMaxSize().background(RoyTheme.colors.background).safeDrawingPadding()
-            .padding(horizontal = spacing.comfortable)
             .padding(top = spacing.small, bottom = spacing.medium),
     ) {
         Box(
-            Modifier.size(dimensions.minimumTouchTarget)
+            Modifier.padding(start = spacing.comfortable).size(dimensions.minimumTouchTarget)
                 .clickable(role = Role.Button) { eventHandler(LegalViewEvent.OnBack) },
             contentAlignment = Alignment.Center,
         ) {
@@ -80,37 +86,72 @@ internal fun LegalView(
                 colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
             )
         }
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(top = spacing.compact),
-            verticalArrangement = Arrangement.spacedBy(spacing.compact),
+        Box(
+            Modifier.fillMaxWidth().weight(1f).legalScrollbar(
+                scroll = scroll,
+                trackColor = RoyTheme.colors.outline,
+                thumbColor = RoyTheme.colors.textSecondary,
+                thickness = spacing.extraSmall,
+                edgeGap = spacing.extraSmall,
+                minimumThumbHeight = spacing.large,
+            ),
         ) {
-            BasicText(
-                copy.title,
-                Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
-            )
-            when {
-                viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
-                viewState.hasLoadError -> {
-                    LegalNotice(copy.loadError, bodyStyle)
-                    TertiaryButton(copy.retry, { eventHandler(LegalViewEvent.OnRetry) })
-                }
-                else -> LegalMarkdown(
-                    document = viewState.document,
-                    bodyStyle = bodyStyle,
-                    indentParagraphs = viewState.section == LegalSection.Privacy,
+            Column(
+                Modifier.fillMaxSize().verticalScroll(scroll)
+                    .padding(horizontal = spacing.comfortable).padding(top = spacing.compact),
+                verticalArrangement = Arrangement.spacedBy(spacing.compact),
+            ) {
+                BasicText(
+                    copy.title,
+                    Modifier.semantics { heading() },
+                    style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
                 )
-            }
-            if (viewState.isPublishedAvailable) {
-                LegalLink(copy.publishedLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenPublished) }
-                BasicText(copy.publishedVersion, style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary))
-            }
-            if (viewState.hasOpenError) LegalNotice(copy.openError, bodyStyle)
-            if (viewState.section == LegalSection.Privacy) {
-                LegalLink(copy.draftLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenTerms) }
+                when {
+                    viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
+                    viewState.hasLoadError -> {
+                        LegalNotice(copy.loadError, bodyStyle)
+                        TertiaryButton(copy.retry, { eventHandler(LegalViewEvent.OnRetry) })
+                    }
+                    else -> LegalMarkdown(
+                        document = viewState.document,
+                        bodyStyle = bodyStyle,
+                        indentParagraphs = viewState.section == LegalSection.Privacy,
+                    )
+                }
+                if (viewState.isPublishedAvailable) {
+                    LegalLink(copy.publishedLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenPublished) }
+                    BasicText(copy.publishedVersion, style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary))
+                }
+                if (viewState.hasOpenError) LegalNotice(copy.openError, bodyStyle)
+                if (viewState.section == LegalSection.Privacy) {
+                    LegalLink(copy.draftLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenTerms) }
+                }
             }
         }
     }
+}
+
+/** A persistent position indicator in the right gutter, outside the text and its touch area. */
+private fun Modifier.legalScrollbar(
+    scroll: ScrollState,
+    trackColor: Color,
+    thumbColor: Color,
+    thickness: Dp,
+    edgeGap: Dp,
+    minimumThumbHeight: Dp,
+): Modifier = drawWithContent {
+    drawContent()
+    val maximum = scroll.maxValue
+    val viewport = size.height
+    if (maximum <= 0 || maximum == Int.MAX_VALUE || viewport <= 0f) return@drawWithContent
+    val width = thickness.toPx().coerceAtMost(size.width)
+    val x = (size.width - edgeGap.toPx() - width).coerceAtLeast(0f)
+    val thumbHeight = (viewport * viewport / (viewport + maximum))
+        .coerceIn(minimumThumbHeight.toPx().coerceAtMost(viewport), viewport)
+    val y = (viewport - thumbHeight) * (scroll.value.toFloat() / maximum).coerceIn(0f, 1f)
+    val radius = CornerRadius(width / 2f, width / 2f)
+    drawRoundRect(trackColor, Offset(x, 0f), Size(width, viewport), radius)
+    drawRoundRect(thumbColor, Offset(x, y), Size(width, thumbHeight), radius)
 }
 
 @Composable
