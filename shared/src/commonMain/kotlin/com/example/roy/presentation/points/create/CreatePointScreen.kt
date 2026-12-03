@@ -19,6 +19,11 @@ import kotlin.math.round
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.create_point_panel_address_title
+import roy.shared.generated.resources.create_point_panel_address_label
+import roy.shared.generated.resources.create_point_panel_topic_help
+import roy.shared.generated.resources.create_point_panel_topic_label
+import roy.shared.generated.resources.create_point_panel_save_topic
 import roy.shared.generated.resources.create_point_accept_suggestion
 import roy.shared.generated.resources.create_point_address
 import roy.shared.generated.resources.create_point_address_invalid
@@ -33,7 +38,6 @@ import roy.shared.generated.resources.create_point_blocked_title
 import roy.shared.generated.resources.create_point_cancel
 import roy.shared.generated.resources.create_point_character_count
 import roy.shared.generated.resources.create_point_confirm_address
-import roy.shared.generated.resources.create_point_confirm_topic
 import roy.shared.generated.resources.create_point_continue
 import roy.shared.generated.resources.create_point_coordinates
 import roy.shared.generated.resources.create_point_edit_address
@@ -109,9 +113,9 @@ internal fun CreatePointScreen(
     CreatePointView(viewState, resolveCreatePointText(viewState), eventHandler)
     when (val dialog = viewState.dialog) {
         is CreatePointDialog.Address -> EditCreatePointFieldDialog(
-            title = stringResource(Res.string.create_point_address),
+            title = stringResource(Res.string.create_point_panel_address_title),
             body = if (viewState.suggestion == null) stringResource(Res.string.create_point_address_manual_help) else null,
-            label = stringResource(Res.string.create_point_address),
+            label = stringResource(Res.string.create_point_panel_address_label),
             text = dialog.text,
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_address_invalid) else null,
             count = stringResource(Res.string.create_point_character_count, dialog.text.trim().codePointLength(), MAX_POINT_ADDRESS_LENGTH),
@@ -120,13 +124,13 @@ internal fun CreatePointScreen(
             eventHandler = eventHandler,
         )
         is CreatePointDialog.CustomTopic -> EditCreatePointFieldDialog(
-            title = stringResource(Res.string.create_point_other),
-            body = null,
-            label = stringResource(Res.string.create_point_topic),
+            title = stringResource(Res.string.create_point_add_topic),
+            body = stringResource(Res.string.create_point_panel_topic_help),
+            label = stringResource(Res.string.create_point_panel_topic_label),
             text = dialog.text,
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_topic_invalid) else null,
             count = stringResource(Res.string.create_point_character_count, dialog.text.trim().codePointLength(), MAX_CUSTOM_TOPIC_LENGTH),
-            confirm = stringResource(Res.string.create_point_confirm_topic),
+            confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = eventHandler,
         )
@@ -135,10 +139,10 @@ internal fun CreatePointScreen(
             for (point in dialog.points) {
                 lines += stringResource(Res.string.create_point_nearby_item, point.address, point.distanceMeters.roundToInt())
             }
-            ConfirmCreatePointDialog(
+            NearbyPointCreationPanel(
                 title = stringResource(Res.string.create_point_nearby_title),
-                body = listOf(stringResource(Res.string.create_point_nearby_body), lines.joinToString("\n"))
-                    .filter(String::isNotBlank).joinToString("\n\n"),
+                body = stringResource(Res.string.create_point_nearby_body),
+                points = lines,
                 confirm = stringResource(Res.string.create_point_continue),
                 cancel = stringResource(Res.string.create_point_cancel),
                 eventHandler = eventHandler,

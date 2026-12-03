@@ -25,13 +25,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -57,7 +53,6 @@ import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
 
 internal data class CreatePointText(
@@ -421,35 +416,6 @@ private fun AddressOverview(
             onClick = { eventHandler(CreatePointViewEvent.OnEditAddress) },
             isEnabled = isEditable,
         )
-    }
-}
-
-@Composable
-internal fun EditCreatePointFieldDialog(
-    title: String,
-    body: String?,
-    label: String,
-    text: String,
-    fieldError: String?,
-    count: String,
-    confirm: String,
-    cancel: String,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    CreatePointDialogFrame(title, confirm, cancel, eventHandler) {
-        if (body != null) CreatePointBody(body)
-        val focus = remember { FocusRequester() }
-        RoyTextField(
-            value = text,
-            label = label,
-            onValueChange = { eventHandler(CreatePointViewEvent.OnEditDialogText(it)) },
-            modifier = Modifier.focusRequester(focus),
-            errorText = fieldError,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onImeAction = { eventHandler(CreatePointViewEvent.OnConfirmDialog) },
-        )
-        CreatePointBody(count)
-        LaunchedEffect(focus) { focus.requestFocus() }
     }
 }
 

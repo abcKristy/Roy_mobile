@@ -57,4 +57,9 @@
     <string name="create_point_invalid">Сервер отклонил данные точки. Проверьте координаты, тему и адрес.</string>
     <string name="create_point_key_reused">Запрос с этими данными нельзя повторить. Уточните тему или адрес точки.</string>
     <string name="create_point_session_expired">Войдите, чтобы опубликовать точку.</string>
+    <string name="create_point_panel_address_title">Изменить адрес</string>
+    <string name="create_point_panel_address_label">Адрес или ориентир</string>
+    <string name="create_point_panel_topic_help">Название до 40 символов.</string>
+    <string name="create_point_panel_topic_label">Название</string>
+    <string name="create_point_panel_save_topic">Сохранить</string>
 </resources>
