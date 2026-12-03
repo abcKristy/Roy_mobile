@@ -2,6 +2,9 @@ package com.example.roy.presentation.points.create
 
 import androidx.compose.runtime.Composable
 import com.example.roy.presentation.core.formatLocalDateTime
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
@@ -55,6 +58,17 @@ import roy.shared.generated.resources.create_point_quota_loading
 import roy.shared.generated.resources.create_point_retry
 import roy.shared.generated.resources.create_point_retry_publish
 import roy.shared.generated.resources.create_point_session_expired
+import roy.shared.generated.resources.create_point_topics_subtitle
+import roy.shared.generated.resources.create_point_search_topics
+import roy.shared.generated.resources.create_point_no_topics
+import roy.shared.generated.resources.create_point_add_topic
+import roy.shared.generated.resources.create_point_change_topic
+import roy.shared.generated.resources.create_point_review_title
+import roy.shared.generated.resources.create_point_review_subtitle
+import roy.shared.generated.resources.create_point_publishing
+import roy.shared.generated.resources.create_point_creation_failed
+import roy.shared.generated.resources.create_point_retry_creation
+import roy.shared.generated.resources.create_point_previous
 import roy.shared.generated.resources.create_point_title
 import roy.shared.generated.resources.create_point_topic
 import roy.shared.generated.resources.create_point_topic_invalid
@@ -73,6 +87,14 @@ internal fun CreatePointScreen(
 ) {
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val eventHandler = viewModel::handleEvent
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(viewState.step, viewState.isSubmitting) {
+        if (viewState.step == CreatePointStep.Review || viewState.isSubmitting) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
     BackHandler(enabled = viewState.dialog == null) {
         eventHandler(CreatePointViewEvent.OnClose)
     }
@@ -162,6 +184,16 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
     val quota = viewState.context?.quota
     return CreatePointText(
         title = stringResource(Res.string.create_point_title),
+        topicsSubtitle = stringResource(Res.string.create_point_topics_subtitle),
+        searchTopics = stringResource(Res.string.create_point_search_topics),
+        noTopics = stringResource(Res.string.create_point_no_topics),
+        addTopic = stringResource(Res.string.create_point_add_topic),
+        changeTopic = stringResource(Res.string.create_point_change_topic),
+        reviewTitle = stringResource(Res.string.create_point_review_title),
+        reviewSubtitle = stringResource(Res.string.create_point_review_subtitle),
+        publishing = stringResource(Res.string.create_point_publishing),
+        creationFailed = stringResource(Res.string.create_point_creation_failed),
+        retryCreation = stringResource(Res.string.create_point_retry_creation),
         coordinates = stringResource(Res.string.create_point_coordinates, formatCoordinate(viewState.draft.position.latitude), formatCoordinate(viewState.draft.position.longitude)),
         topicTitle = stringResource(Res.string.create_point_topic),
         presetsLoading = stringResource(Res.string.create_point_presets_loading),
@@ -181,7 +213,7 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
         quotaError = stringResource(Res.string.create_point_quota_error),
         retry = stringResource(Res.string.create_point_retry),
         publish = stringResource(if (viewState.hasUncertainAttempt) Res.string.create_point_retry_publish else Res.string.create_point_publish),
-        close = stringResource(Res.string.create_point_back),
+        close = stringResource(if (viewState.step == CreatePointStep.Review && !viewState.hasUncertainAttempt && viewState.issue == null) Res.string.create_point_previous else Res.string.create_point_back),
         issue = issue,
     )
 }
