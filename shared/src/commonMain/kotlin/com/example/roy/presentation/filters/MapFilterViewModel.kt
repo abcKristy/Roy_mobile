@@ -30,6 +30,7 @@ internal class MapFilterViewModel(
             is MapFilterEvent.OnCustomLabel -> onCustomLabel(event)
             is MapFilterEvent.OnPeopleMin -> onPeopleMin(event)
             is MapFilterEvent.OnPeopleMax -> onPeopleMax(event)
+            is MapFilterEvent.OnPeopleRange -> onPeopleRange(event)
             MapFilterEvent.OnRetryPresets -> onRetryPresets()
             MapFilterEvent.OnReset -> onReset()
             MapFilterEvent.OnBack -> onBack()
@@ -51,6 +52,10 @@ internal class MapFilterViewModel(
 
     private fun onPeopleMax(event: MapFilterEvent.OnPeopleMax) {
         updateState { it.copy(peopleMax = event.value) }
+    }
+
+    private fun onPeopleRange(event: MapFilterEvent.OnPeopleRange) {
+        updateState { it.copy(peopleMin = event.min.toString(), peopleMax = event.max.toString()) }
     }
 
     private fun onRetryPresets() {

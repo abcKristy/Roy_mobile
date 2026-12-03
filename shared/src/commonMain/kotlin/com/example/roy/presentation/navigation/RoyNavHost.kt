@@ -1,6 +1,9 @@
 package com.example.roy.presentation.navigation
 
 import com.example.roy.domain.legal.LegalDocumentLoader
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +78,26 @@ internal fun RoyNavHost(
     NavHost(navController = navController, startDestination = RoyRoute.Map, modifier = Modifier.fillMaxSize()) {
         legalDocumentDestination(navController, legalDocuments)
         composable<RoyRoute.Map> { latestMap() }
-        composable<RoyRoute.MapFilters> { latestMapFilters() }
+        dialog<RoyRoute.MapFilters>(
+            dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            val radius = RoyTheme.dimensions.radii.large
+            Box(
+                Modifier.fillMaxSize().imePadding()
+                    .pointerInput(navController) { detectTapGestures {
+                        if (navController.currentDestination?.hasRoute<RoyRoute.MapFilters>() == true) {
+                            navController.popBackStack()
+                        }
+                    } },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Box(
+                    Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight(0.86f)
+                        .clip(RoundedCornerShape(topStart = radius, topEnd = radius))
+                        .pointerInput(Unit) { detectTapGestures { } },
+                ) { latestMapFilters() }
+            }
+        }
         composable<RoyRoute.PointDetails> { entry ->
             latestPointDetails(entry.toRoute<RoyRoute.PointDetails>())
         }
