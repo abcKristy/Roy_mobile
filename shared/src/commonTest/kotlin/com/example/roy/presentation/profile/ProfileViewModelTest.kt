@@ -12,7 +12,14 @@ import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.domain.profile.ProfileRepository
 import com.example.roy.domain.profile.ProfileResult
+import com.example.roy.domain.profile.ProfileOverview
+import com.example.roy.domain.profile.ProfileSport
+import com.example.roy.domain.profile.ProfileNearbyGroups
+import com.example.roy.domain.location.DeviceLocation
+import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.map.Position
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +52,127 @@ class ProfileViewModelTest {
         } finally { Dispatchers.resetMain() }
     }
 
+    @Test
+    fun resumeDuringPendingLocationWaitsForFixAndRequestsNearbySummary() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val locator = Location().apply { gate = CompletableDeferred() }
+            val fixture = Fixture.create(locator)
+            fixture.model.handleEvent(ProfileViewEvent.OnResumed)
+            runCurrent()
+            assertEquals(0, fixture.repository.overviewReads)
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            fixture.model.handleEvent(ProfileViewEvent.OnResumed)
+            runCurrent()
+            assertEquals(1, fixture.repository.overviewReads)
+            fixture.model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            runCurrent()
+            fixture.model.handleEvent(ProfileViewEvent.OnResumed)
+            fixture.model.handleEvent(ProfileViewEvent.OnOverviewRetry)
+            runCurrent()
+            assertTrue(fixture.model.viewState.value.isLocating)
+            assertFalse(fixture.model.viewState.value.canEditFavorites)
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoritesEditorOpened)
+            fixture.model.handleEvent(ProfileViewEvent.OnSaveFavoriteSports)
+            assertFalse(fixture.model.viewState.value.isFavoritesEditorOpen)
+            assertEquals(0, fixture.repository.favoriteWrites)
+            assertEquals(1, fixture.repository.overviewReads)
+            val overviewGate = CompletableDeferred<Unit>()
+            fixture.repository.overviewGate = overviewGate
+            locator.gate!!.complete(Unit)
+            runCurrent()
+            assertFalse(fixture.model.viewState.value.isLocating)
+            assertTrue(fixture.model.viewState.value.isOverviewLoading)
+            assertEquals(Position(55.7, 37.6), fixture.repository.lastPosition)
+            overviewGate.complete(Unit)
+            runCurrent()
+            assertEquals(2, fixture.repository.overviewReads)
+            assertEquals(2L, fixture.model.viewState.value.overview?.nearbyGroups?.count)
+        } finally { Dispatchers.resetMain() }
+    }
+    @Test
+    fun overviewFailureDoesNotHideIdentityAndRetryRefreshesCanonicalData() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            fixture.repository.overviewProblem = ProfileProblem.Unavailable
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            assertTrue(fixture.model.viewState.value.user != null)
+            assertEquals(null, fixture.model.viewState.value.error)
+            assertEquals(ProfileProblem.Unavailable, fixture.model.viewState.value.overviewError)
+            fixture.repository.overviewProblem = null
+            fixture.model.handleEvent(ProfileViewEvent.OnOverviewRetry)
+            runCurrent()
+            assertEquals(7L, fixture.model.viewState.value.overview?.meetingCount)
+            assertEquals(null, fixture.model.viewState.value.overviewError)
+            assertEquals(1, fixture.repository.profileReads)
+        } finally { Dispatchers.resetMain() }
+    }
+
+    @Test
+    fun favoriteDraftCancelsWithoutWriteAndSavingUsesCanonicalSelection() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoritesEditorOpened)
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoriteSportToggled("running"))
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoritesEditorDismissed)
+            assertEquals(0, fixture.repository.favoriteWrites)
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoritesEditorOpened)
+            assertEquals(setOf("football"), fixture.model.viewState.value.favoriteSportKeysDraft)
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoriteSportToggled("unknown"))
+            assertFalse(fixture.model.viewState.value.canSaveFavorites)
+            fixture.model.handleEvent(ProfileViewEvent.OnFavoriteSportToggled("running"))
+            fixture.model.handleEvent(ProfileViewEvent.OnSaveFavoriteSports)
+            runCurrent()
+            assertEquals(listOf("football", "running"), fixture.repository.lastFavoriteKeys)
+            assertFalse(fixture.model.viewState.value.isFavoritesEditorOpen)
+            assertEquals(listOf("football", "running"), fixture.model.viewState.value.overview?.favoriteSports?.map { it.key })
+        } finally { Dispatchers.resetMain() }
+    }
+
+    @Test
+    fun locationRequiresExplicitRequestAndRevokedPermissionRemovesNearbyEvenOffline() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val locator = Location()
+            val fixture = Fixture.create(locator)
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            assertEquals(0, locator.requests)
+            assertEquals(null, fixture.repository.lastPosition)
+            fixture.model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            runCurrent()
+            assertEquals(Position(55.7, 37.6), fixture.repository.lastPosition)
+            assertEquals(2L, fixture.model.viewState.value.overview?.nearbyGroups?.count)
+            fixture.online.value = false
+            runCurrent()
+            locator.problem = DeviceLocationResult.Denied
+            fixture.model.handleEvent(ProfileViewEvent.OnOverviewRetry)
+            fixture.model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            assertEquals(null, fixture.model.viewState.value.overview?.nearbyGroups)
+            assertEquals(1, locator.requests)
+            fixture.session.logout((fixture.session.state.value as SessionStatus.Active).scopeId)
+            runCurrent()
+            fixture.model.handleEvent(ProfileViewEvent.OnOverviewRetry)
+            assertEquals(null, fixture.model.viewState.value.overview)
+        } finally { Dispatchers.resetMain() }
+    }
+
+    private class Location : DeviceLocation {
+        var requests = 0
+        var problem: DeviceLocationResult? = null
+        var gate: CompletableDeferred<Unit>? = null
+        override suspend fun locate(): DeviceLocationResult {
+            requests++
+            gate?.await()
+            return problem ?: DeviceLocationResult.Located(Position(55.7, 37.6))
+        }
+        override fun accessProblem() = problem
+    }
     @Test
     fun dismissingEditorsClearsSecretsAndDiscardsOnlyUnsavedName() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -216,7 +344,7 @@ class ProfileViewModelTest {
         val store: SessionTestStore,
     ) {
         companion object {
-            suspend fun create(): Fixture {
+            suspend fun create(location: DeviceLocation? = null): Fixture {
                 val store = SessionTestStore()
                 val auth = SessionTestRepository().apply { revoke = { AuthResult.Success(Unit) } }
                 val session = SessionCoordinator(auth, store)
@@ -229,12 +357,34 @@ class ProfileViewModelTest {
                     current.phone, current.ageYears, current.messageMutedUntil, current.createdAt,
                 ))
                 val online = MutableStateFlow(true)
-                return Fixture(ProfileViewModel(scope, session, repository, online), repository, online, session, store)
+                return Fixture(ProfileViewModel(scope, session, repository, online, location), repository, online, session, store)
             }
         }
     }
 
     private class Repository(private var user: AuthUser) : ProfileRepository {
+        var overviewProblem: ProfileProblem? = null
+        var overviewReads = 0
+        var overviewGate: CompletableDeferred<Unit>? = null
+        var lastPosition: Position? = null
+        var favoriteWrites = 0
+        var lastFavoriteKeys = emptyList<String>()
+        private val sports = listOf(ProfileSport("football", "Футбол"), ProfileSport("running", "Бег"))
+        private var favorites = sports.take(1)
+        override suspend fun getOverview(position: Position?, token: String): AuthResult<ProfileResult<ProfileOverview>> {
+            overviewReads++
+            lastPosition = position
+            overviewGate?.await()
+            overviewProblem?.let { return AuthResult.Success(ProfileResult.Rejected(it)) }
+            return AuthResult.Success(ProfileResult.Value(ProfileOverview(favorites, sports, 7, 2,
+                position?.let { ProfileNearbyGroups(2, sports) }, null)))
+        }
+        override suspend fun saveFavoriteSports(keys: List<String>, token: String): AuthResult<ProfileResult<List<ProfileSport>>> {
+            favoriteWrites++
+            lastFavoriteKeys = keys
+            favorites = sports.filter { it.key in keys }
+            return AuthResult.Success(ProfileResult.Value(favorites))
+        }
         var profileReads = 0
         var uploadCount = 0
         var deletionCount = 0

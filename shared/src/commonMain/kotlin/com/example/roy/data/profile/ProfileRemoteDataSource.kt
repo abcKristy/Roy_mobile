@@ -17,11 +17,27 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.domain.profile.ProfileRepository
 import com.example.roy.domain.profile.ProfileResult
 import com.example.roy.domain.profile.validationError
+import com.example.roy.domain.map.Position
+import com.example.roy.domain.profile.ProfileOverview
+import com.example.roy.domain.profile.ProfileSport
+import com.example.roy.domain.profile.ProfileNearbyGroups
+import com.example.roy.domain.profile.ProfileNextMeeting
+import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
 internal class ProfileRemoteDataSource(origin: String, private val transport: AuthHttpTransport) : ProfileRepository {
     private val baseUrl = origin.trimEnd('/') + "/api/v1"
+
+    override suspend fun getOverview(position: Position?, token: String) =
+        request(AuthHttpMethod.Get, "/me/overview" + (position?.let {
+            "?lat=${it.latitude}&lon=${it.longitude}"
+        } ?: ""), token) { AuthJson.decodeFromString<OverviewOutput>(it.body).toDomain() }
+
+    override suspend fun saveFavoriteSports(keys: List<String>, token: String) =
+        request(AuthHttpMethod.Put, "/me/favorite-sports", token, AuthJson.encodeToString(FavoriteSportsInput(keys))) {
+            AuthJson.decodeFromString<FavoriteSportsOutput>(it.body).favoriteSports.map(SportOutput::toDomain)
+        }
 
     override suspend fun getProfile(token: String) =
         request(AuthHttpMethod.Get, "/me", token, parse = { response ->
@@ -133,3 +149,35 @@ internal class ProfileRemoteDataSource(origin: String, private val transport: Au
 @Serializable private class AvatarOutput(val avatarUrl: String)
 @Serializable private class PasswordInput(val currentPassword: String, val newPassword: String)
 @Serializable private class DeletionInput(val currentPassword: String, val confirm: Boolean)
+
+@Serializable private class FavoriteSportsInput(val sportKeys: List<String>)
+@Serializable private class SportOutput(val key: String, val label: String) {
+    fun toDomain(): ProfileSport {
+        require(key.isNotBlank() && label.isNotBlank())
+        return ProfileSport(key, label)
+    }
+}
+@Serializable private class FavoriteSportsOutput(val favoriteSports: List<SportOutput>)
+@Serializable private class NearbyGroupsOutput(val count: Long, val sports: List<SportOutput>)
+@Serializable private class NextMeetingOutput(val startsAt: String, val address: String)
+@Serializable private class OverviewOutput(
+    val favoriteSports: List<SportOutput>,
+    val availableSports: List<SportOutput>,
+    val meetingCount: Long,
+    val recentMeetingCount: Long,
+    val nearbyGroups: NearbyGroupsOutput?,
+    val nextMeeting: NextMeetingOutput?,
+) {
+    fun toDomain(): ProfileOverview {
+        require(meetingCount >= 0 && recentMeetingCount in 0..meetingCount)
+        require(nearbyGroups == null || nearbyGroups.count >= 0)
+        val available = availableSports.map(SportOutput::toDomain)
+        val favorites = favoriteSports.map(SportOutput::toDomain)
+        require(available.map { it.key }.distinct().size == available.size)
+        require(favorites.map { it.key }.distinct().size == favorites.size)
+        require(favorites.all { favorite -> available.any { it.key == favorite.key } })
+        return ProfileOverview(favorites, available, meetingCount, recentMeetingCount,
+            nearbyGroups?.let { ProfileNearbyGroups(it.count, it.sports.map(SportOutput::toDomain)) },
+            nextMeeting?.let { ProfileNextMeeting(Instant.parse(it.startsAt), it.address) })
+    }
+}

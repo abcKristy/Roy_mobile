@@ -4,10 +4,22 @@ import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.auth.PrivacyPolicy
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
+import com.example.roy.domain.profile.ProfileOverview
+import com.example.roy.domain.location.DeviceLocationResult
 
 internal enum class ProfileEditor { Identity, Password }
 
 internal data class ProfileViewState(
+    val overview: ProfileOverview? = null,
+    val isOverviewLoading: Boolean = false,
+    val overviewError: ProfileProblem? = null,
+    val isSettingsOpen: Boolean = false,
+    val isFavoritesEditorOpen: Boolean = false,
+    val favoriteSportKeysDraft: Set<String> = emptySet(),
+    val isFavoritesSaving: Boolean = false,
+    val favoritesError: ProfileProblem? = null,
+    val isLocating: Boolean = false,
+    val locationProblem: DeviceLocationResult? = null,
     val user: AuthUser? = null,
     val editor: ProfileEditor? = null,
     val nameDraft: String = "",
@@ -27,7 +39,9 @@ internal data class ProfileViewState(
     val isDeletionUncertain: Boolean = false,
     val isCached: Boolean = false,
 ) {
-    val canEdit get() = user != null && operation == null && !isPickerPending && !isDeletionUncertain
+    val canEditFavorites get() = canSubmit && overview != null && !isFavoritesSaving && !isOverviewLoading && !isLocating
+    val canSaveFavorites get() = canEditFavorites && favoriteSportKeysDraft != overview?.favoriteSports?.map { it.key }?.toSet()
+    val canEdit get() = user != null && operation == null && !isPickerPending && !isDeletionUncertain && !isFavoritesSaving
     val canSubmit get() = canEdit && isOnline && !isCached
     val canSaveName get() = canSubmit && nameDraft.trim() != user?.displayName && nameDraft.trim().validSize(1..80)
     val isNameInvalid get() = user != null && nameDraft != user.displayName && !nameDraft.trim().validSize(1..80)

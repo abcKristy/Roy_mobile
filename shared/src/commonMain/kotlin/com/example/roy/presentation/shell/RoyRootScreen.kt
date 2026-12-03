@@ -2,6 +2,10 @@ package com.example.roy.presentation.shell
 
 import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
+import com.example.roy.presentation.auth.GuestProfileView
+import com.example.roy.presentation.auth.GuestProfileViewEvent
 import com.example.roy.MeetingNotificationTarget
 import com.example.roy.AppRuntimeViewModel
 import com.example.roy.presentation.onboarding.OnboardingGate
@@ -104,6 +108,7 @@ import roy.shared.generated.resources.protected_unavailable
 import roy.shared.generated.resources.map_point_gone
 
 @Composable
+@OptIn(ExperimentalComposeUiApi::class)
 internal fun RoyRootScreen(
     session: SessionCoordinator,
     points: PointRepository,
@@ -160,7 +165,7 @@ internal fun RoyRootScreen(
     }
     val profileModel = activeChatScope?.let { scopeId ->
         viewModel(viewModelStoreOwner = chatsOwner) {
-            ProfileViewModel(scopeId, session, profiles, connectivity) { registration?.logout(scopeId) ?: session.logout(scopeId) }
+            ProfileViewModel(scopeId, session, profiles, connectivity, location = location) { registration?.logout(scopeId) ?: session.logout(scopeId) }
         }
     }
     val latestNotificationModel by rememberUpdatedState(notificationModel)
@@ -173,12 +178,14 @@ internal fun RoyRootScreen(
     val snackbar = remember { RoySnackbarHostState() }
     // Keep the profile's auth host alive across Guest -> Active until success is acknowledged.
     var isProfileAuthOpen by rememberSaveable { mutableStateOf(false) }
+    var isGuestLoginOpen by rememberSaveable { mutableStateOf(false) }
     val isProfileAuthConfirmationVisible = isProfileAuthOpen && sessionStatus is SessionStatus.Active &&
         backStackEntry?.destination?.hasRoute<RoyRoute.Profile>() == true
     LaunchedEffect(backStackEntry, sessionStatus) {
         val destination = backStackEntry?.destination ?: return@LaunchedEffect
         if (!destination.hasRoute<RoyRoute.Profile>()) {
             isProfileAuthOpen = false
+            isGuestLoginOpen = false
         } else if (sessionStatus == SessionStatus.Guest) {
             isProfileAuthOpen = true
         }
@@ -335,7 +342,9 @@ internal fun RoyRootScreen(
         snackbar = snackbar,
         tabs = {
             val destination = backStackEntry?.destination
-            if (!isProfileAuthConfirmationVisible &&
+            val isGuestProfileVisible = sessionStatus == SessionStatus.Guest &&
+                destination?.hasRoute<RoyRoute.Profile>() == true
+            if (!isProfileAuthConfirmationVisible && !isGuestProfileVisible &&
                 destination?.hasRoute<RoyRoute.LegalDocument>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
                 destination?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
@@ -357,6 +366,20 @@ internal fun RoyRootScreen(
                 profile = {
                     when {
                         guestProfile != null -> guestProfile()
+                        sessionStatus == SessionStatus.Guest && !isGuestLoginOpen -> {
+                            val dismissGuestProfile = {
+                                isGuestLoginOpen = false
+                                navController.openTab(MainTab.Map)
+                            }
+                            BackHandler(onBack = dismissGuestProfile)
+                            GuestProfileView { event ->
+                                when (event) {
+                                    GuestProfileViewEvent.OnLogin -> isGuestLoginOpen = true
+                                    GuestProfileViewEvent.OnClose,
+                                    GuestProfileViewEvent.OnContinueAsGuest -> dismissGuestProfile()
+                                }
+                            }
+                        }
                         sessionStatus == SessionStatus.Guest || isProfileAuthOpen -> AuthNavHost(
                             session = session,
                             legalDocuments = legalDocuments,
@@ -366,6 +389,7 @@ internal fun RoyRootScreen(
                                 val fix = map.devicePosition?.takeIf { location.accessProblem() == null }
                                 AuthSuccessMeetingContext(fix ?: map.camera.center, isUsingMapCenter = fix == null)
                             },
+                            onLoginBack = { isGuestLoginOpen = false },
                             onSucceeded = {
                                 isProfileAuthOpen = false
                                 navController.openTab(MainTab.Map)

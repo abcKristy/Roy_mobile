@@ -82,6 +82,10 @@ internal fun NotificationView(
     permission: PushPermission,
     eventHandler: (NotificationEvent) -> Unit,
 ) {
+    if (mode == NotificationMode.Center) {
+        NotificationCenterView(viewState, eventHandler)
+        return
+    }
     val colors = RoyTheme.colors
     val spacing = RoyTheme.dimensions.spacing
     val refresh = { eventHandler(NotificationEvent.OnRefresh(mode)) }
@@ -233,28 +237,7 @@ private fun NotificationToggle(label: StringResource, checked: Boolean, enabled:
 }
 
 @Composable
-private fun NotificationCard(entry: NotificationEntry, enabled: Boolean, onOpen: () -> Unit) {
-    val colors = RoyTheme.colors
-    RoyCard(
-        Modifier.fillMaxWidth().border(1.dp, colors.outline, RoundedCornerShape(RoyTheme.dimensions.radii.card)),
-        onClick = onOpen.takeIf { enabled && (entry.target != null || entry.readAt == null) },
-    ) {
-        if (entry.readAt == null) {
-            BasicText(
-                stringResource(Res.string.notifications_unread),
-                style = RoyTheme.typography.bodySmall.copy(color = colors.accent),
-            )
-        }
-        BasicText(entry.title, style = RoyTheme.typography.headingSmall.copy(color = colors.textPrimary))
-        if (entry.body.isNotBlank()) {
-            BasicText(entry.body, style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
-        }
-        BasicText(formatLocalDateTime(entry.createdAt), style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
-    }
-}
-
-@Composable
-private fun NotificationIssue.message(): String = stringResource(when (this) {
+internal fun NotificationIssue.message(): String = stringResource(when (this) {
     NotificationIssue.Offline -> Res.string.notifications_offline
     NotificationIssue.Conflict -> Res.string.notifications_conflict
     NotificationIssue.InvalidCursor -> Res.string.notifications_invalid_cursor

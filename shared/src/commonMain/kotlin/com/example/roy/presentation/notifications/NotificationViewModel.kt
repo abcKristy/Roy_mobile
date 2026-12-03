@@ -67,6 +67,7 @@ internal class NotificationViewModel(
             is NotificationEvent.OnRefresh -> onRefresh(event)
             is NotificationEvent.OnChange -> onChange(event.channel, event.enabled)
             is NotificationEvent.OnOpen -> onOpen(event.entryId)
+            is NotificationEvent.OnFilter -> onFilter(event.filter)
             NotificationEvent.OnMore -> onMore()
             NotificationEvent.OnBack -> onBack()
             NotificationEvent.OnRequestPermission -> onRequestPermission()
@@ -79,6 +80,10 @@ internal class NotificationViewModel(
             NotificationMode.Settings -> loadSettings()
             NotificationMode.Center -> loadCenter()
         }
+    }
+
+    private fun onFilter(filter: NotificationFilter) {
+        updateState { it.copy(filter = filter) }
     }
 
     private fun onMore() {

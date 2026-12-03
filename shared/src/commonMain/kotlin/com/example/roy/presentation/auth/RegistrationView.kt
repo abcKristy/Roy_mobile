@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.presentation.auth.components.ConsentCheckbox
 import com.example.roy.presentation.auth.components.PolicyLink
@@ -52,6 +53,7 @@ internal fun RegistrationView(
     val colors = RoyTheme.colors
     val dimensions = RoyTheme.dimensions
     val spacing = dimensions.spacing
+    val fieldTextStyle = RoyTheme.typography.bodySmall.copy(fontSize = 15.sp)
     val enabled = !viewState.isSubmitting
     val ready = enabled && viewState.policy != null && !viewState.isPolicyLoading &&
         viewState.acceptedPrivacyPolicyVersion == viewState.policy.version
@@ -98,13 +100,14 @@ internal fun RegistrationView(
             )
             Spacer(Modifier.height(spacing.compact))
             BasicText(
-                stringResource(when {
+                if (isFilled && !hasErrors) {
+                    stringResource(Res.string.registration_check_intro, viewState.displayName.trim())
+                } else stringResource(when {
                     errors.containsKey(AuthField.AgeYears) -> Res.string.registration_minimum_age
                     hasErrors -> Res.string.registration_errors_intro
-                    isFilled -> Res.string.registration_check_intro
                     else -> Res.string.auth_create_intro
                 }),
-                style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary),
+                style = fieldTextStyle.copy(color = colors.textSecondary),
             )
             Spacer(Modifier.height(spacing.compact))
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
@@ -114,6 +117,7 @@ internal fun RegistrationView(
                     onValueChange = { eventHandler(AuthViewEvent.OnDisplayNameChanged(it)) },
                     errorText = errors[AuthField.DisplayName], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
+                    valueTextStyle = fieldTextStyle,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     onImeAction = { phoneFocus.requestFocus() },
                 )
@@ -124,6 +128,8 @@ internal fun RegistrationView(
                     modifier = Modifier.focusRequester(phoneFocus),
                     errorText = errors[AuthField.Phone], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
+                    valueTextStyle = fieldTextStyle,
+                    visualTransformation = RegistrationPhoneTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
                     onImeAction = { passwordFocus.requestFocus() },
                 )
@@ -134,6 +140,9 @@ internal fun RegistrationView(
                     modifier = Modifier.focusRequester(passwordFocus),
                     errorText = errors[AuthField.Password], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
+                    valueTextStyle = fieldTextStyle.copy(
+                        letterSpacing = if (password.isNotEmpty() && !viewState.isPasswordVisible) 12.sp else 0.sp,
+                    ),
                     visualTransformation = if (viewState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingContent = if (password.isEmpty()) null else ({
                         PasswordVisibilityButton(
@@ -153,6 +162,7 @@ internal fun RegistrationView(
                         value = viewState.birthDate?.formatted.orEmpty(), label = birthDateLabel,
                         onValueChange = {}, errorText = errors[AuthField.AgeYears],
                         isEnabled = enabled, isReadOnly = true, isCompact = true,
+                        valueTextStyle = fieldTextStyle,
                         placeholder = stringResource(Res.string.registration_date_placeholder),
                         modifier = Modifier.clearAndSetSemantics {},
                     )

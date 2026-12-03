@@ -83,9 +83,71 @@ private fun RegistrationStatePreview(dark: Boolean, hasErrors: Boolean = false, 
             com.example.roy.domain.auth.AuthField.Password to "Минимум 8 символов",
             com.example.roy.domain.auth.AuthField.AgeYears to "Вам должно быть не меньше 12 лет",
         ) else emptyMap()
-        AuthView(state, errors, null, "password") {}
+        AuthView(state, errors, null, "password12") {}
         if (picker) com.example.roy.presentation.auth.components.BirthDateDialog(
             date = state.birthDateDraft, onChange = {}, onConfirm = {}, onDismiss = {},
         )
     }
+}
+
+
+@Preview(name = "Login errors light")
+@Composable
+internal fun LoginErrorsLightPreview() = LoginStatePreview(dark = false, hasErrors = true)
+
+@Preview(name = "Login errors dark")
+@Composable
+internal fun LoginErrorsDarkPreview() = LoginStatePreview(dark = true, hasErrors = true)
+
+@Preview(name = "Login filled light")
+@Composable
+internal fun LoginFilledLightPreview() = LoginStatePreview(dark = false)
+
+@Preview(name = "Login filled dark")
+@Composable
+internal fun LoginFilledDarkPreview() = LoginStatePreview(dark = true)
+
+@Preview(name = "Login submitting light")
+@Composable
+internal fun LoginSubmittingLightPreview() = LoginStatePreview(dark = false, isSubmitting = true)
+
+@Preview(name = "Login submitting dark")
+@Composable
+internal fun LoginSubmittingDarkPreview() = LoginStatePreview(dark = true, isSubmitting = true)
+
+@Preview(name = "Login enlarged", fontScale = 2f, widthDp = 320, heightDp = 640)
+@Composable
+internal fun LoginEnlargedPreview() = LoginStatePreview(dark = false, hasErrors = true)
+
+@Composable
+private fun LoginStatePreview(dark: Boolean, hasErrors: Boolean = false, isSubmitting: Boolean = false) {
+    RoyTheme(darkTheme = dark) {
+        AuthView(
+            viewState = AuthViewState(AuthMode.Login, phone = if (hasErrors) "" else "+79991234567",
+                isSubmitting = isSubmitting),
+            errors = if (hasErrors) mapOf(
+                com.example.roy.domain.auth.AuthField.Phone to "Введите международный номер, начиная с +",
+                com.example.roy.domain.auth.AuthField.Password to "Введите пароль",
+            ) else emptyMap(),
+            formError = null, password = if (hasErrors || isSubmitting) "" else "password", canGoBack = true,
+        ) {}
+    }
+}
+
+@Preview(name = "Guest profile light")
+@Composable
+internal fun GuestProfileLightPreview() {
+    RoyTheme(darkTheme = false) { GuestProfileView {} }
+}
+
+@Preview(name = "Guest profile dark")
+@Composable
+internal fun GuestProfileDarkPreview() {
+    RoyTheme(darkTheme = true) { GuestProfileView {} }
+}
+
+@Preview(name = "Guest profile enlarged", fontScale = 2f, widthDp = 320, heightDp = 640)
+@Composable
+internal fun GuestProfileEnlargedPreview() {
+    RoyTheme(darkTheme = false) { GuestProfileView {} }
 }

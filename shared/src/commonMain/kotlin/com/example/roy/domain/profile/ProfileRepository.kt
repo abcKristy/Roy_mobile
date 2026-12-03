@@ -2,8 +2,11 @@ package com.example.roy.domain.profile
 
 import com.example.roy.domain.auth.AuthResult
 import com.example.roy.domain.auth.AuthUser
+import com.example.roy.domain.map.Position
 
 internal interface ProfileRepository {
+    suspend fun getOverview(position: Position?, token: String): AuthResult<ProfileResult<ProfileOverview>>
+    suspend fun saveFavoriteSports(keys: List<String>, token: String): AuthResult<ProfileResult<List<ProfileSport>>>
     suspend fun getProfile(token: String): AuthResult<ProfileResult<AuthUser>>
     suspend fun updateName(name: String, token: String): AuthResult<ProfileResult<AuthUser>>
     suspend fun uploadAvatar(image: PickImageResult.Selected, token: String): AuthResult<ProfileResult<String>>

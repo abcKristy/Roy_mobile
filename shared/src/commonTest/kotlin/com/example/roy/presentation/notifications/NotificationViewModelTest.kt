@@ -41,6 +41,45 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotificationViewModelTest {
     @Test
+    fun changingCategoryPreservesLoadedPageAndFiltersPresentation() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture()
+        val model = fixture.model()
+        try {
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnRefresh(NotificationMode.Center))
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnFilter(NotificationFilter.Personal))
+            assertEquals(NotificationFilter.Personal, model.viewState.value.filter)
+            assertEquals(emptyList(), model.viewState.value.visibleItems)
+            assertEquals(listOf(fixture.entry), model.viewState.value.items)
+            model.handleEvent(NotificationEvent.OnFilter(NotificationFilter.Reminders))
+            assertEquals(listOf(fixture.entry), model.viewState.value.visibleItems)
+            model.handleEvent(NotificationEvent.OnFilter(NotificationFilter.All))
+            assertEquals(listOf(fixture.entry), model.viewState.value.visibleItems)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun categoriesKeepAllSupportedAndUnknownKindsVisible() {
+        val entry = Fixture().entry
+        val state = NotificationViewState(items = listOf(
+            entry.copy(id = "nearby", kind = "nearby_meeting"),
+            entry.copy(id = "reminder", kind = "reminder_1h"),
+            entry.copy(id = "message", kind = "chat_message"),
+            entry.copy(id = "vote", kind = "proposal_vote"),
+            entry.copy(id = "new", kind = "future_kind"),
+        ))
+        assertEquals(listOf("nearby", "reminder"), state.copy(filter = NotificationFilter.Reminders).visibleItems.map { it.id })
+        assertEquals(listOf("message"), state.copy(filter = NotificationFilter.Personal).visibleItems.map { it.id })
+        assertEquals(listOf("vote", "new"), state.copy(filter = NotificationFilter.Additional).visibleItems.map { it.id })
+        assertEquals(5, state.visibleItems.size)
+    }
+
+    @Test
     fun confirmationReturnsServerTargetAndUpdatesTheLoadedNotification() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val fixture = Fixture()

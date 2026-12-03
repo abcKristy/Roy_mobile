@@ -10,6 +10,9 @@ import com.example.roy.domain.profile.PickImageResult
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.domain.profile.ProfileResult
+import com.example.roy.domain.profile.ProfileOverview
+import com.example.roy.domain.profile.ProfileSport
+import com.example.roy.domain.map.Position
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +21,43 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class ProfileRemoteDataSourceTest {
+    @Test
+    fun overviewUsesOptionalCoordinatePairAndMapsRealSummary() = runTest {
+        val transport = RecordingTransport(AuthHttpResponse(200, """
+            {"favoriteSports":[{"key":"running","label":"Бег"}],"availableSports":[{"key":"running","label":"Бег"}],
+             "meetingCount":12,"recentMeetingCount":3,"nearbyGroups":{"count":4,"sports":[{"key":"running","label":"Бег"}]},
+             "nextMeeting":{"startsAt":"2026-12-01T15:30:00Z","address":"Парк"}}
+        """.trimIndent()))
+        val source = ProfileRemoteDataSource(ORIGIN, transport)
+        val result = source.getOverview(Position(55.7, 37.6), "access")
+        val overview = assertIs<ProfileResult.Value<ProfileOverview>>(assertIs<AuthResult.Success<*>>(result).value).value
+        assertEquals(12L, overview.meetingCount)
+        assertEquals(4L, overview.nearbyGroups?.count)
+        assertEquals("Парк", overview.nextMeeting?.address)
+        assertEquals("$ORIGIN/api/v1/me/overview?lat=55.7&lon=37.6", transport.requests.single().url)
+        source.getOverview(null, "access")
+        assertEquals("$ORIGIN/api/v1/me/overview", transport.requests.last().url)
+    }
+
+    @Test
+    fun favoritesWriteUsesDedicatedPayloadAndCanonicalResponse() = runTest {
+        val transport = RecordingTransport(AuthHttpResponse(200, """{"favoriteSports":[{"key":"running","label":"Бег"}]}"""))
+        val result = ProfileRemoteDataSource(ORIGIN, transport).saveFavoriteSports(listOf("running"), "access")
+        assertEquals(AuthResult.Success(ProfileResult.Value(listOf(ProfileSport("running", "Бег")))), result)
+        assertEquals(AuthHttpMethod.Put, transport.requests.single().method)
+        assertEquals("$ORIGIN/api/v1/me/favorite-sports", transport.requests.single().url)
+        assertEquals("{\"sportKeys\":[\"running\"]}", transport.requests.single().body)
+    }
+
+    @Test
+    fun malformedSummaryDoesNotBecomeZeroActivity() = runTest {
+        val transport = RecordingTransport(AuthHttpResponse(200, """
+            {"favoriteSports":[],"availableSports":[],"meetingCount":-1,"recentMeetingCount":0,"nearbyGroups":null,"nextMeeting":null}
+        """.trimIndent()))
+        assertEquals(AuthResult.Success(ProfileResult.Rejected(ProfileProblem.UnexpectedResponse)),
+            ProfileRemoteDataSource(ORIGIN, transport).getOverview(null, "access"))
+    }
+
     @Test
     fun nameWritesOnlyDisplayNameAndUsesCanonicalResponse() = runTest {
         val transport = RecordingTransport(AuthHttpResponse(200, """

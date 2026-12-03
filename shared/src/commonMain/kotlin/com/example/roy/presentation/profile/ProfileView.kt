@@ -63,7 +63,10 @@ import roy.shared.generated.resources.auth_logout
 import roy.shared.generated.resources.auth_network
 import roy.shared.generated.resources.profile_edit
 import roy.shared.generated.resources.profile_edit_hint
-import roy.shared.generated.resources.profile_intro
+import roy.shared.generated.resources.profile_back
+import roy.shared.generated.resources.profile_favorite_sports
+import roy.shared.generated.resources.profile_favorite_sports_hint
+import roy.shared.generated.resources.profile_overview_explanation
 import roy.shared.generated.resources.profile_notifications_hint
 import roy.shared.generated.resources.profile_notification_settings_hint
 import roy.shared.generated.resources.profile_settings_heading
@@ -116,6 +119,16 @@ internal fun ProfileView(
     eventHandler: (ProfileViewEvent) -> Unit,
     policyOpenError: String? = null,
 ) {
+    if (viewState.isSettingsOpen) ProfileSettingsView(viewState, eventHandler, policyOpenError)
+    else ProfileOverviewContent(viewState, eventHandler)
+}
+
+@Composable
+private fun ProfileSettingsView(
+    viewState: ProfileViewState,
+    eventHandler: (ProfileViewEvent) -> Unit,
+    policyOpenError: String? = null,
+) {
     val spacing = RoyTheme.dimensions.spacing
     Column(
         Modifier.fillMaxSize().background(RoyTheme.colors.background)
@@ -123,8 +136,9 @@ internal fun ProfileView(
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
         RoyScreenHeader(
-            title = stringResource(Res.string.tab_profile),
-            subtitle = stringResource(Res.string.profile_intro),
+            title = stringResource(Res.string.profile_settings_heading),
+            onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
+            backLabel = stringResource(Res.string.profile_back),
         )
         val user = viewState.user
         if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
@@ -161,7 +175,11 @@ internal fun ProfileView(
             ProfileAction(
                 stringResource(Res.string.profile_notifications), stringResource(Res.string.profile_notifications_hint),
             ) { eventHandler(ProfileViewEvent.OnNotificationsRequested) }
-            ProfileHeading(stringResource(Res.string.profile_settings_heading))
+            ProfileAction(
+                stringResource(Res.string.profile_favorite_sports), stringResource(Res.string.profile_favorite_sports_hint),
+                viewState.canEditFavorites,
+            ) { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) }
+            ProfileText(stringResource(Res.string.profile_overview_explanation))
             ProfileAction(
                 stringResource(Res.string.profile_notification_settings), stringResource(Res.string.profile_notification_settings_hint),
             ) { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) }
@@ -395,7 +413,7 @@ private fun ProfileDeletionStatus(viewState: ProfileViewState) {
 private val ProfileAvatarSize = 82.dp
 
 @Composable
-private fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?) {
+internal fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?, isHero: Boolean = false) {
     val image by produceState<ImageBitmap?>(null, avatar) {
         value = avatar?.let {
             try { withContext(Dispatchers.Default) { it.bytes.decodeToImageBitmap() } }
@@ -410,8 +428,8 @@ private fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?) {
         Image(bitmap, stringResource(Res.string.profile_photo), Modifier.size(size).clip(shape), contentScale = ContentScale.Crop)
     } else {
         val initials = name.split(Regex("\\s+")).mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(2).joinToString("")
-        Box(Modifier.size(size).background(RoyTheme.colors.secondary, shape), contentAlignment = Alignment.Center) {
-            BasicText(initials, style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary))
+        Box(Modifier.size(size).background(if (isHero) RoyTheme.colors.primaryGradient.start else RoyTheme.colors.secondary, shape), contentAlignment = Alignment.Center) {
+            if (!isHero) BasicText(initials, style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary))
         }
     }
 }
@@ -446,7 +464,7 @@ private fun ProfileHeading(text: String) {
     )
 }
 
-private val ProfileProblem.resource
+internal val ProfileProblem.resource
     get() = when (this) {
         ProfileProblem.InvalidName -> Res.string.profile_invalid_name
         ProfileProblem.InvalidCurrentPassword -> Res.string.profile_invalid_current
