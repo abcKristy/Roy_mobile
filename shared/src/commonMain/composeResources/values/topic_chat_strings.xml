@@ -30,6 +30,7 @@
     <string name="chat_system_meeting_closed">Встреча закрыта</string>
     <string name="chat_system_point_deleted">Точка удалена</string>
     <string name="chat_composer">Сообщение</string>
+    <string name="chat_read_only">Только чтение</string>
     <string name="chat_send">Отправить</string>
     <string name="chat_resend">Повторить отправку</string>
     <string name="chat_mute">Отправка сообщений ограничена до %1$s.</string>

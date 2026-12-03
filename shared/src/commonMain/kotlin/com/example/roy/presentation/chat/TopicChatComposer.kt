@@ -3,7 +3,6 @@ package com.example.roy.presentation.chat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.action_in_progress
 import roy.shared.generated.resources.chat_send_glyph
 import roy.shared.generated.resources.chat_composer
+import roy.shared.generated.resources.chat_read_only
 import roy.shared.generated.resources.chat_flood
 import roy.shared.generated.resources.chat_invalid_text
 import roy.shared.generated.resources.chat_mute
@@ -56,6 +56,7 @@ internal fun TopicChatComposer(
     state: ChatComposerState,
     isEnabled: Boolean,
     isOnline: Boolean,
+    isReadOnly: Boolean = false,
     eventHandler: (TopicChatViewEvent) -> Unit,
 ) {
     val colors = RoyTheme.colors
@@ -64,6 +65,7 @@ internal fun TopicChatComposer(
     val spacing = dimensions.spacing
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val label = stringResource(Res.string.chat_composer)
+    val placeholder = stringResource(if (isReadOnly) Res.string.chat_read_only else Res.string.chat_composer)
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -90,25 +92,24 @@ internal fun TopicChatComposer(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().background(colors.surface, shape)
+                .padding(spacing.extraSmall),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
             verticalAlignment = Alignment.Bottom,
         ) {
             BasicTextField(
                 value = state.text,
                 onValueChange = { eventHandler(TopicChatViewEvent.OnComposerEdited(it)) },
-                modifier = Modifier.weight(1f).heightIn(min = dimensions.buttonMinHeight)
-                    .background(colors.surfaceElevated, shape)
-                    .border(androidx.compose.ui.unit.Dp.Hairline, colors.outline, shape)
+                modifier = Modifier.weight(1f).heightIn(min = dimensions.minimumTouchTarget)
                     .padding(horizontal = spacing.medium, vertical = spacing.compact)
                     .semantics { contentDescription = label },
                 enabled = isEnabled,
-                readOnly = state.isSending,
+                readOnly = state.isSending || isReadOnly,
                 textStyle = typography.body.copy(color = colors.textPrimary),
                 cursorBrush = SolidColor(colors.accent),
                 maxLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4,
                 decorationBox = { innerTextField ->
-                    if (state.text.isEmpty()) BasicText(label, style = typography.body.copy(color = colors.textSecondary))
+                    if (state.text.isEmpty()) BasicText(placeholder, style = typography.body.copy(color = colors.textSecondary))
                     innerTextField()
                 },
             )
@@ -116,7 +117,7 @@ internal fun TopicChatComposer(
             val sendingLabel = stringResource(Res.string.action_in_progress)
             val canSend = isEnabled && isOnline && state.canSend && !state.isSending
             Box(
-                modifier = Modifier.size(dimensions.buttonMinHeight).clip(CircleShape)
+                modifier = Modifier.size(dimensions.minimumTouchTarget).clip(CircleShape)
                     .background(if (canSend || state.isSending) colors.pin else colors.secondary)
                     .clickable(enabled = canSend, role = Role.Button) { eventHandler(TopicChatViewEvent.OnSend) }
                     .semantics {

@@ -6,7 +6,6 @@ import com.example.roy.domain.chat.ChatDetail
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.domain.chat.ChatMessageAuthor
 import com.example.roy.domain.meetings.MeetingProposal
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.meetings.PinnedMeeting
 import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
 import kotlin.time.Instant
@@ -108,7 +107,7 @@ private fun TopicChatCompactMeetingPreview(darkTheme: Boolean, isActionsExpanded
         TopicChatView(
             viewState = state,
             meetingAction = {
-                TertiaryButton(
+                TopicChatMenuItem(
                     label = stringResource(Res.string.meetings_title),
                     onClick = {},
                     isEnabled = state.canInteract,
@@ -143,3 +142,32 @@ private fun TopicChatOfflinePinnedLightPreview() {
 private fun TopicChatOfflinePinnedDarkPreview() {
     TopicChatCompactMeetingPreview(darkTheme = true, isActionsExpanded = false, isOffline = true)
 }
+
+@Preview(name = "Чат — загрузка сохранённой истории, светлая тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun TopicChatHistoryLoadingLightPreview() {
+    RoyTheme(darkTheme = false) { TopicChatView(previewState().copy(isLoading = true)) {} }
+}
+
+@Preview(name = "Чат — загрузка сохранённой истории, тёмная тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun TopicChatHistoryLoadingDarkPreview() {
+    RoyTheme(darkTheme = true) { TopicChatView(previewState().copy(isLoading = true)) {} }
+}
+
+@Preview(name = "Чат — сохранённая история только для чтения, светлая тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun TopicChatCachedReadOnlyLightPreview() {
+    RoyTheme(darkTheme = false) { TopicChatView(previewReadOnlyState()) {} }
+}
+
+@Preview(name = "Чат — сохранённая история только для чтения, тёмная тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun TopicChatCachedReadOnlyDarkPreview() {
+    RoyTheme(darkTheme = true) { TopicChatView(previewReadOnlyState()) {} }
+}
+
+private fun previewReadOnlyState() = previewState().copy(
+    isOnline = false,
+    cachedFetchedAt = Instant.parse("2026-11-12T15:00:00Z"),
+)

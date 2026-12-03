@@ -53,7 +53,7 @@ internal fun ChatHistoryList(
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val canAdvance = !isHistoryBehindMeetingSheet && viewState.isOnline && viewState.canInteract && viewState.search == null &&
-        !viewState.isLeaveDialogOpen && viewState.reportTarget == null
+        !viewState.isLeaveDialogOpen && viewState.reportTarget == null && !viewState.isActionsExpanded
     LaunchedEffect(listState, lifecycle, canAdvance) {
         if (!canAdvance) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

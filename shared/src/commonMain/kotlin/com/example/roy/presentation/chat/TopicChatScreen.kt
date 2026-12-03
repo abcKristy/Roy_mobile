@@ -17,7 +17,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.domain.meetings.MeetingVoterAvatarLoader
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.overlays.RoyDialog
 import com.example.roy.presentation.components.overlays.RoySnackbarHost
 import com.example.roy.presentation.components.overlays.RoySnackbarHostState
@@ -112,9 +111,12 @@ internal fun TopicChatScreen(
     Box {
         val action: (@Composable () -> Unit)? = if (chatAuthorized && meetingEvent != null) {
             {
-                TertiaryButton(
+                TopicChatMenuItem(
                     label = stringResource(Res.string.meetings_title),
-                    onClick = { meetingEvent(MeetingViewEvent.OnMeetingsRequested) },
+                    onClick = {
+                        if (viewState.isActionsExpanded) eventHandler(TopicChatViewEvent.OnToggleActions)
+                        meetingEvent(MeetingViewEvent.OnMeetingsRequested)
+                    },
                     isEnabled = viewState.canInteract,
                 )
             }
