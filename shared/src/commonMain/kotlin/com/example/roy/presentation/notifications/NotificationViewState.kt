@@ -17,7 +17,12 @@ internal data class NotificationViewState(
     val settingsIssue: NotificationIssue? = null,
     val centerIssue: NotificationIssue? = null,
     val isPermissionBannerDismissed: Boolean = false,
+    val draftSettings: NotificationSettings? = null,
+    val isSettingsSaved: Boolean = false,
 ) {
+    val hasSettingsChanges: Boolean
+        get() = settings != null && draftSettings?.copy(revision = settings.revision)?.let { it != settings } == true
+
     val visibleItems: List<NotificationEntry>
         get() = if (filter == NotificationFilter.All) items else items.filter { it.category() == filter }
 }
