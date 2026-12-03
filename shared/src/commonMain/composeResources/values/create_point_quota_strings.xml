@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_point_quota_last_slot_support">После публикации лимит создания точек будет исчерпан.</string>
+    <string name="create_point_quota_last_slot_consequence">Следующая попытка до обновления лимита приведёт к блокировке создания на 30 дней.</string>
+    <string name="create_point_quota_blocked_title">Лимит исчерпан</string>
+    <string name="create_point_quota_blocked_support">Создание точек временно недоступно.</string>
+</resources>
