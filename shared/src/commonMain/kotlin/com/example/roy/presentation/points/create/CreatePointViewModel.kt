@@ -68,6 +68,8 @@ internal class CreatePointViewModel(
         if (state.dialog != null && event !in dialogEvents && event !is CreatePointViewEvent.OnEditDialogText) return
         when (event) {
             CreatePointViewEvent.OnClose -> onClose()
+            CreatePointViewEvent.OnChangeTopic -> onChangeTopic()
+            is CreatePointViewEvent.OnSearchTopics -> onSearchTopics(event.query)
             CreatePointViewEvent.OnReloadPresets -> onReloadPresets()
             CreatePointViewEvent.OnReloadContext -> onReloadContext()
             is CreatePointViewEvent.OnSelectPreset -> onSelectPreset(event.key)
@@ -95,7 +97,20 @@ internal class CreatePointViewModel(
     }
 
     private fun onClose() {
-        viewModelScope.launch { sendAction(CreatePointViewAction.Close) }
+        val state = viewState.value
+        if (state.step == CreatePointStep.Review && !state.hasUncertainAttempt && state.issue == null) {
+            onChangeTopic()
+        } else {
+            viewModelScope.launch { sendAction(CreatePointViewAction.Close) }
+        }
+    }
+
+    private fun onChangeTopic() {
+        updateForm { it.copy(step = CreatePointStep.Topics) }
+    }
+
+    private fun onSearchTopics(query: String) {
+        updateForm { it.copy(topicQuery = query.take(100)) }
     }
 
     private fun loadPresets() {
@@ -161,6 +176,7 @@ internal class CreatePointViewModel(
             }
         } else if (state.presets.any { it.key == key }) {
             editDraft(CreatePointField.Topic) { copy(topic = PointTopicInput(key)) }
+            updateForm { it.copy(step = CreatePointStep.Review) }
         }
     }
 
@@ -213,6 +229,7 @@ internal class CreatePointViewModel(
         editDraft(CreatePointField.Topic) {
             copy(topic = PointTopicInput(OTHER_TOPIC_KEY, dialog.text.trim()))
         }
+        updateForm { it.copy(step = CreatePointStep.Review) }
     }
 
     private fun editDraft(field: CreatePointField, edit: CreatePointDraft.() -> CreatePointDraft) {
@@ -248,7 +265,7 @@ internal class CreatePointViewModel(
     @OptIn(ExperimentalUuidApi::class)
     private fun onPublish() {
         val state = viewState.value
-        if (!state.canPublish) return
+        if (!state.canPublish || state.step != CreatePointStep.Review) return
         val payload = useCase.validatedPayload(state.draft, state.presets) ?: return
         val previous = attempt
         if (state.hasUncertainAttempt && previous?.payload == payload) {

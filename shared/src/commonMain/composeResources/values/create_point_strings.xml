@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="create_point_title">Создать точку</string>
+    <string name="create_point_title">Что будем делать?</string>
+    <string name="create_point_topics_subtitle">Выберите тему точки.</string>
+    <string name="create_point_search_topics">Поиск темы</string>
+    <string name="create_point_no_topics">Темы не найдены. Измените запрос или добавьте свою тему.</string>
+    <string name="create_point_add_topic">Добавить тему</string>
+    <string name="create_point_change_topic">Изменить тему</string>
+    <string name="create_point_review_title">Проверьте точку</string>
+    <string name="create_point_review_subtitle">Проверьте тему и место перед публикацией.</string>
+    <string name="create_point_publishing">Публикуем точку…</string>
+    <string name="create_point_creation_failed">Не удалось создать точку</string>
+    <string name="create_point_retry_creation">Повторить</string>
+    <string name="create_point_previous">Назад</string>
     <string name="create_point_coordinates">Координаты %1$s, %2$s</string>
     <string name="create_point_topic">Тема точки</string>
     <string name="create_point_other">Другое</string>
@@ -33,7 +44,7 @@
     <string name="create_point_last_slot_body">После публикации лимит создания точек будет исчерпан. Следующая попытка до обновления лимита приведёт к блокировке создания на 30 дней.</string>
     <string name="create_point_blocked_title">Создание временно недоступно</string>
     <string name="create_point_blocked_body">Создание точек недоступно до %1$s.</string>
-    <string name="create_point_publish">Опубликовать</string>
+    <string name="create_point_publish">Создать точку</string>
     <string name="create_point_retry_publish">Повторить публикацию</string>
     <string name="create_point_continue">Продолжить</string>
     <string name="create_point_cancel">Отмена</string>

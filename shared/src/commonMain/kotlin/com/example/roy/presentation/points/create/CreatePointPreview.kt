@@ -17,12 +17,41 @@ internal fun CreatePointLightPreview() = PreviewCreatePoint(darkTheme = false)
 @Composable
 internal fun CreatePointDarkPreview() = PreviewCreatePoint(darkTheme = true)
 
+@Preview(name = "Review point light")
+@Composable
+private fun CreatePointReviewLightPreview() = PreviewCreatePoint(false, CreatePointStep.Review)
+
+@Preview(name = "Review point dark")
+@Composable
+private fun CreatePointReviewDarkPreview() = PreviewCreatePoint(true, CreatePointStep.Review)
+
+@Preview(name = "Publishing point light")
+@Composable
+private fun CreatePointPublishingLightPreview() = PreviewCreatePoint(false, CreatePointStep.Review, isSubmitting = true)
+
+@Preview(name = "Publishing point dark")
+@Composable
+private fun CreatePointPublishingDarkPreview() = PreviewCreatePoint(true, CreatePointStep.Review, isSubmitting = true)
+
+@Preview(name = "Uncertain point light")
+@Composable
+private fun CreatePointErrorLightPreview() = PreviewCreatePoint(false, CreatePointStep.Review, hasUncertainAttempt = true)
+
+@Preview(name = "Uncertain point dark")
+@Composable
+private fun CreatePointErrorDarkPreview() = PreviewCreatePoint(true, CreatePointStep.Review, hasUncertainAttempt = true)
+
 @Preview(name = "Compact large text", widthDp = 320, heightDp = 640, fontScale = 2f)
 @Composable
 private fun CreatePointLargeTextPreview() = PreviewCreatePoint(darkTheme = false)
 
 @Composable
-private fun PreviewCreatePoint(darkTheme: Boolean) {
+private fun PreviewCreatePoint(
+    darkTheme: Boolean,
+    step: CreatePointStep = CreatePointStep.Topics,
+    isSubmitting: Boolean = false,
+    hasUncertainAttempt: Boolean = false,
+) {
     RoyTheme(darkTheme = darkTheme) {
         val state = CreatePointViewState(
             draft = CreatePointDraft(
@@ -31,11 +60,15 @@ private fun PreviewCreatePoint(darkTheme: Boolean) {
                 "Площадь Революции, 2",
                 PointAddressSource.Manual,
             ),
+            step = step,
+            isSubmitting = isSubmitting,
+            hasUncertainAttempt = hasUncertainAttempt,
+            issue = if (hasUncertainAttempt) CreatePointIssue.Connection else null,
             presets = listOf(TopicPreset("football", "Футбол"), TopicPreset("volleyball", "Волейбол")),
             isLoadingPresets = false,
             isLoadingContext = false,
             suggestionStatus = AddressSuggestionStatus.None,
-            canPublish = true,
+            canPublish = !isSubmitting,
         )
         CreatePointView(state, resolveCreatePointText(state)) {}
     }

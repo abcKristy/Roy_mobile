@@ -6,6 +6,8 @@ import com.example.roy.domain.points.CreationContext
 import com.example.roy.domain.points.TopicPreset
 import kotlin.time.Instant
 
+internal enum class CreatePointStep { Topics, Review }
+
 internal data class CreatePointViewState(
     val draft: CreatePointDraft,
     val presets: List<TopicPreset> = emptyList(),
@@ -24,4 +26,6 @@ internal data class CreatePointViewState(
     val issue: CreatePointIssue? = null,
     val dialog: CreatePointDialog? = null,
     val canPublish: Boolean = false,
+    val step: CreatePointStep = CreatePointStep.Topics,
+    val topicQuery: String = "",
 )
