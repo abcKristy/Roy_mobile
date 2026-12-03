@@ -1,0 +1,28 @@
+<resources>
+    <string name="notification_settings_title">Настройка уведомлений</string>
+    <string name="notification_settings_hint">Выберите нужные каналы.</string>
+    <string name="notification_settings_reminders">Напоминания</string>
+    <string name="notification_settings_reminders_hint">За 1 час до встречи</string>
+    <string name="notification_settings_personal">Личные</string>
+    <string name="notification_settings_personal_hint">Ответы и упоминания в чатах</string>
+    <string name="notification_settings_additional">Дополнительно</string>
+    <string name="notification_settings_additional_hint">Новые события в радиусе 1 км</string>
+    <string name="notification_settings_in_app_hint">Показывать события внутри приложения</string>
+    <string name="notification_settings_save">Сохранить</string>
+    <string name="notification_settings_saved">Настройки сохранены</string>
+    <string name="notification_settings_done">Готово</string>
+    <string name="notification_settings_on">Вкл.</string>
+    <string name="notification_settings_off">Выкл.</string>
+    <string name="notification_permission_title">Не пропускайте игру</string>
+    <string name="notification_permission_hint">Разрешите важные уведомления о встречах.</string>
+    <string name="notification_permission_meetings">Встречи</string>
+    <string name="notification_permission_nearby">Встречи рядом</string>
+    <string name="notification_permission_nearby_hint">Узнавайте о новых активностях в радиусе 1 км</string>
+    <string name="notification_permission_messages">Сообщения</string>
+    <string name="notification_permission_message">Новые сообщения</string>
+    <string name="notification_permission_message_hint">Получайте ответы Анны, Максима и других участников</string>
+    <string name="notification_permission_reminders">Напоминания</string>
+    <string name="notification_permission_reminder">Напоминание</string>
+    <string name="notification_permission_reminder_hint">Успейте собраться без спешки</string>
+    <string name="notification_permission_reminder_time">Т−1ч</string>
+</resources>

@@ -160,3 +160,36 @@ private fun notificationDesignState(): NotificationViewState {
         isOnline = true, isCenterLoading = false,
     )
 }
+
+@Preview(name = "Каналы уведомлений — светлая тема", widthDp = 412, heightDp = 807)
+@Composable
+private fun NotificationChannelsLightPreview() { NotificationSettingsDesignPreview(false, false) }
+
+@Preview(name = "Каналы уведомлений — тёмная тема", widthDp = 412, heightDp = 807)
+@Composable
+private fun NotificationChannelsDarkPreview() { NotificationSettingsDesignPreview(true, false) }
+
+@Preview(name = "Настройки сохранены — светлая тема", widthDp = 412, heightDp = 807)
+@Composable
+private fun NotificationSavedLightPreview() { NotificationSettingsDesignPreview(false, true) }
+
+@Preview(name = "Настройки сохранены — тёмная тема", widthDp = 412, heightDp = 807)
+@Composable
+private fun NotificationSavedDarkPreview() { NotificationSettingsDesignPreview(true, true) }
+
+@Composable
+private fun NotificationSettingsDesignPreview(darkTheme: Boolean, saved: Boolean) {
+    RoyTheme(darkTheme = darkTheme) {
+        NotificationView(
+            NotificationMode.Settings,
+            NotificationViewState(
+                settings = NotificationSettings(true, false, true, true, 1),
+                isOnline = true,
+                isSettingsLoading = false,
+                isSettingsSaved = saved,
+            ),
+            PushPermission.Allowed,
+            eventHandler = {},
+        )
+    }
+}

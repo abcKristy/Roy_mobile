@@ -33,6 +33,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.assertNull
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -178,12 +181,133 @@ class NotificationViewModelTest {
         try {
             runCurrent()
             model.handleEvent(NotificationEvent.OnChange(NotificationChannel.PersonalPush, false))
+            model.handleEvent(NotificationEvent.OnSave)
             runCurrent()
             assertEquals(1, fixture.updates.size)
             assertEquals(0L, fixture.updates.single().revision)
             assertEquals(2, fixture.readCount)
             assertEquals(1L, model.viewState.value.settings?.revision)
             assertEquals(NotificationIssue.Conflict, model.viewState.value.settingsIssue)
+            assertFalse(model.viewState.value.isSettingsSaved)
+            assertEquals(model.viewState.value.settings, model.viewState.value.draftSettings)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun changesStayLocalUntilOneConfirmedSave() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture()
+        val model = fixture.model()
+        val reply = CompletableDeferred<AuthResult<NotificationSettingsWrite>>()
+        fixture.write = { reply.await() }
+        try {
+            runCurrent()
+            val original = assertNotNull(model.viewState.value.settings)
+            model.handleEvent(NotificationEvent.OnChange(NotificationChannel.PersonalPush, false))
+            model.handleEvent(NotificationEvent.OnChange(NotificationChannel.RemindersPush, true))
+            assertEquals(emptyList(), fixture.updates)
+            assertEquals(original, model.viewState.value.settings)
+            val draft = assertNotNull(model.viewState.value.draftSettings)
+            assertTrue(draft.remindersPushEnabled)
+            assertFalse(draft.personalPushEnabled)
+            model.handleEvent(NotificationEvent.OnSave)
+            model.handleEvent(NotificationEvent.OnSave)
+            runCurrent()
+            assertEquals(listOf(draft), fixture.updates)
+            assertNotNull(model.viewState.value.saving)
+            assertFalse(model.viewState.value.isSettingsSaved)
+            val saved = draft.copy(revision = 1)
+            reply.complete(AuthResult.Success(NotificationSettingsWrite.Saved(saved)))
+            runCurrent()
+            assertEquals(saved, model.viewState.value.settings)
+            assertEquals(saved, model.viewState.value.draftSettings)
+            assertTrue(model.viewState.value.isSettingsSaved)
+            assertNull(model.viewState.value.saving)
+            model.handleEvent(NotificationEvent.OnDone)
+            assertFalse(model.viewState.value.isSettingsSaved)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun rejectedSaveKeepsDraftForRetryWithoutSuccess() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture()
+        val model = fixture.model()
+        fixture.write = { AuthResult.Failure(AuthError(AuthErrorCode.Network)) }
+        try {
+            runCurrent()
+            val original = model.viewState.value.settings
+            model.handleEvent(NotificationEvent.OnChange(NotificationChannel.PersonalPush, false))
+            val draft = model.viewState.value.draftSettings
+            model.handleEvent(NotificationEvent.OnSave)
+            runCurrent()
+            assertEquals(original, model.viewState.value.settings)
+            assertEquals(draft, model.viewState.value.draftSettings)
+            assertEquals(NotificationIssue.Offline, model.viewState.value.settingsIssue)
+            assertFalse(model.viewState.value.isSettingsSaved)
+            assertNull(model.viewState.value.saving)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun refreshAndReconnectKeepUnsavedDraftAndItsRevision() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture()
+        val model = fixture.model()
+        try {
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnChange(NotificationChannel.PersonalPush, false))
+            val draft = model.viewState.value.draftSettings
+            model.handleEvent(NotificationEvent.OnRefresh(NotificationMode.Settings))
+            runCurrent()
+            assertEquals(draft, model.viewState.value.draftSettings)
+            assertEquals(1L, model.viewState.value.settings?.revision)
+            fixture.isOnline.value = false
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnSave)
+            assertEquals(emptyList(), fixture.updates)
+            fixture.isOnline.value = true
+            runCurrent()
+            assertEquals(draft, model.viewState.value.draftSettings)
+            assertEquals(2L, model.viewState.value.settings?.revision)
+            assertTrue(model.viewState.value.hasSettingsChanges)
+            model.handleEvent(NotificationEvent.OnBack)
+            assertEquals(model.viewState.value.settings, model.viewState.value.draftSettings)
+            assertFalse(model.viewState.value.hasSettingsChanges)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun leavingDuringSaveDoesNotReopenSuccessOnCompletion() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture()
+        val model = fixture.model()
+        val reply = CompletableDeferred<AuthResult<NotificationSettingsWrite>>()
+        fixture.write = { reply.await() }
+        try {
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnChange(NotificationChannel.PersonalPush, false))
+            val draft = assertNotNull(model.viewState.value.draftSettings)
+            model.handleEvent(NotificationEvent.OnSave)
+            runCurrent()
+            model.handleEvent(NotificationEvent.OnBack)
+            reply.complete(AuthResult.Success(NotificationSettingsWrite.Saved(draft.copy(revision = 1))))
+            runCurrent()
+            assertEquals(1L, model.viewState.value.settings?.revision)
+            assertFalse(model.viewState.value.isSettingsSaved)
+            assertNull(model.viewState.value.saving)
         } finally {
             model.viewModelScope.cancel()
             Dispatchers.resetMain()
@@ -234,6 +358,9 @@ class NotificationViewModelTest {
             Instant.parse("2026-11-20T12:00:00Z"), null,
         )
         var confirm: suspend (String) -> AuthResult<NotificationEntry> = { error("Unexpected markRead") }
+        var write: suspend (NotificationSettings) -> AuthResult<NotificationSettingsWrite> = {
+            AuthResult.Success(NotificationSettingsWrite.Conflict(null))
+        }
 
         suspend fun model(): NotificationViewModel {
             coordinator.restore()
@@ -246,7 +373,7 @@ class NotificationViewModelTest {
 
         override suspend fun update(value: NotificationSettings, token: String): AuthResult<NotificationSettingsWrite> {
             updates += value
-            return AuthResult.Success(NotificationSettingsWrite.Conflict(null))
+            return write(value)
         }
 
         override suspend fun list(cursor: String?, token: String) = AuthResult.Success(NotificationPage(listOf(entry), null))

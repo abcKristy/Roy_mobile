@@ -37,6 +37,7 @@ internal class NotificationViewModel(
     private val reading = mutableSetOf<String>()
     private var centerVisible = false
     private var centerInvalidated = false
+    private var settingsSaveGeneration = 0L
 
     init {
         viewModelScope.launch {
@@ -68,6 +69,8 @@ internal class NotificationViewModel(
             is NotificationEvent.OnChange -> onChange(event.channel, event.enabled)
             is NotificationEvent.OnOpen -> onOpen(event.entryId)
             is NotificationEvent.OnFilter -> onFilter(event.filter)
+            NotificationEvent.OnSave -> onSave()
+            NotificationEvent.OnDone -> onDone()
             NotificationEvent.OnMore -> onMore()
             NotificationEvent.OnBack -> onBack()
             NotificationEvent.OnRequestPermission -> onRequestPermission()
@@ -91,7 +94,13 @@ internal class NotificationViewModel(
     }
 
     private fun onBack() {
+        settingsSaveGeneration++
+        updateState { it.copy(draftSettings = it.settings, isSettingsSaved = false) }
         viewModelScope.launch { sendAction(NotificationAction.Back) }
+    }
+
+    private fun onDone() {
+        if (viewState.value.isSettingsSaved) onBack()
     }
 
     private fun onRequestPermission() {
@@ -170,6 +179,7 @@ internal class NotificationViewModel(
     private fun current() = session.state.value == SessionStatus.Active(scopeId)
 
     private fun clear() {
+        settingsSaveGeneration++
         settingsJob?.cancel()
         centerJob?.cancel()
         locationDebounce?.cancel()
@@ -196,7 +206,7 @@ internal class NotificationViewModel(
         if (!current()) return
         when (result) {
             is AuthResult.Success -> {
-                applySettings(result.value)
+                applySettings(result.value, preserveDraft = !conflict)
                 updateState { state -> state.copy(
                     isSettingsLoading = false,
                     settingsIssue = when {
@@ -213,8 +223,11 @@ internal class NotificationViewModel(
         }
     }
 
-    private fun applySettings(settings: NotificationSettings) {
-        updateState { it.copy(settings = settings) }
+    private fun applySettings(settings: NotificationSettings, preserveDraft: Boolean = false) {
+        updateState { state -> state.copy(
+            settings = settings,
+            draftSettings = if (preserveDraft && state.hasSettingsChanges) state.draftSettings else settings,
+        ) }
         if (!settings.extraPushEnabled && !settings.extraInAppEnabled) {
             locationDebounce?.cancel()
             pendingLocation = null
@@ -224,8 +237,8 @@ internal class NotificationViewModel(
 
     private fun onChange(channel: NotificationChannel, enabled: Boolean) {
         val state = viewState.value
-        val old = state.settings ?: return
-        if (!current() || !state.isOnline || settingsJob?.isActive == true) return
+        val old = state.draftSettings ?: state.settings ?: return
+        if (!current() || !state.isOnline || settingsJob?.isActive == true || state.isSettingsSaved) return
         val proposed = when (channel) {
             NotificationChannel.RemindersPush -> old.copy(remindersPushEnabled = enabled)
             NotificationChannel.PersonalPush -> old.copy(personalPushEnabled = enabled)
@@ -233,6 +246,20 @@ internal class NotificationViewModel(
             NotificationChannel.NearbyInApp -> old.copy(extraInAppEnabled = enabled)
         }
         if (proposed == old) return
+        updateState { it.copy(draftSettings = proposed, settingsIssue = null) }
+    }
+
+    private fun onSave() {
+        val state = viewState.value
+        val proposed = state.draftSettings ?: state.settings ?: return
+        if (!current() || !state.isOnline || settingsJob?.isActive == true || state.isSettingsSaved) return
+        val generation = settingsSaveGeneration
+        val channel = when {
+            proposed.remindersPushEnabled != state.settings?.remindersPushEnabled -> NotificationChannel.RemindersPush
+            proposed.personalPushEnabled != state.settings?.personalPushEnabled -> NotificationChannel.PersonalPush
+            proposed.extraPushEnabled != state.settings?.extraPushEnabled -> NotificationChannel.NearbyPush
+            else -> NotificationChannel.NearbyInApp
+        }
         updateState { it.copy(saving = channel, settingsIssue = null) }
         settingsJob = viewModelScope.launch {
             try {
@@ -241,9 +268,15 @@ internal class NotificationViewModel(
                 if (!current()) return@launch
                 when (result) {
                     is AuthResult.Success -> when (val write = result.value) {
-                        is NotificationSettingsWrite.Saved -> applySettings(write.value)
+                        is NotificationSettingsWrite.Saved -> {
+                            applySettings(write.value)
+                            updateState { savedState -> savedState.copy(
+                                isSettingsSaved = generation == settingsSaveGeneration,
+                                settingsIssue = NotificationIssue.Offline.takeUnless { savedState.isOnline },
+                            ) }
+                        }
                         is NotificationSettingsWrite.Conflict -> {
-                            write.current?.let(::applySettings)
+                            write.current?.let { applySettings(it) }
                             readSettings(conflict = true)
                         }
                     }
