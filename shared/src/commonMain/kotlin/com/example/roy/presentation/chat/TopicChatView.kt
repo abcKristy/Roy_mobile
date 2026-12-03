@@ -3,11 +3,9 @@ package com.example.roy.presentation.chat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,11 +23,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.RoyScreenHeader
 import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
@@ -39,12 +34,8 @@ import com.example.roy.presentation.theme.RoyTheme
 import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.chat_actions
-import roy.shared.generated.resources.chat_actions_hide
 import roy.shared.generated.resources.chat_empty
 import roy.shared.generated.resources.chat_history_loading
-import roy.shared.generated.resources.chat_leave
-import roy.shared.generated.resources.chat_search
 import roy.shared.generated.resources.protected_back
 import roy.shared.generated.resources.chat_title
 import roy.shared.generated.resources.offline_no_cache
@@ -73,60 +64,40 @@ internal fun TopicChatView(
     ) {
         val secondaryMaxHeight = maxHeight * 0.30f
         Column(Modifier.fillMaxSize()) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stackActions = maxWidth < 360.dp && LocalDensity.current.fontScale >= 1.5f
-                val boundOfflineContent = stackActions && isOffline
-                val secondaryScroll = rememberScrollState()
-                val toggleActions: @Composable () -> Unit = {
-                    if (visibleDetail != null) TertiaryButton(
-                        label = stringResource(if (viewState.isActionsExpanded) Res.string.chat_actions_hide else Res.string.chat_actions),
-                        onClick = {
-                            focusManager.clearFocus()
-                            keyboard?.hide()
-                            eventHandler(TopicChatViewEvent.OnToggleActions)
-                        },
-                    )
-                }
-                Column {
-                    RoyScreenHeader(
-                        title = visibleDetail?.topicLabel ?: stringResource(Res.string.chat_title),
-                        subtitle = visibleDetail?.address,
-                        isCompact = true,
-                        onBack = { eventHandler(TopicChatViewEvent.OnBack) },
-                        backLabel = stringResource(Res.string.protected_back),
-                        actions = { if (!stackActions) toggleActions() },
-                    )
-                    Column(
-                        if (boundOfflineContent) Modifier.fillMaxWidth()
-                            .heightIn(max = secondaryMaxHeight).verticalScroll(secondaryScroll)
-                        else Modifier.fillMaxWidth(),
-                    ) {
-                        if (isOffline) OfflineStatus(viewState.cachedFetchedAt)
-                        if (visibleDetail != null && (stackActions || (viewState.isActionsExpanded && !isKeyboardVisible))) {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
-                                if (stackActions) toggleActions()
-                                if (viewState.isActionsExpanded && !isKeyboardVisible) {
-                                    meetingAction?.invoke()
-                                    TertiaryButton(
-                                        label = stringResource(Res.string.chat_search),
-                                        onClick = { eventHandler(TopicChatViewEvent.OnOpenSearch) },
-                                        isEnabled = viewState.canInteract,
-                                    )
-                                    TertiaryButton(
-                                        label = stringResource(Res.string.chat_leave),
-                                        onClick = { eventHandler(TopicChatViewEvent.OnLeaveRequested) },
-                                        isEnabled = viewState.canInteract && viewState.isOnline,
-                                    )
-                                }
-                            }
-                        }
-                        if (!isKeyboardVisible && !viewState.isActionsExpanded) pinnedMeeting?.invoke()
-                        if (viewState.isLoading && visibleDetail != null) {
-                            LoadingState(LoadingMode.Inline, stringResource(Res.string.chat_history_loading))
-                        }
-                        viewState.historyIssue?.takeIf { !viewState.isAccessUncertain && viewState.messages.isNotEmpty() }?.let { issue ->
-                            ErrorState(stringResource(issue.stringResource), true, { eventHandler(TopicChatViewEvent.OnRetry) })
-                        }
+            Column(Modifier.fillMaxWidth()) {
+                RoyScreenHeader(
+                    title = visibleDetail?.topicLabel ?: stringResource(Res.string.chat_title),
+                    subtitle = visibleDetail?.address,
+                    isCompact = true,
+                    onBack = { eventHandler(TopicChatViewEvent.OnBack) },
+                    backLabel = stringResource(Res.string.protected_back),
+                    actions = {
+                        if (visibleDetail != null) TopicChatActionsMenu(
+                            isExpanded = viewState.isActionsExpanded && !isKeyboardVisible,
+                            canInteract = viewState.canInteract,
+                            isOnline = viewState.isOnline,
+                            onToggle = {
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                                eventHandler(TopicChatViewEvent.OnToggleActions)
+                            },
+                            meetingAction = meetingAction,
+                            eventHandler = eventHandler,
+                        )
+                    },
+                )
+                Column(
+                    if (isOffline) Modifier.fillMaxWidth()
+                        .heightIn(max = secondaryMaxHeight).verticalScroll(rememberScrollState())
+                    else Modifier.fillMaxWidth(),
+                ) {
+                    if (isOffline) OfflineStatus(viewState.cachedFetchedAt)
+                    if (!isKeyboardVisible && !viewState.isActionsExpanded) pinnedMeeting?.invoke()
+                    if (viewState.isLoading && visibleDetail != null) {
+                        LoadingState(LoadingMode.Inline, stringResource(Res.string.chat_history_loading))
+                    }
+                    viewState.historyIssue?.takeIf { !viewState.isAccessUncertain && viewState.messages.isNotEmpty() }?.let { issue ->
+                        ErrorState(stringResource(issue.stringResource), true, { eventHandler(TopicChatViewEvent.OnRetry) })
                     }
                 }
             }
@@ -164,6 +135,7 @@ internal fun TopicChatView(
                     state = viewState.composer,
                     isEnabled = viewState.canInteract && !viewState.isLeaveDialogOpen && viewState.reportTarget == null,
                     isOnline = viewState.isOnline,
+                    isReadOnly = isOffline,
                     eventHandler = eventHandler,
                 )
             }

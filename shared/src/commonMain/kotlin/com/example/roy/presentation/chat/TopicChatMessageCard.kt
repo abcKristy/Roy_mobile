@@ -41,6 +41,8 @@ import roy.shared.generated.resources.chat_system_member_joined
 import roy.shared.generated.resources.chat_system_member_left
 import roy.shared.generated.resources.chat_system_point_deleted
 
+private const val MessageMaxWidthFraction = 0.86f
+
 @Composable
 internal fun TopicChatMessageCard(
     message: ChatMessage,
@@ -106,19 +108,19 @@ internal fun TopicChatMessageCard(
         contentAlignment = if (own) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Column(
-            modifier = Modifier.widthIn(max = maxWidth * 0.86f)
-                .background(if (own) colors.pin else colors.surface, bubble)
+            modifier = Modifier.widthIn(max = maxWidth * MessageMaxWidthFraction)
+                .background(if (own) colors.pin else colors.surfaceElevated, bubble)
                 .then(if (own) Modifier else Modifier.border(Dp.Hairline, colors.outline, bubble))
                 .then(interaction)
                 .padding(horizontal = spacing.compact, vertical = spacing.small),
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
-            if (!own) BasicText(label, style = typography.caption.copy(color = colors.textSecondary))
-            BasicText(message.text.orEmpty(), style = typography.bodySmall.copy(color = contentColor))
+            val time = formatLocalDateTime(message.createdAt)
             BasicText(
-                formatLocalDateTime(message.createdAt),
+                text = if (own) time else "$label · $time",
                 style = typography.caption.copy(color = if (own) contentColor else colors.textSecondary),
             )
+            BasicText(message.text.orEmpty(), style = typography.bodySmall.copy(color = contentColor))
         }
     }
 }

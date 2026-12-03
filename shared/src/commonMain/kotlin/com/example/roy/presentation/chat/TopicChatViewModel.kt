@@ -126,7 +126,9 @@ internal class TopicChatViewModel(
     private fun scopeIsCurrent(): Boolean = sessions.state.value == SessionStatus.Active(scopeId)
 
     private fun onToggleActions() {
-        updateState { it.copy(isActionsExpanded = !it.isActionsExpanded) }
+        val isExpanded = !viewState.value.isActionsExpanded
+        if (isExpanded) stopRead()
+        updateState { it.copy(isActionsExpanded = isExpanded) }
     }
 
     private fun onBack() {
@@ -422,7 +424,7 @@ internal class TopicChatViewModel(
 
     private fun canRead(state: TopicChatViewState): Boolean =
         scopeIsCurrent() && isResumed && state.isOnline && state.canInteract && state.search == null &&
-            !state.isLeaveDialogOpen && state.reportTarget == null && !isMeetingOverlayOpen
+            !state.isLeaveDialogOpen && state.reportTarget == null && !isMeetingOverlayOpen && !state.isActionsExpanded
 
     private fun stopRead() {
         readJob?.cancel()
