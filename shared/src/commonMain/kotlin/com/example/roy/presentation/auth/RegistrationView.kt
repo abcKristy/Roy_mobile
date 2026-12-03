@@ -24,6 +24,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -54,6 +55,7 @@ internal fun RegistrationView(
     val dimensions = RoyTheme.dimensions
     val spacing = dimensions.spacing
     val fieldTextStyle = RoyTheme.typography.bodySmall.copy(fontSize = 15.sp)
+    val fieldLabelStyle = RoyTheme.typography.caption.copy(fontWeight = FontWeight.Bold)
     val enabled = !viewState.isSubmitting
     val ready = enabled && viewState.policy != null && !viewState.isPolicyLoading &&
         viewState.acceptedPrivacyPolicyVersion == viewState.policy.version
@@ -96,7 +98,9 @@ internal fun RegistrationView(
                     else -> Res.string.auth_create_title
                 }),
                 Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                style = RoyTheme.typography.headingLarge.copy(color = colors.textPrimary),
+                style = RoyTheme.typography.headingLarge.copy(
+                    color = colors.textPrimary, lineHeight = 37.sp, fontWeight = FontWeight.Bold,
+                ),
             )
             Spacer(Modifier.height(spacing.compact))
             BasicText(
@@ -118,6 +122,7 @@ internal fun RegistrationView(
                     errorText = errors[AuthField.DisplayName], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
                     valueTextStyle = fieldTextStyle,
+                    labelTextStyle = fieldLabelStyle,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     onImeAction = { phoneFocus.requestFocus() },
                 )
@@ -129,6 +134,7 @@ internal fun RegistrationView(
                     errorText = errors[AuthField.Phone], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
                     valueTextStyle = fieldTextStyle,
+                    labelTextStyle = fieldLabelStyle,
                     visualTransformation = RegistrationPhoneTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
                     onImeAction = { passwordFocus.requestFocus() },
@@ -143,6 +149,7 @@ internal fun RegistrationView(
                     valueTextStyle = fieldTextStyle.copy(
                         letterSpacing = if (password.isNotEmpty() && !viewState.isPasswordVisible) 12.sp else 0.sp,
                     ),
+                    labelTextStyle = fieldLabelStyle,
                     visualTransformation = if (viewState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingContent = if (password.isEmpty()) null else ({
                         PasswordVisibilityButton(
@@ -163,6 +170,7 @@ internal fun RegistrationView(
                         onValueChange = {}, errorText = errors[AuthField.AgeYears],
                         isEnabled = enabled, isReadOnly = true, isCompact = true,
                         valueTextStyle = fieldTextStyle,
+                        labelTextStyle = fieldLabelStyle,
                         placeholder = stringResource(Res.string.registration_date_placeholder),
                         modifier = Modifier.clearAndSetSemantics {},
                     )
@@ -200,7 +208,8 @@ internal fun RegistrationView(
 private fun RegistrationConsent(state: AuthViewState, enabled: Boolean, eventHandler: (AuthViewEvent) -> Unit) {
     val colors = RoyTheme.colors
     val available = state.policy != null && !state.isPolicyLoading
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+        verticalAlignment = Alignment.CenterVertically) {
         ConsentCheckbox(
             isChecked = state.acceptedPrivacyPolicyVersion != null,
             isEnabled = enabled && !state.isPolicyLoading,
@@ -221,7 +230,9 @@ private fun RegistrationConsent(state: AuthViewState, enabled: Boolean, eventHan
             }
             BasicText(text, Modifier.weight(1f).heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
                 .wrapContentHeight(Alignment.CenterVertically),
-                style = RoyTheme.typography.caption.copy(color = colors.textPrimary))
+                style = RoyTheme.typography.caption.copy(
+                    color = colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Normal,
+                ))
         } else {
             PolicyLink(state.policy?.url, state.isPolicyLoading, enabled,
                 stringResource(Res.string.registration_policy), stringResource(Res.string.auth_policy_loading),
