@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.roy.presentation.components.overlays.RoyDialog
 import com.example.roy.presentation.map.MapLibreSurface
 import com.example.roy.presentation.map.MapStyleConfig
 import com.example.roy.presentation.theme.RoyTheme
@@ -31,6 +30,9 @@ import roy.shared.generated.resources.point_detail_add_to_point
 import roy.shared.generated.resources.point_detail_add
 import roy.shared.generated.resources.point_detail_action_unavailable
 import roy.shared.generated.resources.point_detail_cancel
+import roy.shared.generated.resources.point_detail_custom_hint
+import roy.shared.generated.resources.point_detail_custom_name
+import roy.shared.generated.resources.point_detail_custom_save
 import roy.shared.generated.resources.point_detail_custom_label
 import roy.shared.generated.resources.point_detail_description
 import roy.shared.generated.resources.point_detail_duplicate
@@ -107,16 +109,7 @@ internal fun PointDetailScreen(
     }
     if (viewState.isAddSheetOpen) AddTopicSheet(viewState, strings, eventHandler)
     if (viewState.isLeaveDialogOpen) {
-        RoyDialog(
-            title = strings.leaveTitle,
-            body = strings.leaveBody,
-            confirmText = strings.leave,
-            cancelText = strings.cancel,
-            onConfirm = { eventHandler(PointDetailEvent.OnLeaveConfirmed) },
-            onCancel = { eventHandler(PointDetailEvent.OnDialogDismissed) },
-            isSubmitting = viewState.operation == PointDetailOperation.Leave,
-            isDestructive = true,
-        )
+        PointLeaveConfirmation(viewState, strings, eventHandler)
     }
 }
 
@@ -151,6 +144,9 @@ internal fun pointDetailStrings(viewState: PointDetailState) = PointDetailString
     selectExisting = stringResource(Res.string.point_detail_select_existing),
     existing = stringResource(Res.string.point_detail_existing),
     customLabel = stringResource(Res.string.point_detail_custom_label),
+    customHint = stringResource(Res.string.point_detail_custom_hint),
+    customName = stringResource(Res.string.point_detail_custom_name),
+    customSave = stringResource(Res.string.point_detail_custom_save),
     error = viewState.error?.let {
         if (it == PointDetailError.Unavailable && viewState.point == null) {
             stringResource(Res.string.point_detail_unavailable)
