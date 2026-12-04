@@ -34,7 +34,6 @@ import roy.shared.generated.resources.create_point_address_suggestion
 import roy.shared.generated.resources.create_point_address_unavailable
 import roy.shared.generated.resources.create_point_back
 import roy.shared.generated.resources.create_point_blocked_body
-import roy.shared.generated.resources.create_point_blocked_title
 import roy.shared.generated.resources.create_point_cancel
 import roy.shared.generated.resources.create_point_character_count
 import roy.shared.generated.resources.create_point_confirm_address
@@ -44,8 +43,11 @@ import roy.shared.generated.resources.create_point_edit_address
 import roy.shared.generated.resources.create_point_enter_address
 import roy.shared.generated.resources.create_point_invalid
 import roy.shared.generated.resources.create_point_key_reused
-import roy.shared.generated.resources.create_point_last_slot_body
 import roy.shared.generated.resources.create_point_last_slot_title
+import roy.shared.generated.resources.create_point_quota_last_slot_support
+import roy.shared.generated.resources.create_point_quota_last_slot_consequence
+import roy.shared.generated.resources.create_point_quota_blocked_title
+import roy.shared.generated.resources.create_point_quota_blocked_support
 import roy.shared.generated.resources.create_point_month_quota
 import roy.shared.generated.resources.create_point_nearby_body
 import roy.shared.generated.resources.create_point_nearby_item
@@ -148,16 +150,18 @@ internal fun CreatePointScreen(
                 eventHandler = eventHandler,
             )
         }
-        CreatePointDialog.LastSlot -> ConfirmCreatePointDialog(
+        CreatePointDialog.LastSlot -> PointCreationQuotaPanel(
             title = stringResource(Res.string.create_point_last_slot_title),
-            body = stringResource(Res.string.create_point_last_slot_body),
+            supportingText = stringResource(Res.string.create_point_quota_last_slot_support),
+            detail = stringResource(Res.string.create_point_quota_last_slot_consequence),
             confirm = stringResource(Res.string.create_point_continue),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = eventHandler,
         )
-        is CreatePointDialog.Blocked -> ConfirmCreatePointDialog(
-            title = stringResource(Res.string.create_point_blocked_title),
-            body = stringResource(Res.string.create_point_blocked_body, formatLocalDateTime(dialog.until)),
+        is CreatePointDialog.Blocked -> PointCreationQuotaPanel(
+            title = stringResource(Res.string.create_point_quota_blocked_title),
+            supportingText = stringResource(Res.string.create_point_quota_blocked_support),
+            detail = stringResource(Res.string.create_point_blocked_body, formatLocalDateTime(dialog.until)),
             confirm = stringResource(Res.string.create_point_ok),
             cancel = null,
             eventHandler = eventHandler,
