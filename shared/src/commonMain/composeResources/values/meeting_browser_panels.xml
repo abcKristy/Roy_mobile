@@ -1,0 +1,5 @@
+<resources>
+    <string name="meeting_browser_open_proposal">Подробнее о встрече</string>
+    <string name="meeting_browser_back_to_proposal">К предложению о встрече</string>
+    <string name="meeting_browser_close">Закрыть встречи и вернуться в чат</string>
+</resources>
