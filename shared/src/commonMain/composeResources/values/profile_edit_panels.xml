@@ -1,0 +1,4 @@
+<resources>
+    <string name="profile_editor_phone_label">Телефон</string>
+    <string name="profile_editor_phone_read_only">Телефон доступен только для чтения.</string>
+</resources>
