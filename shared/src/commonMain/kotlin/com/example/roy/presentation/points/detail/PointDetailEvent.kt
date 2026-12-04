@@ -9,6 +9,8 @@ internal sealed class PointDetailEvent {
     data object OnAddRequested : PointDetailEvent()
     data object OnPresetsRetry : PointDetailEvent()
     data class OnPresetSelected(val presetKey: String) : PointDetailEvent()
+    data class OnTopicQueryChanged(val query: String) : PointDetailEvent()
+    data object OnCustomTopicRequested : PointDetailEvent()
     data class OnCustomLabelChanged(val label: String) : PointDetailEvent()
     data object OnAddConfirmed : PointDetailEvent()
     data object OnLeaveRequested : PointDetailEvent()

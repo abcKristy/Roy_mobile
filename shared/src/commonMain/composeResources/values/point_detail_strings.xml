@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="point_detail_to_map">Вернуться на карту</string>
+    <string name="point_detail_to_map">К карте</string>
     <string name="point_detail_empty">У этой точки пока нет тем</string>
     <string name="point_detail_people">Участников: %1$d</string>
     <string name="point_detail_description">Открытый сбор по теме «%1$s»</string>
@@ -20,4 +20,13 @@
     <string name="point_detail_session">Войдите в аккаунт снова, чтобы продолжить.</string>
     <string name="point_detail_duplicate">Такая тема уже существует. Обновите карточку точки.</string>
     <string name="point_detail_invalid_topic">Введите название от 1 до 40 символов.</string>
+    <string name="point_detail_gone_title">Точка больше не доступна</string>
+    <string name="point_detail_gone_body">Точка снята с карты</string>
+    <string name="point_detail_topics_title">Темы</string>
+    <string name="point_detail_topic_search">Поиск темы</string>
+    <string name="point_detail_no_matching_topics">Темы не найдены</string>
+    <string name="point_detail_add_to_point">Добавить на точку</string>
+    <string name="point_detail_map_description">Карта точки: %1$s</string>
+    <string name="point_detail_map_loading">Загружаем карту…</string>
+    <string name="point_detail_map_unavailable">Карта недоступна. Адрес указан выше.</string>
 </resources>

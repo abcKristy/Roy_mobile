@@ -21,7 +21,7 @@ private fun PointDetailDarkPreview() = DetailPreview(isDark = true)
 private fun PointDetailLargeTextPreview() = DetailPreview(isDark = false)
 
 @Composable
-private fun DetailPreview(isDark: Boolean) {
+private fun DetailPreview(isDark: Boolean, isGone: Boolean = false, isCatalogue: Boolean = false) {
     val created = Instant.parse("2026-11-15T00:00:00Z")
     val state = PointDetailState(
         point = Point(
@@ -44,6 +44,43 @@ private fun DetailPreview(isDark: Boolean) {
         isLoading = false,
     )
     RoyTheme(darkTheme = isDark) {
-        PointDetailView(state, pointDetailStrings(state)) {}
+        val previewState = if (isGone) state.copy(point = null, isGone = true) else state
+        if (isCatalogue) {
+            val catalogueState = previewState.copy(
+                isAddSheetOpen = true,
+                presetKey = "football",
+                presets = listOf(
+                    com.example.roy.domain.points.TopicPreset("football", "Футбол"),
+                    com.example.roy.domain.points.TopicPreset("volleyball", "Волейбол"),
+                    com.example.roy.domain.points.TopicPreset("basketball", "Баскетбол"),
+                    com.example.roy.domain.points.TopicPreset("other", "Другая тема"),
+                ),
+            )
+            AddTopicCatalogue(catalogueState, pointDetailStrings(catalogueState)) {}
+        } else {
+            val strings = pointDetailStrings(previewState)
+            PointDetailView(previewState, strings, {}) {
+                previewState.point?.let { point ->
+                    // Tooling shows the honest offline fallback; native map rendering needs runtime acceptance.
+                    PointLocationPreview(point, null, strings.mapDescription, strings.mapLoading, strings.mapUnavailable, onOpenAttribution = {})
+                }
+            }
+        }
     }
 }
+
+@Preview
+@Composable
+private fun RemovedPointLightPreview() = DetailPreview(isDark = false, isGone = true)
+
+@Preview
+@Composable
+private fun RemovedPointDarkPreview() = DetailPreview(isDark = true, isGone = true)
+
+@Preview
+@Composable
+private fun TopicCatalogueLightPreview() = DetailPreview(isDark = false, isCatalogue = true)
+
+@Preview
+@Composable
+private fun TopicCatalogueDarkPreview() = DetailPreview(isDark = true, isCatalogue = true)

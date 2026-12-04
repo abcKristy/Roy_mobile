@@ -21,6 +21,7 @@ internal data class PointDetailState(
     val isLoadingPresets: Boolean = false,
     val presetKey: String? = null,
     val customLabel: String = "",
+    val topicQuery: String = "",
     val error: PointDetailError? = null,
     val sheetError: PointDetailError? = null,
 ) {
