@@ -29,7 +29,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingOverlap
 import com.example.roy.domain.meetings.MeetingVote
-import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -41,9 +40,6 @@ import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_author_deleted
-import roy.shared.generated.resources.meetings_book
-import roy.shared.generated.resources.meetings_book_confirm_body
-import roy.shared.generated.resources.meetings_book_confirm_title
 import roy.shared.generated.resources.meetings_create
 import roy.shared.generated.resources.meetings_detail
 import roy.shared.generated.resources.meetings_empty
@@ -51,9 +47,6 @@ import roy.shared.generated.resources.meetings_history
 import roy.shared.generated.resources.meetings_history_empty
 import roy.shared.generated.resources.meetings_loading
 import roy.shared.generated.resources.meetings_more
-import roy.shared.generated.resources.meetings_overlap_body
-import roy.shared.generated.resources.meetings_overlap_continue
-import roy.shared.generated.resources.meetings_overlap_title
 import roy.shared.generated.resources.meetings_pinned
 import roy.shared.generated.resources.meetings_refresh_list
 import roy.shared.generated.resources.meetings_title
@@ -61,7 +54,6 @@ import roy.shared.generated.resources.meetings_voters
 import roy.shared.generated.resources.meetings_voters_empty
 import roy.shared.generated.resources.meetings_voters_loading
 import roy.shared.generated.resources.meetings_voters_more
-import roy.shared.generated.resources.point_detail_cancel
 import roy.shared.generated.resources.protected_back
 
 @Composable
@@ -103,12 +95,9 @@ internal fun MeetingDialogs(
         }
         is MeetingSheet.Voters -> MeetingVotersSheet(viewState, eventHandler, avatarContent)
         is MeetingSheet.Booking -> if (proposal != null && proposal.id == sheet.proposalId) {
-            MeetingConfirmDialog(
-                title = stringResource(Res.string.meetings_book_confirm_title),
-                body = stringResource(Res.string.meetings_book_confirm_body, meetingInterval(proposal.startsAt, proposal.endsAt)),
-                confirmLabel = stringResource(Res.string.meetings_book),
+            MeetingBookingConfirmationPanel(
+                proposal = proposal,
                 issue = viewState.issue,
-                isDestructive = false,
                 isEnabled = viewState.isOnline && proposal.id in viewState.bookableIds,
                 onConfirm = { eventHandler(MeetingViewEvent.OnBookConfirmed) },
                 onDismiss = dismiss,
@@ -249,73 +238,21 @@ private fun MeetingVotersSheet(
 }
 
 @Composable
-private fun MeetingConfirmDialog(
-    title: String,
-    body: String,
-    confirmLabel: String,
-    issue: MeetingIssue?,
-    isDestructive: Boolean,
-    isEnabled: Boolean,
-    isSubmitting: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    MeetingSheetFrame(
-        title = title,
-        onDismiss = onDismiss,
-        isDismissEnabled = !isSubmitting,
-        dismissLabel = stringResource(Res.string.point_detail_cancel),
-    ) {
-        Column(
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
-        ) {
-            MeetingBody(body)
-            issue?.let { MeetingIssueText(it) }
-            if (isDestructive) {
-                DestructiveButton(confirmLabel, onConfirm, Modifier.fillMaxWidth(), isEnabled, isSubmitting)
-            } else {
-                PrimaryButton(confirmLabel, onConfirm, Modifier.fillMaxWidth(), isEnabled, isSubmitting)
-            }
-        }
-    }
-}
-
-@Composable
 private fun MeetingOverlapDialog(
     proposalId: String,
     conflicts: List<MeetingOverlap>,
     state: MeetingViewState,
     eventHandler: (MeetingViewEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
     val isSubmitting = state.busyProposalId != null
-    MeetingSheetFrame(
-        title = stringResource(Res.string.meetings_overlap_title),
+    MeetingOverlapConfirmationPanel(
+        conflicts = conflicts,
+        issue = state.issue,
+        isEnabled = state.isOnline && proposalId in state.bookableIds && !isSubmitting,
+        isSubmitting = isSubmitting,
+        onConfirm = { eventHandler(MeetingViewEvent.OnOverlapConfirmed) },
         onDismiss = { eventHandler(MeetingViewEvent.OnDismiss) },
-        isDismissEnabled = !isSubmitting,
-        dismissLabel = stringResource(Res.string.point_detail_cancel),
-    ) {
-        LazyColumn(
-            modifier = Modifier.weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
-            item { MeetingBody(stringResource(Res.string.meetings_overlap_body)) }
-            items(conflicts, key = { it.bookingId }) { conflict ->
-                RoyCard(Modifier.fillMaxWidth()) {
-                    MeetingBody(meetingInterval(conflict.startsAt, conflict.endsAt))
-                }
-            }
-            state.issue?.let { issue -> item { MeetingIssueText(issue) } }
-        }
-        PrimaryButton(
-            text = stringResource(Res.string.meetings_overlap_continue),
-            onClick = { eventHandler(MeetingViewEvent.OnOverlapConfirmed) },
-            modifier = Modifier.fillMaxWidth(),
-            isEnabled = state.isOnline && proposalId in state.bookableIds && !isSubmitting,
-            isSubmitting = isSubmitting,
-        )
-    }
+    )
 }
 
 @Composable
