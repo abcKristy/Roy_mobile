@@ -1,6 +1,25 @@
 package com.example.roy.presentation.meetings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.text.input.ImeAction
+import roy.shared.generated.resources.meetings_create_date_label
+import roy.shared.generated.resources.meetings_create_time_label
+import roy.shared.generated.resources.meetings_date
+import roy.shared.generated.resources.meetings_time
+import roy.shared.generated.resources.meetings_create_date_hint
+import roy.shared.generated.resources.meetings_create_time_hint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -39,7 +58,6 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_choose
 import roy.shared.generated.resources.meetings_choose_date
 import roy.shared.generated.resources.meetings_choose_time
-import roy.shared.generated.resources.meetings_date
 import roy.shared.generated.resources.meetings_day
 import roy.shared.generated.resources.meetings_decrease
 import roy.shared.generated.resources.meetings_duration
@@ -51,7 +69,6 @@ import roy.shared.generated.resources.meetings_minute
 import roy.shared.generated.resources.meetings_minutes
 import roy.shared.generated.resources.meetings_month
 import roy.shared.generated.resources.meetings_submit
-import roy.shared.generated.resources.meetings_time
 import roy.shared.generated.resources.meetings_year
 import roy.shared.generated.resources.point_detail_cancel
 
@@ -108,7 +125,7 @@ internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (Meeting
 
 @Composable
 private fun MeetingDurationOption(label: String, isSelected: Boolean, isEnabled: Boolean, onSelect: () -> Unit) {
-    RoyCard(isSelected = isSelected, onClick = onSelect.takeIf { isEnabled }) {
+    RoyCard(isSelected = isSelected, onClick = onSelect.takeIf { isEnabled }, containerColor = RoyTheme.colors.surface) {
         BasicText(label, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary))
     }
 }
@@ -121,9 +138,17 @@ private fun MeetingDateTimeField(
     errorText: String?,
     isEnabled: Boolean,
     chooseLabel: String,
+    inputLabel: String,
+    formatHint: String,
     isChooseEnabled: Boolean,
     onChoose: () -> Unit,
 ) {
+    val dimensions = RoyTheme.dimensions
+    val colors = RoyTheme.colors
+    val focusManager = LocalFocusManager.current
+    val interactions = remember { MutableInteractionSource() }
+    val isFocused by interactions.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(dimensions.radii.textField)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val stacked = maxWidth < 360.dp && LocalDensity.current.fontScale >= 1.5f
         val chooseAction: @Composable () -> Unit = {
@@ -134,15 +159,53 @@ private fun MeetingDateTimeField(
                 isEnabled = isChooseEnabled,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
-            RoyTextField(
-                value = value,
-                label = label,
-                onValueChange = onValueChange,
-                errorText = errorText,
-                isEnabled = isEnabled,
-                trailingContent = if (stacked) null else chooseAction,
+        Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
+            BasicText(
+                label,
+                Modifier.clearAndSetSemantics {},
+                RoyTheme.typography.caption.copy(color = colors.textSecondary),
             )
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentDescription = inputLabel
+                    errorText?.let { error(it) }
+                },
+                enabled = isEnabled,
+                singleLine = true,
+                interactionSource = interactions,
+                textStyle = RoyTheme.typography.body.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
+                cursorBrush = SolidColor(colors.accent),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
+                decorationBox = { field ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.buttonMinHeight)
+                            .background(colors.surfaceElevated, shape)
+                            .border(if (isFocused) 2.dp else 1.dp, when {
+                                errorText != null -> colors.error
+                                isFocused -> colors.accent
+                                else -> colors.outline
+                            }, shape)
+                            .padding(start = dimensions.spacing.medium, end = dimensions.spacing.extraSmall),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f).padding(vertical = dimensions.spacing.compact)) {
+                            if (value.isEmpty()) BasicText(
+                                formatHint,
+                                Modifier.clearAndSetSemantics {},
+                                RoyTheme.typography.body.copy(color = colors.textSecondary),
+                            )
+                            field()
+                        }
+                        if (!stacked) chooseAction()
+                    }
+                },
+            )
+            errorText?.let {
+                BasicText(it, style = RoyTheme.typography.bodySmall.copy(color = colors.error))
+            }
             if (stacked) chooseAction()
         }
     }
@@ -164,21 +227,25 @@ private fun MeetingDateTimeFields(
     val timeValue = draft.time.asClockValue() ?: initialTime
     MeetingDateTimeField(
         value = draft.date,
-        label = stringResource(Res.string.meetings_date),
+        label = stringResource(Res.string.meetings_create_date_label),
         onValueChange = { eventHandler(MeetingViewEvent.OnDateChanged(it)) },
         errorText = draft.dateIssue?.let { stringResource(it.resource) },
         isEnabled = isEnabled,
         chooseLabel = chooseDate,
+        inputLabel = stringResource(Res.string.meetings_date),
+        formatHint = stringResource(Res.string.meetings_create_date_hint),
         isChooseEnabled = isEnabled && dateValue != null,
         onChoose = { datePicker = dateValue },
     )
     MeetingDateTimeField(
         value = draft.time,
-        label = stringResource(Res.string.meetings_time),
+        label = stringResource(Res.string.meetings_create_time_label),
         onValueChange = { eventHandler(MeetingViewEvent.OnTimeChanged(it)) },
         errorText = draft.timeIssue?.let { stringResource(it.resource) },
         isEnabled = isEnabled,
         chooseLabel = chooseTime,
+        inputLabel = stringResource(Res.string.meetings_time),
+        formatHint = stringResource(Res.string.meetings_create_time_hint),
         isChooseEnabled = isEnabled && timeValue != null,
         onChoose = { timePicker = timeValue },
     )

@@ -80,4 +80,13 @@
     <string name="meetings_issue_invalid_date">Проверьте дату.</string>
     <string name="meetings_issue_invalid_time">Проверьте местное время.</string>
     <string name="meetings_issue_invalid_duration">Введите допустимую длительность.</string>
+    <string name="meetings_create_dialog_title">Выберите дату и время</string>
+    <string name="meetings_create_date_label">Дата</string>
+    <string name="meetings_create_time_label">Время</string>
+    <string name="meetings_close_dialog_title">Закрыть опрос</string>
+    <string name="meetings_close_dialog_body">Голосование остановится для всех в чате.</string>
+    <string name="meetings_close_dialog_confirm">Закрыть</string>
+    <string name="meetings_dialog_dismiss">Закрыть окно</string>
+    <string name="meetings_create_date_hint">ГГГГ-ММ-ДД</string>
+    <string name="meetings_create_time_hint">ЧЧ:ММ</string>
 </resources>

@@ -44,10 +44,6 @@ import roy.shared.generated.resources.chat_author_deleted
 import roy.shared.generated.resources.meetings_book
 import roy.shared.generated.resources.meetings_book_confirm_body
 import roy.shared.generated.resources.meetings_book_confirm_title
-import roy.shared.generated.resources.meetings_close_booked_confirm_body
-import roy.shared.generated.resources.meetings_close_confirm_body
-import roy.shared.generated.resources.meetings_close_confirm_title
-import roy.shared.generated.resources.meetings_close_proposal
 import roy.shared.generated.resources.meetings_create
 import roy.shared.generated.resources.meetings_detail
 import roy.shared.generated.resources.meetings_empty
@@ -80,19 +76,7 @@ internal fun MeetingDialogs(
     when (val sheet = viewState.sheet) {
         null -> Unit
         MeetingSheet.List -> MeetingListSheet(viewState, eventHandler)
-        MeetingSheet.Create -> MeetingSheetFrame(
-            title = stringResource(Res.string.meetings_create),
-            onDismiss = dismiss,
-            isDismissEnabled = !isBusy,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
-            ) {
-                viewState.issue?.let { MeetingIssueText(it) }
-                MeetingCreateFields(viewState, eventHandler)
-            }
-        }
+        MeetingSheet.Create -> MeetingCreateDialog(viewState, eventHandler)
         is MeetingSheet.Detail -> MeetingSheetFrame(
             title = stringResource(Res.string.meetings_detail),
             onDismiss = dismiss,
@@ -135,21 +119,11 @@ internal fun MeetingDialogs(
         }
         is MeetingSheet.Overlap -> MeetingOverlapDialog(sheet.proposalId, sheet.conflicts, viewState, eventHandler)
         is MeetingSheet.Close -> if (proposal != null && proposal.id == sheet.proposalId) {
-            val message = if (proposal.booking?.status == "active") {
-                Res.string.meetings_close_booked_confirm_body
-            } else {
-                Res.string.meetings_close_confirm_body
-            }
-            MeetingConfirmDialog(
-                title = stringResource(Res.string.meetings_close_confirm_title),
-                body = stringResource(message, meetingInterval(proposal.startsAt, proposal.endsAt)),
-                confirmLabel = stringResource(Res.string.meetings_close_proposal),
-                issue = viewState.issue,
-                isEnabled = viewState.isOnline && proposal.id in viewState.closableIds,
+            MeetingCloseDialog(
+                proposal = proposal,
+                viewState = viewState,
                 onConfirm = { eventHandler(MeetingViewEvent.OnCloseConfirmed) },
                 onDismiss = dismiss,
-                isSubmitting = isBusy,
-                isDestructive = true,
             )
         } else {
             MeetingMissingSelection(viewState, dismiss)
