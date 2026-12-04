@@ -19,6 +19,7 @@ import com.example.roy.domain.points.DetailReply
 import com.example.roy.domain.points.PointDetailGateway
 import com.example.roy.presentation.core.BaseViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -45,6 +46,7 @@ internal class TopicChatViewModel(
     private val offlineCache: ChatCacheStore? = null,
 ) : BaseViewModel<TopicChatViewState, TopicChatViewEvent, TopicChatViewAction>(TopicChatViewState()) {
     private var loadJob: Job? = null
+    private var historyLoadGeneration = 0L
     private var earlyMessages = emptyList<ChatMessage>()
     private var olderJob: Job? = null
     private var searchJob: Job? = null
@@ -60,7 +62,7 @@ internal class TopicChatViewModel(
     private val composerScope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext[Job]))
     private val composer = ChatComposerController(
         composerScope, sessions, writer, scopeId, chatId,
-        onSent = ::onCanonicalMessage,
+        onSent = ::onSentMessage,
         onAccessLost = ::onSendAccessLost,
     )
 
@@ -195,6 +197,7 @@ internal class TopicChatViewModel(
             updateState { it.copy(isLoading = true, historyIssue = null) }
             stopRead()
         }
+        historyLoadGeneration++
         loadJob = viewModelScope.launch {
             do {
                 isResyncPending = false
@@ -287,17 +290,39 @@ internal class TopicChatViewModel(
     }
 
     private suspend fun catchUp(since: Long, serverLast: Long): Boolean {
-        var after = since
-        do {
-            val reply = sessions.readProtected(scopeId) { history.history(chatId, it, afterSeq = after) }
-            val page = readResult(reply, ::setHistoryError)
-                ?: return false
-            updateState { it.copy(messages = mergeChatMessages(it.messages, page.items)) }
-            completeThrough = maxOf(completeThrough ?: after, page.items.maxOfOrNull(ChatMessage::messageSeq) ?: after)
-            after = page.nextAfterSeq ?: break
-        } while (true)
-        completeThrough = maxOf(serverLast, completeThrough ?: since)
-        return true
+        val generation = historyLoadGeneration
+        stopRead()
+        updateState { it.copy(isLoading = true, historyIssue = null) }
+        try {
+            var after = since
+            do {
+                val reply = sessions.readProtected(scopeId) { history.history(chatId, it, afterSeq = after) }
+                val page = readResult(reply, ::setHistoryError)
+                    ?: return false
+                updateState { it.copy(messages = mergeChatMessages(it.messages, page.items)) }
+                completeThrough = maxOf(completeThrough ?: after, page.items.maxOfOrNull(ChatMessage::messageSeq) ?: after)
+                after = page.nextAfterSeq ?: break
+            } while (true)
+            completeThrough = maxOf(serverLast, completeThrough ?: since)
+            return true
+        } finally {
+            // A canceled offline load must not clear its replacement's history spinner.
+            if (generation == historyLoadGeneration && !isClosed && scopeIsCurrent()) {
+                updateState { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun onSentMessage(message: ChatMessage) {
+        if (isClosed || !scopeIsCurrent() || message.chatId != chatId || viewState.value.isLeaving) return
+        onCanonicalMessage(message)
+        val complete = completeThrough ?: return
+        if (message.messageSeq > complete) return
+        // Admit the confirmed snapshot to the session gate before a resume can read older cache.
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            currentCoroutineContext().ensureActive()
+            saveRoom(refresh = false)
+        }
     }
 
     private fun onCanonicalMessage(message: ChatMessage) {
