@@ -63,6 +63,8 @@ internal class PointDetailViewModel(
             PointDetailEvent.OnAddRequested -> onAddRequested()
             PointDetailEvent.OnPresetsRetry -> onPresetsRetry()
             is PointDetailEvent.OnPresetSelected -> onPresetSelected(event)
+            is PointDetailEvent.OnTopicQueryChanged -> onTopicQueryChanged(event.query)
+            PointDetailEvent.OnCustomTopicRequested -> onCustomTopicRequested()
             is PointDetailEvent.OnCustomLabelChanged -> onCustomLabelChanged(event)
             PointDetailEvent.OnAddConfirmed -> onAddConfirmed()
             PointDetailEvent.OnLeaveRequested -> onLeaveRequested()
@@ -243,6 +245,19 @@ internal class PointDetailViewModel(
         updateState { it.copy(presetKey = key, sheetError = null) }
     }
 
+    private fun onTopicQueryChanged(query: String) {
+        val state = viewState.value
+        if (state.isAddSheetOpen && !state.isBusy) updateState { it.copy(topicQuery = query) }
+    }
+
+    private fun onCustomTopicRequested() {
+        val state = viewState.value
+        if (!state.isAddSheetOpen || state.isBusy) return
+        if (state.presets.any { it.key == OTHER_TOPIC_KEY }) {
+            updateState { it.copy(presetKey = OTHER_TOPIC_KEY, topicQuery = "", sheetError = null) }
+        }
+    }
+
     private fun changeLabel(label: String) {
         val state = viewState.value
         if (state.isAddSheetOpen && !state.isBusy) {
@@ -367,7 +382,7 @@ internal class PointDetailViewModel(
     }
 
     private fun closeAddSheet() {
-        updateState { it.copy(isAddSheetOpen = false, presetKey = null, customLabel = "", sheetError = null) }
+        updateState { it.copy(isAddSheetOpen = false, presetKey = null, customLabel = "", topicQuery = "", sheetError = null) }
     }
 
     private fun mutate(operation: PointDetailOperation, run: suspend () -> Unit) {

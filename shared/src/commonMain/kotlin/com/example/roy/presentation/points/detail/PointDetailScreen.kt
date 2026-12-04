@@ -2,17 +2,32 @@ package com.example.roy.presentation.points.detail
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.presentation.components.overlays.RoyDialog
+import com.example.roy.presentation.map.MapLibreSurface
+import com.example.roy.presentation.map.MapStyleConfig
+import com.example.roy.presentation.theme.RoyTheme
 import com.example.roy.presentation.core.CollectMviActions
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.feedback_retry
 import roy.shared.generated.resources.map_detail_loading
-import roy.shared.generated.resources.map_point_gone
+import roy.shared.generated.resources.map_link_open_error
+import roy.shared.generated.resources.point_detail_gone_title
+import roy.shared.generated.resources.point_detail_gone_body
+import roy.shared.generated.resources.point_detail_map_description
+import roy.shared.generated.resources.point_detail_map_loading
+import roy.shared.generated.resources.point_detail_map_unavailable
+import roy.shared.generated.resources.point_detail_topics_title
+import roy.shared.generated.resources.point_detail_topic_search
+import roy.shared.generated.resources.point_detail_no_matching_topics
+import roy.shared.generated.resources.point_detail_add_to_point
 import roy.shared.generated.resources.point_detail_add
 import roy.shared.generated.resources.point_detail_action_unavailable
 import roy.shared.generated.resources.point_detail_cancel
@@ -62,7 +77,34 @@ internal fun PointDetailScreen(
         eventHandler(PointDetailEvent.OnBack)
     }
     val strings = pointDetailStrings(viewState)
-    PointDetailView(viewState, strings, eventHandler)
+    val uriHandler = LocalUriHandler.current
+    var hasMapLinkError by remember(viewState.point?.id) { mutableStateOf(false) }
+    val mapLinkError = stringResource(Res.string.map_link_open_error)
+    val dark = RoyTheme.isDark
+    val mapSurface = remember(dark, viewState.isOnline) {
+        if (viewState.isOnline) MapLibreSurface(MapStyleConfig.url(dark)) else null
+    }
+    PointDetailView(viewState, strings, eventHandler) {
+        viewState.point?.let { point ->
+            PointLocationPreview(
+                point = point,
+                surface = mapSurface,
+                description = strings.mapDescription,
+                loadingText = strings.mapLoading,
+                unavailableText = strings.mapUnavailable,
+                onOpenAttribution = { url ->
+                    try {
+                        uriHandler.openUri(url)
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        hasMapLinkError = true
+                    }
+                },
+                linkError = mapLinkError.takeIf { hasMapLinkError },
+            )
+        }
+    }
     if (viewState.isAddSheetOpen) AddTopicSheet(viewState, strings, eventHandler)
     if (viewState.isLeaveDialogOpen) {
         RoyDialog(
@@ -82,8 +124,12 @@ internal fun PointDetailScreen(
 internal fun pointDetailStrings(viewState: PointDetailState) = PointDetailStrings(
     back = stringResource(Res.string.protected_back),
     map = stringResource(Res.string.point_detail_to_map),
+    mapDescription = stringResource(Res.string.point_detail_map_description, viewState.point?.address.orEmpty()),
+    mapLoading = stringResource(Res.string.point_detail_map_loading),
+    mapUnavailable = stringResource(Res.string.point_detail_map_unavailable),
     loading = stringResource(Res.string.map_detail_loading),
-    gone = stringResource(Res.string.map_point_gone),
+    gone = stringResource(Res.string.point_detail_gone_title),
+    goneBody = stringResource(Res.string.point_detail_gone_body),
     empty = stringResource(Res.string.point_detail_empty),
     totalPeople = viewState.point?.peopleCount?.let { stringResource(Res.string.point_detail_people, it) }.orEmpty(),
     topicCounts = viewState.point?.topics.orEmpty().associate { topic ->
@@ -93,6 +139,10 @@ internal fun pointDetailStrings(viewState: PointDetailState) = PointDetailString
     join = stringResource(Res.string.point_detail_join),
     open = stringResource(Res.string.protected_open_chat),
     add = stringResource(Res.string.point_detail_add),
+    topicsTitle = stringResource(Res.string.point_detail_topics_title),
+    topicSearch = stringResource(Res.string.point_detail_topic_search),
+    noMatchingTopics = stringResource(Res.string.point_detail_no_matching_topics),
+    addToPoint = stringResource(Res.string.point_detail_add_to_point),
     leave = stringResource(Res.string.point_detail_leave),
     leaveTitle = stringResource(Res.string.point_detail_leave_title),
     leaveBody = stringResource(Res.string.point_detail_leave_body),
