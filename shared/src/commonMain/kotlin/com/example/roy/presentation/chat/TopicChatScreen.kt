@@ -17,7 +17,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.domain.meetings.MeetingVoterAvatarLoader
-import com.example.roy.presentation.components.overlays.RoyDialog
 import com.example.roy.presentation.components.overlays.RoySnackbarHost
 import com.example.roy.presentation.components.overlays.RoySnackbarHostState
 import com.example.roy.presentation.components.overlays.RoySnackbarMessage
@@ -32,14 +31,10 @@ import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.chat_leave
-import roy.shared.generated.resources.chat_leave_body
-import roy.shared.generated.resources.chat_leave_title
 import roy.shared.generated.resources.chat_not_member
 import roy.shared.generated.resources.chat_resource_gone
 import roy.shared.generated.resources.chat_search_hint
 import roy.shared.generated.resources.meetings_title
-import roy.shared.generated.resources.point_detail_cancel
 import roy.shared.generated.resources.point_detail_network
 import roy.shared.generated.resources.point_detail_session
 import roy.shared.generated.resources.protected_unavailable
@@ -142,16 +137,7 @@ internal fun TopicChatScreen(
         MeetingDialogs(meetingState, meetingEvent) { voter -> MeetingVoterAvatar(voter, loadVoterAvatar) }
     }
     if (viewState.isLeaveDialogOpen) {
-        RoyDialog(
-            title = stringResource(Res.string.chat_leave_title),
-            body = stringResource(Res.string.chat_leave_body),
-            confirmText = stringResource(Res.string.chat_leave),
-            cancelText = stringResource(Res.string.point_detail_cancel),
-            onConfirm = { eventHandler(TopicChatViewEvent.OnLeaveConfirmed) },
-            onCancel = { eventHandler(TopicChatViewEvent.OnLeaveDismissed) },
-            isSubmitting = viewState.isLeaving,
-            isDestructive = true,
-        )
+        ChatLeaveDialog(isLeaving = viewState.isLeaving, eventHandler = eventHandler)
     }
     viewState.search?.let { ChatSearchSheet(it, viewState.detail?.userId, eventHandler) }
     viewState.reportTarget?.let { target ->
