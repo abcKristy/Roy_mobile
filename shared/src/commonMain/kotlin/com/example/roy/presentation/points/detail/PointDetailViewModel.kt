@@ -65,6 +65,7 @@ internal class PointDetailViewModel(
             is PointDetailEvent.OnPresetSelected -> onPresetSelected(event)
             is PointDetailEvent.OnTopicQueryChanged -> onTopicQueryChanged(event.query)
             PointDetailEvent.OnCustomTopicRequested -> onCustomTopicRequested()
+            PointDetailEvent.OnCustomTopicDismissed -> onCustomTopicDismissed()
             is PointDetailEvent.OnCustomLabelChanged -> onCustomLabelChanged(event)
             PointDetailEvent.OnAddConfirmed -> onAddConfirmed()
             PointDetailEvent.OnLeaveRequested -> onLeaveRequested()
@@ -242,7 +243,11 @@ internal class PointDetailViewModel(
     private fun selectPreset(key: String) {
         val state = viewState.value
         if (!state.isAddSheetOpen || state.isBusy || state.presets.none { it.key == key }) return
-        updateState { it.copy(presetKey = key, sheetError = null) }
+        if (key == OTHER_TOPIC_KEY) {
+            onCustomTopicRequested()
+        } else {
+            updateState { it.copy(presetKey = key, sheetError = null) }
+        }
     }
 
     private fun onTopicQueryChanged(query: String) {
@@ -252,9 +257,30 @@ internal class PointDetailViewModel(
 
     private fun onCustomTopicRequested() {
         val state = viewState.value
-        if (!state.isAddSheetOpen || state.isBusy) return
+        if (!state.isAddSheetOpen || state.isBusy || state.isCustomTopicDialogOpen) return
         if (state.presets.any { it.key == OTHER_TOPIC_KEY }) {
-            updateState { it.copy(presetKey = OTHER_TOPIC_KEY, topicQuery = "", sheetError = null) }
+            updateState {
+                it.copy(
+                    previousCustomPresetKey = it.presetKey,
+                    presetKey = OTHER_TOPIC_KEY,
+                    isCustomTopicDialogOpen = true,
+                    sheetError = null,
+                )
+            }
+        }
+    }
+
+    private fun onCustomTopicDismissed() {
+        val state = viewState.value
+        if (!state.isCustomTopicDialogOpen || state.isBusy) return
+        val previous = state.previousCustomPresetKey?.takeIf { key -> state.presets.any { it.key == key } }
+        updateState {
+            it.copy(
+                isCustomTopicDialogOpen = false,
+                previousCustomPresetKey = null,
+                presetKey = previous,
+                sheetError = null,
+            )
         }
     }
 
@@ -382,7 +408,7 @@ internal class PointDetailViewModel(
     }
 
     private fun closeAddSheet() {
-        updateState { it.copy(isAddSheetOpen = false, presetKey = null, customLabel = "", topicQuery = "", sheetError = null) }
+        updateState { it.copy(isAddSheetOpen = false, isCustomTopicDialogOpen = false, previousCustomPresetKey = null, presetKey = null, customLabel = "", topicQuery = "", sheetError = null) }
     }
 
     private fun mutate(operation: PointDetailOperation, run: suspend () -> Unit) {
@@ -415,6 +441,8 @@ internal class PointDetailViewModel(
                 memberChatIds = emptySet(),
                 isGone = true,
                 isAddSheetOpen = false,
+                isCustomTopicDialogOpen = false,
+                previousCustomPresetKey = null,
                 isLeaveDialogOpen = false,
                 error = null,
             )

@@ -64,6 +64,9 @@ internal data class PointDetailStrings(
     val selectExisting: String,
     val existing: String,
     val customLabel: String,
+    val customHint: String,
+    val customName: String,
+    val customSave: String,
     val error: String?,
     val sheetError: String?,
 )

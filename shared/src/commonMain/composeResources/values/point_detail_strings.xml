@@ -29,4 +29,7 @@
     <string name="point_detail_map_description">Карта точки: %1$s</string>
     <string name="point_detail_map_loading">Загружаем карту…</string>
     <string name="point_detail_map_unavailable">Карта недоступна. Адрес указан выше.</string>
+    <string name="point_detail_custom_hint">Название до 40 символов.</string>
+    <string name="point_detail_custom_name">Название</string>
+    <string name="point_detail_custom_save">Сохранить</string>
 </resources>

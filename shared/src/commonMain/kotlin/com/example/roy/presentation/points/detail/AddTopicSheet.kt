@@ -14,9 +14,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,6 +47,7 @@ internal fun AddTopicSheet(
         ),
     ) {
         AddTopicCatalogue(state, strings, eventHandler)
+        if (state.isCustomTopicDialogOpen) PointCustomTopicDialog(state, strings, eventHandler)
     }
 }
 
@@ -62,10 +60,6 @@ internal fun AddTopicCatalogue(
     val isSubmitting = state.operation == PointDetailOperation.Add
     val spacing = RoyTheme.dimensions.spacing
     val topicScroll = rememberScrollState()
-    val scrollScope = rememberCoroutineScope()
-    LaunchedEffect(state.presetKey) {
-        if (state.presetKey == OTHER_TOPIC_KEY) topicScroll.scrollTo(0)
-    }
     val visiblePresets = state.presets.filter { it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
     Column(
         modifier = Modifier.fillMaxSize().background(RoyTheme.colors.background)
@@ -85,10 +79,7 @@ internal fun AddTopicCatalogue(
                 actions = {
                     TertiaryButton(
                         label = strings.add,
-                        onClick = {
-                            eventHandler(PointDetailEvent.OnCustomTopicRequested)
-                            scrollScope.launch { topicScroll.animateScrollTo(0) }
-                        },
+                        onClick = { eventHandler(PointDetailEvent.OnCustomTopicRequested) },
                         isEnabled = !state.isBusy && state.isOnline && state.presets.any { it.key == OTHER_TOPIC_KEY },
                     )
                 },
@@ -111,18 +102,6 @@ internal fun AddTopicCatalogue(
             if (!state.isLoadingPresets && state.presets.isNotEmpty() && visiblePresets.isEmpty()) {
                 BasicText(strings.noMatchingTopics, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary))
             }
-            // Preserve the existing custom-label editor in this host; no nested dialog.
-            if (state.presetKey == OTHER_TOPIC_KEY) {
-                RoyTextField(
-                    value = state.customLabel,
-                    label = strings.customLabel,
-                    onValueChange = { eventHandler(PointDetailEvent.OnCustomLabelChanged(it)) },
-                    isEnabled = !isSubmitting,
-                    errorText = strings.sheetError.takeIf { state.sheetError == PointDetailError.InvalidTopic },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    onImeAction = { eventHandler(PointDetailEvent.OnAddConfirmed) },
-                )
-            }
             for (preset in visiblePresets) {
                 PointTopicRow(
                     label = preset.label,
@@ -135,9 +114,7 @@ internal fun AddTopicCatalogue(
                     },
                 )
             }
-            strings.sheetError?.takeUnless {
-                state.sheetError == PointDetailError.InvalidTopic && state.presetKey == OTHER_TOPIC_KEY
-            }?.let { error ->
+            strings.sheetError?.takeUnless { state.isCustomTopicDialogOpen }?.let { error ->
                 BasicText(
                     error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

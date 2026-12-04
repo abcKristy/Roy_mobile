@@ -17,6 +17,8 @@ internal data class PointDetailState(
     val operation: PointDetailOperation? = null,
     val isAddSheetOpen: Boolean = false,
     val isLeaveDialogOpen: Boolean = false,
+    val isCustomTopicDialogOpen: Boolean = false,
+    val previousCustomPresetKey: String? = null,
     val presets: List<TopicPreset> = emptyList(),
     val isLoadingPresets: Boolean = false,
     val presetKey: String? = null,
