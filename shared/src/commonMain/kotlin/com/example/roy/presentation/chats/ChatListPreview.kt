@@ -35,3 +35,37 @@ private fun ChatListEmptyPreview() {
 @Preview(name = "Чаты — крупный шрифт", widthDp = 320, heightDp = 640, fontScale = 2f)
 @Composable
 private fun ChatListCompactPreview() = ChatListPreview(true)
+
+@Preview(name = "Чаты — загрузка, светлая тема")
+@Composable
+private fun ChatListLoadingLightPreview() {
+    RoyTheme(darkTheme = false) { ChatListView(ChatListViewState(), {}) }
+}
+
+@Preview(name = "Чаты — загрузка, тёмная тема")
+@Composable
+private fun ChatListLoadingDarkPreview() {
+    RoyTheme(darkTheme = true) { ChatListView(ChatListViewState(), {}) }
+}
+
+@Preview(name = "Чаты — пусто, тёмная тема")
+@Composable
+private fun ChatListEmptyDarkPreview() {
+    RoyTheme(darkTheme = true) { ChatListView(ChatListViewState(isLoading = false), {}) }
+}
+
+@Preview(name = "Чаты — ошибка, светлая тема")
+@Composable
+private fun ChatListErrorLightPreview() {
+    RoyTheme(darkTheme = false) {
+        ChatListView(ChatListViewState(isLoading = false, error = com.example.roy.domain.auth.AuthErrorCode.ServiceUnavailable), {})
+    }
+}
+
+@Preview(name = "Чаты — ошибка, тёмная тема")
+@Composable
+private fun ChatListErrorDarkPreview() {
+    RoyTheme(darkTheme = true) {
+        ChatListView(ChatListViewState(isLoading = false, error = com.example.roy.domain.auth.AuthErrorCode.ServiceUnavailable), {})
+    }
+}
