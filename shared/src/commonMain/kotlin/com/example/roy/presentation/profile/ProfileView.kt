@@ -385,6 +385,14 @@ internal fun ProfileEditorDialog(
 
 @Composable
 internal fun ProfileConfirmation(viewState: ProfileViewState, dialog: ProfileDialog, eventHandler: (ProfileViewEvent) -> Unit) {
+    if (dialog == ProfileDialog.Logout) {
+        ProfileLogoutConfirmationDialog(viewState, eventHandler)
+        return
+    }
+    if (dialog == ProfileDialog.Deletion) {
+        ProfileDeletionConfirmationDialog(viewState, eventHandler)
+        return
+    }
     if (dialog == ProfileDialog.AvatarRemoval) {
         ProfileAvatarRemovalPanel(viewState, eventHandler)
         return
