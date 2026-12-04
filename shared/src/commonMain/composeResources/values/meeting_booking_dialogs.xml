@@ -1,0 +1,4 @@
+<resources>
+    <string name="meeting_booking_interval_label">Время встречи</string>
+    <string name="meeting_booking_overlap_warning">На это время уже есть бронь. Если продолжить, возможны накладки.</string>
+</resources>
