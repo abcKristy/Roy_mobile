@@ -1,6 +1,8 @@
 package com.example.roy.presentation.auth
 
 import androidx.lifecycle.viewModelScope
+import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.domain.auth.fitsCodePointLimit
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthFormInput
@@ -66,6 +68,7 @@ internal class AuthViewModel(
     }
 
     private fun onDisplayNameChanged(event: AuthViewEvent.OnDisplayNameChanged) {
+        if (!event.value.fitsCodePointLimit(AuthInputLimits.DisplayName)) return
         edit(AuthField.DisplayName) { copy(displayName = event.value) }
     }
 

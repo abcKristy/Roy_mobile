@@ -1,6 +1,5 @@
 package com.example.roy.presentation.auth
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,12 +9,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
@@ -23,13 +19,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.PhoneField
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
@@ -67,14 +65,11 @@ internal fun AuthView(
                 .padding(top = spacing.comfortable, bottom = spacing.medium),
         ) {
             if (canGoBack) {
-                Box(
-                    Modifier.size(dimensions.minimumTouchTarget)
-                        .clickable(enabled = enabled, role = Role.Button) { eventHandler(AuthViewEvent.OnBack) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(painterResource(Res.drawable.auth_back), stringResource(Res.string.login_back),
-                        Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
-                }
+                ScreenBackButton(
+                    onClick = { eventHandler(AuthViewEvent.OnBack) },
+                    isEnabled = enabled,
+                    contentDescription = stringResource(Res.string.login_back),
+                )
             } else {
                 Spacer(Modifier.height(dimensions.minimumTouchTarget))
             }
@@ -90,17 +85,17 @@ internal fun AuthView(
             )
             Spacer(Modifier.height(spacing.compact))
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                RoyTextField(
+                PhoneField(
                     value = viewState.phone,
                     label = stringResource(Res.string.auth_phone),
                     onValueChange = { eventHandler(AuthViewEvent.OnPhoneChanged(it)) },
                     errorText = errors[AuthField.Phone], isEnabled = enabled,
-                    placeholder = stringResource(Res.string.login_placeholder), isCompact = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
-                    onImeAction = { passwordFocus.requestFocus() },
+                    isCompact = true,
+                    onImeNext = { passwordFocus.requestFocus() },
                 )
                 RoyTextField(
                     value = password,
+                    maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
                     onValueChange = { eventHandler(AuthViewEvent.OnPasswordChanged(it)) },
                     modifier = Modifier.focusRequester(passwordFocus),
@@ -137,11 +132,10 @@ internal fun AuthView(
             }
             Spacer(Modifier.height(spacing.large))
             Spacer(Modifier.weight(1f))
-            RoyActionButton(
+            PrimaryButton(
                 text = stringResource(Res.string.auth_login_button), onClick = submit,
                 modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.buttonMinHeight + spacing.extraSmall),
                 isEnabled = enabled, isSubmitting = viewState.isSubmitting,
-                background = SolidColor(colors.primaryPressed), textColor = colors.textOnPrimary,
             )
         }
     }

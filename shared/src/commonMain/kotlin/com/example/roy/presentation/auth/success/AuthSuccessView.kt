@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -38,7 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
@@ -193,14 +192,12 @@ internal fun AuthSuccessView(
                 }
             }
         }
-        RoyActionButton(
+        PrimaryButton(
             text = actionLabel,
             onClick = { eventHandler(AuthSuccessViewEvent.OnContinue) },
             modifier = Modifier.fillMaxWidth().padding(bottom = spacing.medium).heightIn(min = 56.dp),
             isEnabled = !viewState.hasContinued,
             isSubmitting = false,
-            background = SolidColor(colors.primaryPressed),
-            textColor = colors.textOnPrimary,
         )
     }
 }

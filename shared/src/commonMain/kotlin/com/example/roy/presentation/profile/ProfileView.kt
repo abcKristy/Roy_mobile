@@ -53,6 +53,8 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
 import kotlinx.coroutines.CancellationException
@@ -151,17 +153,10 @@ private fun ProfileSettingsView(
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
         Column(Modifier.fillMaxWidth()) {
-            Box(
-                Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
-                    .clickable(role = Role.Button) { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painterResource(Res.drawable.auth_back), stringResource(Res.string.profile_back),
-                    Modifier.size(RoyTheme.dimensions.iconSize),
-                    colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
-                )
-            }
+            ScreenBackButton(
+                onClick = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
+                contentDescription = stringResource(Res.string.profile_back),
+            )
             BasicText(
                 stringResource(Res.string.profile_settings_heading), Modifier.semantics { heading() },
                 style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
@@ -225,7 +220,7 @@ private fun ProfileSettingsView(
                 val policy = viewState.policy
                 if (policy != null) TertiaryButton(
                     stringResource(Res.string.profile_policy, policy.version), { eventHandler(ProfileViewEvent.OnOpenPolicy) },
-                ) else if (viewState.isOnline) TertiaryButton(
+                ) else if (viewState.isOnline) SecondaryButton(
                     stringResource(Res.string.profile_policy_retry), { eventHandler(ProfileViewEvent.OnRefreshPolicy) },
                     isEnabled = viewState.operation == null,
                 )
@@ -342,7 +337,7 @@ internal fun ProfileEditorDialog(
             if (viewState.operation == ProfileOperation.Avatar) {
                 LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_photo))
             }
-            if (viewState.hasAvatar) TertiaryButton(
+            if (viewState.hasAvatar) DestructiveButton(
                 stringResource(Res.string.profile_remove_photo),
                 { eventHandler(ProfileViewEvent.OnDeleteAvatarRequested) },
                 modifier = Modifier.fillMaxWidth(),
@@ -489,6 +484,7 @@ internal fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?, isHe
 private fun ProfilePassword(value: String, label: String, enabled: Boolean, error: String?, onChange: (String) -> Unit) {
     RoyTextField(
         value, label, onChange, errorText = error, isEnabled = enabled,
+        maxLength = AuthInputLimits.Password,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         visualTransformation = PasswordVisualTransformation(),
     )

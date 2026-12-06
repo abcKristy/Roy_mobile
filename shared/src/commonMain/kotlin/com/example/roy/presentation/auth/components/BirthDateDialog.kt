@@ -17,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -28,7 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.auth.BirthDate
 import com.example.roy.presentation.auth.currentBirthDate
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.theme.RoyTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -82,7 +81,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                         }
                     }
                 }
-                RoyActionButton(stringResource(Res.string.registration_done), {
+                PrimaryButton(stringResource(Res.string.registration_done), {
                     // Capture every visible centre synchronously; a queued wheel event cannot confirm a stale date.
                     onChange(BirthDate(
                         year = (yearList.centredIndex() ?: (date.year - 1900)) + 1900,
@@ -90,8 +89,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                         day = (dayList.centredIndex() ?: (date.day - 1)) + 1,
                     ).coerceDay())
                     onConfirm()
-                }, Modifier.fillMaxWidth().padding(end = spacing.large), !isScrolling, false,
-                    SolidColor(colors.primaryPressed.copy(alpha = if (isScrolling) .4f else 1f)), colors.textOnPrimary)
+                }, Modifier.fillMaxWidth().padding(end = spacing.large), !isScrolling, false)
             }
             Box(Modifier.align(Alignment.TopEnd).size(dimensions.minimumTouchTarget)
                 .clickable(role = Role.Button, onClick = onDismiss), contentAlignment = Alignment.Center) {

@@ -1,6 +1,8 @@
 package com.example.roy.presentation.profile
 
 import androidx.lifecycle.viewModelScope
+import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.domain.auth.fitsCodePointLimit
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthResult
 import com.example.roy.domain.auth.AuthUser
@@ -240,6 +242,7 @@ internal class ProfileViewModel(
     }
 
     private fun onNameChanged(event: ProfileViewEvent.OnNameChanged) {
+        if (!event.value.fitsCodePointLimit(AuthInputLimits.DisplayName)) return
         edit(ProfileOperation.Name) { it.copy(nameDraft = event.value) }
     }
 
@@ -252,14 +255,17 @@ internal class ProfileViewModel(
     }
 
     private fun onCurrentPasswordChanged(event: ProfileViewEvent.OnCurrentPasswordChanged) {
+        if (!event.value.fitsCodePointLimit(AuthInputLimits.Password)) return
         edit(ProfileOperation.Password) { it.copy(currentPassword = event.value) }
     }
 
     private fun onNewPasswordChanged(event: ProfileViewEvent.OnNewPasswordChanged) {
+        if (!event.value.fitsCodePointLimit(AuthInputLimits.Password)) return
         edit(ProfileOperation.Password) { it.copy(newPassword = event.value) }
     }
 
     private fun onDeletionPasswordChanged(event: ProfileViewEvent.OnDeletionPasswordChanged) {
+        if (!event.value.fitsCodePointLimit(AuthInputLimits.Password)) return
         edit(ProfileOperation.Deletion) { it.copy(deletionPassword = event.value) }
     }
 

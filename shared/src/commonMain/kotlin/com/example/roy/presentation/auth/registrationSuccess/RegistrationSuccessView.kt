@@ -23,14 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -148,7 +147,7 @@ internal fun RegistrationSuccessView(
                 }
             }
         }
-        RoyActionButton(
+        PrimaryButton(
             text = stringResource(
                 if (viewState.isProtectedContinuation) Res.string.registration_success_continue
                 else Res.string.registration_success_open_map,
@@ -157,8 +156,6 @@ internal fun RegistrationSuccessView(
             modifier = Modifier.fillMaxWidth().padding(top = spacing.medium).heightIn(min = 56.dp),
             isEnabled = !viewState.isContinuing,
             isSubmitting = viewState.isContinuing,
-            background = SolidColor(colors.primaryPressed),
-            textColor = colors.textOnPrimary,
         )
     }
 }

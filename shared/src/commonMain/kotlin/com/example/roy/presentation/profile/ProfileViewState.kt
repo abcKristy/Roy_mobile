@@ -1,5 +1,6 @@
 package com.example.roy.presentation.profile
 
+import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.auth.PrivacyPolicy
 import com.example.roy.domain.profile.ProfileAvatar
@@ -45,10 +46,10 @@ internal data class ProfileViewState(
     val canSaveFavorites get() = canEditFavorites && favoriteSportKeysDraft != overview?.favoriteSports?.map { it.key }?.toSet()
     val canEdit get() = user != null && operation == null && !isPickerPending && !isDeletionUncertain && !isFavoritesSaving
     val canSubmit get() = canEdit && isOnline && !isCached
-    val canSaveName get() = canSubmit && nameDraft.trim() != user?.displayName && nameDraft.trim().validSize(1..80)
-    val isNameInvalid get() = user != null && nameDraft != user.displayName && !nameDraft.trim().validSize(1..80)
-    val canChangePassword get() = canSubmit && currentPassword.isNotEmpty() && newPassword.validSize(8..128)
-    val canDelete get() = canSubmit && deletionPassword.length in 1..1024
+    val canSaveName get() = canSubmit && nameDraft.trim() != user?.displayName && nameDraft.trim().validSize(1..AuthInputLimits.DisplayName)
+    val isNameInvalid get() = user != null && nameDraft != user.displayName && !nameDraft.trim().validSize(1..AuthInputLimits.DisplayName)
+    val canChangePassword get() = canSubmit && currentPassword.validSize(1..AuthInputLimits.Password) && newPassword.validSize(8..AuthInputLimits.Password)
+    val canDelete get() = canSubmit && deletionPassword.validSize(1..AuthInputLimits.Password)
 
     override fun toString() = "ProfileViewState(redacted)"
 }

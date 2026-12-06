@@ -7,6 +7,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.components.fields.RoyTextField
 
 @Composable
@@ -24,6 +25,7 @@ internal fun PasswordField(
 ) {
     RoyTextField(
         value = value,
+        maxLength = AuthInputLimits.Password,
         label = label,
         onValueChange = onValueChange,
         modifier = modifier,

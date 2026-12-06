@@ -163,3 +163,19 @@ internal fun GuestProfileDarkPreview() {
 internal fun GuestProfileEnlargedPreview() {
     RoyTheme(darkTheme = false) { GuestProfileView {} }
 }
+
+@Preview(name = "Login phone limit light")
+@Composable
+internal fun AuthPhoneLimitLightPreview() {
+    RoyTheme(darkTheme = false) {
+        AuthView(AuthViewState(AuthMode.Login, phone = "+79000000000"), emptyMap(), null, "") {}
+    }
+}
+
+@Preview(name = "Login phone limit dark")
+@Composable
+internal fun AuthPhoneLimitDarkPreview() {
+    RoyTheme(darkTheme = true) {
+        AuthView(AuthViewState(AuthMode.Login, phone = "+79000000000"), emptyMap(), null, "") {}
+    }
+}

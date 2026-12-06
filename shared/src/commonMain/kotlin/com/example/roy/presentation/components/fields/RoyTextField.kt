@@ -16,6 +16,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +28,8 @@ import androidx.compose.ui.semantics.contentDescription as describeContent
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import com.example.roy.domain.auth.fitsCodePointLimit
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -49,6 +53,43 @@ fun RoyTextField(
     isReadOnly: Boolean = false,
     valueTextStyle: TextStyle? = null,
     labelTextStyle: TextStyle? = null,
+    maxLength: Int? = null,
+) {
+    var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
+    val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
+    RoyTextField(
+        value = displayed,
+        onValueChange = { updated ->
+            editorValue = updated
+            if (updated.text != value) onValueChange(updated.text)
+        },
+        label = label, modifier = modifier, errorText = errorText, isEnabled = isEnabled,
+        keyboardOptions = keyboardOptions, visualTransformation = visualTransformation,
+        onImeAction = onImeAction, contentDescription = contentDescription, trailingContent = trailingContent,
+        placeholder = placeholder, isCompact = isCompact, isReadOnly = isReadOnly,
+        valueTextStyle = valueTextStyle, labelTextStyle = labelTextStyle, maxLength = maxLength,
+    )
+}
+
+@Composable
+fun RoyTextField(
+    value: TextFieldValue,
+    label: String,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    errorText: String? = null,
+    isEnabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    onImeAction: ((ImeAction) -> Unit)? = null,
+    contentDescription: String = label,
+    trailingContent: (@Composable () -> Unit)? = null,
+    placeholder: String? = null,
+    isCompact: Boolean = false,
+    isReadOnly: Boolean = false,
+    valueTextStyle: TextStyle? = null,
+    labelTextStyle: TextStyle? = null,
+    maxLength: Int? = null,
 ) {
     val colors = RoyTheme.colors
     val typography = RoyTheme.typography
@@ -70,7 +111,9 @@ fun RoyTextField(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
         BasicTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { updated ->
+                if (maxLength == null || updated.text.fitsCodePointLimit(maxLength)) onValueChange(updated)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
@@ -106,7 +149,7 @@ fun RoyTextField(
                             style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
                         )
                         androidx.compose.foundation.layout.Box {
-                            if (value.isEmpty() && placeholder != null) BasicText(
+                            if (value.text.isEmpty() && placeholder != null) BasicText(
                                 text = placeholder,
                                 modifier = Modifier.clearAndSetSemantics {},
                                 style = (valueTextStyle ?: typography.bodySmall).copy(color = labelColor),

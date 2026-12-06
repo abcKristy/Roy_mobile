@@ -38,6 +38,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
@@ -125,6 +126,7 @@ internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (
     val keyboard = LocalSoftwareKeyboardController.current
     RoyTextField(
         value = viewState.nameDraft,
+        maxLength = AuthInputLimits.DisplayName,
         label = stringResource(Res.string.profile_name),
         onValueChange = { eventHandler(ProfileViewEvent.OnNameChanged(it)) },
         modifier = Modifier.fillMaxWidth(),
@@ -168,6 +170,7 @@ internal fun ProfileEditorPasswordFields(viewState: ProfileViewState, eventHandl
     }
     RoyTextField(
         value = viewState.currentPassword,
+        maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_current_password),
         onValueChange = { eventHandler(ProfileViewEvent.OnCurrentPasswordChanged(it)) },
         modifier = Modifier.fillMaxWidth(),
@@ -185,6 +188,7 @@ internal fun ProfileEditorPasswordFields(viewState: ProfileViewState, eventHandl
     )
     RoyTextField(
         value = viewState.newPassword,
+        maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_new_password),
         onValueChange = { eventHandler(ProfileViewEvent.OnNewPasswordChanged(it)) },
         modifier = Modifier.fillMaxWidth().focusRequester(newPasswordFocus),
