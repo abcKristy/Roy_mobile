@@ -12,11 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.StringResource
@@ -64,12 +63,11 @@ internal fun GuestProfileView(eventHandler: (GuestProfileViewEvent) -> Unit) {
             }
             Spacer(Modifier.height(spacing.large))
             Spacer(Modifier.weight(1f))
-            RoyActionButton(
+            PrimaryButton(
                 text = stringResource(Res.string.auth_login_button),
                 onClick = { eventHandler(GuestProfileViewEvent.OnLogin) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.buttonMinHeight + spacing.extraSmall),
                 isEnabled = true, isSubmitting = false,
-                background = SolidColor(colors.primaryPressed), textColor = colors.textOnPrimary,
             )
             TertiaryButton(
                 label = stringResource(Res.string.login_guest_continue),

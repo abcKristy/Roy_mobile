@@ -27,6 +27,7 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
@@ -104,6 +105,7 @@ internal fun ProfileDeletionConfirmationDialog(
             }
             RoyTextField(
                 value = viewState.deletionPassword,
+                maxLength = AuthInputLimits.Password,
                 label = stringResource(Res.string.profile_current_password),
                 onValueChange = { eventHandler(ProfileViewEvent.OnDeletionPasswordChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),

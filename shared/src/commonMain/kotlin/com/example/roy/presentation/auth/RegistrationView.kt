@@ -1,6 +1,5 @@
 package com.example.roy.presentation.auth
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,8 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
@@ -31,14 +28,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
+import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.PhoneField
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.presentation.auth.components.ConsentCheckbox
 import com.example.roy.presentation.auth.components.PolicyLink
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.fields.RoyTextField
 import com.example.roy.presentation.theme.RoyTheme
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
@@ -83,14 +82,11 @@ internal fun RegistrationView(
                 .padding(horizontal = spacing.comfortable)
                 .padding(top = spacing.comfortable, bottom = spacing.medium),
         ) {
-            Box(
-                Modifier.size(dimensions.minimumTouchTarget)
-                    .clickable(enabled = enabled, role = Role.Button) { eventHandler(AuthViewEvent.OnSwitchMode) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(painterResource(Res.drawable.auth_back), stringResource(Res.string.auth_return_login),
-                    Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
-            }
+            ScreenBackButton(
+                onClick = { eventHandler(AuthViewEvent.OnSwitchMode) },
+                isEnabled = enabled,
+                contentDescription = stringResource(Res.string.auth_return_login),
+            )
             BasicText(
                 stringResource(when {
                     hasErrors -> Res.string.registration_errors_title
@@ -117,6 +113,7 @@ internal fun RegistrationView(
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 RoyTextField(
                     value = viewState.displayName,
+                    maxLength = AuthInputLimits.DisplayName,
                     label = stringResource(Res.string.auth_name),
                     onValueChange = { eventHandler(AuthViewEvent.OnDisplayNameChanged(it)) },
                     errorText = errors[AuthField.DisplayName], isEnabled = enabled,
@@ -126,21 +123,20 @@ internal fun RegistrationView(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     onImeAction = { phoneFocus.requestFocus() },
                 )
-                RoyTextField(
+                PhoneField(
                     value = viewState.phone,
                     label = stringResource(Res.string.auth_phone),
                     onValueChange = { eventHandler(AuthViewEvent.OnPhoneChanged(it)) },
                     modifier = Modifier.focusRequester(phoneFocus),
                     errorText = errors[AuthField.Phone], isEnabled = enabled,
-                    placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
+                    isCompact = true,
                     valueTextStyle = fieldTextStyle,
                     labelTextStyle = fieldLabelStyle,
-                    visualTransformation = RegistrationPhoneTransformation,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
-                    onImeAction = { passwordFocus.requestFocus() },
+                    onImeNext = { passwordFocus.requestFocus() },
                 )
                 RoyTextField(
                     value = password,
+                    maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
                     onValueChange = { eventHandler(AuthViewEvent.OnPasswordChanged(it)) },
                     modifier = Modifier.focusRequester(passwordFocus),
@@ -193,11 +189,9 @@ internal fun RegistrationView(
             errors[AuthField.Consent]?.let {
                 BasicText(it, style = RoyTheme.typography.caption.copy(color = colors.error))
             }
-            RoyActionButton(
+            PrimaryButton(
                 text = stringResource(Res.string.auth_create_title_button), onClick = submit,
                 modifier = Modifier.fillMaxWidth(), isEnabled = ready, isSubmitting = viewState.isSubmitting,
-                background = SolidColor(colors.primaryPressed.copy(alpha = if (ready || viewState.isSubmitting) 1f else .4f)),
-                textColor = colors.textOnPrimary,
             )
         }
     }
