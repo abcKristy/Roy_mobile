@@ -408,6 +408,45 @@ class MapViewModelTest {
     }
 
     @Test
+    fun zoomPreservesPendingLocationTargetUntilLatestCameraCommandIsApplied() = mapTest {
+        val locationResult = CompletableDeferred<DeviceLocationResult>()
+        val model = model(ControlledPoints(), DeviceLocation { locationResult.await() })
+        model.handleEvent(MapViewEvent.OnLocateRequested)
+        runCurrent()
+        locationResult.complete(DeviceLocationResult.Located(pointB.position))
+        runCurrent()
+        val locationCommand = assertNotNull(model.viewState.value.cameraCommand)
+        assertFalse(locationCommand.isZoomOnly)
+        assertEquals(MoscowCamera, model.viewState.value.camera)
+
+        model.handleEvent(MapViewEvent.OnZoomIn)
+        val firstZoom = assertNotNull(model.viewState.value.cameraCommand)
+        assertEquals(MapCamera(pointB.position, 16.0), firstZoom.camera)
+        assertFalse(firstZoom.isZoomOnly)
+        assertTrue(firstZoom.requestId > locationCommand.requestId)
+        model.handleEvent(MapViewEvent.OnZoomIn)
+        model.handleEvent(MapViewEvent.OnZoomOut)
+        val latest = assertNotNull(model.viewState.value.cameraCommand)
+        assertEquals(MapCamera(pointB.position, 16.0), latest.camera)
+        assertFalse(latest.isZoomOnly)
+        assertTrue(latest.requestId > firstZoom.requestId)
+
+        model.handleEvent(MapViewEvent.OnCameraApplied(locationCommand.requestId))
+        model.handleEvent(MapViewEvent.OnCameraApplied(firstZoom.requestId))
+        assertEquals(latest, model.viewState.value.cameraCommand)
+        assertEquals(MoscowCamera, model.viewState.value.camera)
+        model.handleEvent(MapViewEvent.OnCameraApplied(latest.requestId))
+        assertNull(model.viewState.value.cameraCommand)
+        assertEquals(latest.camera, model.viewState.value.camera)
+        assertEquals(pointB.position, model.viewState.value.devicePosition)
+
+        model.handleEvent(MapViewEvent.OnZoomOut)
+        val appliedLocationZoom = assertNotNull(model.viewState.value.cameraCommand)
+        assertTrue(appliedLocationZoom.isZoomOnly)
+        assertEquals(MapCamera(pointB.position, 15.0), appliedLocationZoom.camera)
+    }
+
+    @Test
     fun returningWithLocationDisabledClearsOldMarkerWithoutLocatingAgain() = mapTest {
         var accessProblem: DeviceLocationResult? = null
         var locationCalls = 0

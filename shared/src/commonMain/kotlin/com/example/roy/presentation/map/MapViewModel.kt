@@ -287,10 +287,13 @@ internal class MapViewModel(
 
     private fun changeZoom(delta: Double) {
         val state = viewState.value
-        val current = state.cameraCommand?.camera ?: state.camera
+        val pending = state.cameraCommand
+        val current = pending?.camera ?: state.camera
         val camera = current.copy(zoom = (current.zoom + delta).coerceIn(0.0, 20.0))
         if (camera == current) return
-        updateState { it.copy(cameraCommand = MapCameraCommand(++cameraGeneration, camera, isZoomOnly = true)) }
+        updateState {
+            it.copy(cameraCommand = MapCameraCommand(++cameraGeneration, camera, isZoomOnly = pending?.isZoomOnly != false))
+        }
     }
 
     private fun onDetailsRequested() {
