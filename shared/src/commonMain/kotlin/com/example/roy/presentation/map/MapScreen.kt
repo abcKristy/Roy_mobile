@@ -13,12 +13,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.domain.map.Position
+import com.example.roy.presentation.components.overlays.RoyDialog
 import com.example.roy.presentation.components.overlays.RoySnackbarHostState
 import com.example.roy.presentation.components.overlays.RoySnackbarMessage
 import com.example.roy.presentation.core.CollectMviActions
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.map_create_question
+import roy.shared.generated.resources.map_create_question_body
+import roy.shared.generated.resources.map_create_confirm
+import roy.shared.generated.resources.map_create_cancel
+import roy.shared.generated.resources.map_empty
 import roy.shared.generated.resources.map_link_open_error
 import roy.shared.generated.resources.map_point_gone
 import roy.shared.generated.resources.map_single_pin_label
@@ -39,6 +45,7 @@ internal fun MapScreen(
     val uri = LocalUriHandler.current
     val linkFailure = stringResource(Res.string.map_link_open_error)
     val gone = stringResource(Res.string.map_point_gone)
+    val empty = stringResource(Res.string.map_empty)
     val eventHandler: (MapViewEvent) -> Unit = remember(viewModel) { viewModel::handleEvent }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { eventHandler(MapViewEvent.OnScreenResumed) }
     DisposableEffect(viewModel) {
@@ -74,11 +81,23 @@ internal fun MapScreen(
             is MapViewAction.OpenCreate -> {
                 if (!onCreatePoint(action.position)) eventHandler(MapViewEvent.OnCreateNavigationDeclined)
             }
+            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(RoySnackbarMessage(nextMessageId(), empty))
             MapViewAction.PointGone -> snackbar.show(RoySnackbarMessage(nextMessageId(), gone))
         }
     }
     CompositionLocalProvider(LocalMapSurface provides surface) {
         MapView(viewState, markers, eventHandler)
+    }
+    if (viewState.createPosition != null) {
+        RoyDialog(
+            title = stringResource(Res.string.map_create_question),
+            body = stringResource(Res.string.map_create_question_body),
+            confirmText = stringResource(Res.string.map_create_confirm),
+            cancelText = stringResource(Res.string.map_create_cancel),
+            onConfirm = { eventHandler(MapViewEvent.OnCreateRequested) },
+            onCancel = { eventHandler(MapViewEvent.OnCreateCancelled) },
+            dismissOnOutsideClick = true,
+        )
     }
 }
 

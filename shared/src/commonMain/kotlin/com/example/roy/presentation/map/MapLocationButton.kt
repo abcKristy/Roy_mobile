@@ -36,9 +36,9 @@ internal fun MapLocationButton(
     val label = stringResource(Res.string.map_locate_action)
     val pending = stringResource(Res.string.map_locate_pending)
     Box(
-        modifier = modifier.size(56.dp)
+        modifier = modifier.size(RoyTheme.dimensions.minimumTouchTarget)
             .clip(CircleShape)
-            .background(if (isEnabled || isLocating) colors.geo else colors.surfaceElevated)
+            .background(colors.surfaceElevated)
             .clickable(enabled = isEnabled && !isLocating, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label
@@ -47,13 +47,13 @@ internal fun MapLocationButton(
         contentAlignment = Alignment.Center,
     ) {
         if (isLocating) {
-            RoyLoadingIndicator(colors.textOnPrimary, Modifier.size(RoyTheme.dimensions.iconSize))
+            RoyLoadingIndicator(colors.textPrimary, Modifier.size(RoyTheme.dimensions.iconSize))
         } else {
             Image(
                 painter = painterResource(Res.drawable.map_geo),
                 contentDescription = null,
                 modifier = Modifier.size(RoyTheme.dimensions.iconSize),
-                colorFilter = ColorFilter.tint(if (isEnabled) colors.textOnPrimary else colors.textSecondary),
+                colorFilter = ColorFilter.tint(if (isEnabled) colors.textPrimary else colors.textDisabled),
             )
         }
     }

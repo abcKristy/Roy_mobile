@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.PointError
-import com.example.roy.presentation.components.TertiaryButton
+import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -147,7 +147,7 @@ internal fun MapStatus(text: String, retry: MapViewEvent?, eventHandler: (MapVie
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
         )
-        if (retry != null) TertiaryButton(stringResource(Res.string.map_retry), { eventHandler(retry) })
+        if (retry != null) SecondaryButton(stringResource(Res.string.map_retry), { eventHandler(retry) })
     }
 }
 

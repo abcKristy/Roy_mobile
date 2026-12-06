@@ -2,7 +2,6 @@ package com.example.roy.presentation.points.create
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +36,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -45,11 +43,11 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.auth_back
 import roy.shared.generated.resources.startup_logo
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -135,7 +133,7 @@ internal fun CreatePointView(
                         if (viewState.isLoadingPresets) CreatePointBody(text.presetsLoading)
                         if (viewState.hasPresetError) {
                             CreatePointError(text.presetsFailure)
-                            TertiaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
+                            SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
                         }
                         TertiaryButton(
                             label = text.changeTopic,
@@ -173,20 +171,12 @@ private fun CreatePointToolbar(
     isChoosingTopic: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(dimensions.minimumTouchTarget)
-                .clickable(enabled = canLeave, role = Role.Button) { eventHandler(CreatePointViewEvent.OnClose) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(Res.drawable.auth_back),
-                contentDescription = text.close,
-                modifier = Modifier.size(dimensions.iconSize),
-                colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
-            )
-        }
+        ScreenBackButton(
+            onClick = { eventHandler(CreatePointViewEvent.OnClose) },
+            contentDescription = text.close,
+            isEnabled = canLeave,
+        )
         Box(Modifier.weight(1f))
         if (isChoosingTopic) TertiaryButton(
             label = text.addTopic,
@@ -283,8 +273,8 @@ private fun QuotaOverview(
         if (state.isLoadingContext) CreatePointBody(text.quotaLoading)
         if (state.hasContextError) CreatePointError(text.quotaError)
         if (!state.isLoadingContext && (state.hasContextError || state.blockedUntil != null)) {
-            TertiaryButton(
-                label = text.retry,
+            SecondaryButton(
+                text = text.retry,
                 onClick = { eventHandler(CreatePointViewEvent.OnReloadContext) },
                 isEnabled = isEditable,
             )
@@ -308,7 +298,7 @@ private fun TopicOptions(
             state.isLoadingPresets -> CreatePointBody(text.presetsLoading)
             state.hasPresetError -> {
                 CreatePointError(text.presetsFailure)
-                TertiaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
+                SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
             }
             else -> Column(
                 Modifier.fillMaxWidth().selectableGroup(),
