@@ -13,7 +13,7 @@
     <string name="chat_search">Поиск по чату</string>
     <string name="chat_search_close">Закрыть поиск</string>
     <string name="chat_search_field">Поиск по тексту сообщений</string>
-    <string name="chat_search_hint">Введите от 3 до 256 символов.</string>
+    <string name="chat_search_hint">Введите от 3 символов.</string>
     <string name="chat_search_empty">Ничего не найдено</string>
     <string name="chat_search_more">Показать ещё результаты</string>
     <string name="chat_search_working">Ищем сообщения</string>

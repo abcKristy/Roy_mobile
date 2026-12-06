@@ -17,7 +17,7 @@
     <string name="create_point_other">Другое</string>
     <string name="create_point_presets_loading">Загружаем темы…</string>
     <string name="create_point_presets_failure">Не удалось загрузить список тем.</string>
-    <string name="create_point_topic_invalid">Введите название темы от 1 до 40 символов.</string>
+    <string name="create_point_topic_invalid">Введите название темы.</string>
     <string name="create_point_topic_rejected">Проверьте выбранную тему и её название.</string>
     <string name="create_point_confirm_topic">Сохранить тему</string>
     <string name="create_point_address">Адрес</string>
@@ -30,8 +30,8 @@
     <string name="create_point_enter_address">Указать адрес</string>
     <string name="create_point_edit_address">Изменить адрес</string>
     <string name="create_point_confirm_address">Сохранить адрес</string>
-    <string name="create_point_address_invalid">Введите адрес от 1 до 300 символов.</string>
-    <string name="create_point_character_count">%1$d из %2$d символов</string>
+    <string name="create_point_address_invalid">Укажите адрес.</string>
+    <string name="create_point_character_count">Символов: %1$d</string>
     <string name="create_point_quota">Лимит создания точек</string>
     <string name="create_point_week_quota">За 7 дней: %1$d из %2$d</string>
     <string name="create_point_month_quota">За 30 дней: %1$d из %2$d</string>
@@ -59,7 +59,7 @@
     <string name="create_point_session_expired">Войдите, чтобы опубликовать точку.</string>
     <string name="create_point_panel_address_title">Изменить адрес</string>
     <string name="create_point_panel_address_label">Адрес или ориентир</string>
-    <string name="create_point_panel_topic_help">Название до 40 символов.</string>
+    <string name="create_point_panel_topic_help">Введите название темы.</string>
     <string name="create_point_panel_topic_label">Название</string>
     <string name="create_point_panel_save_topic">Сохранить</string>
 </resources>

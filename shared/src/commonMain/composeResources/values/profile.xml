@@ -32,7 +32,7 @@
     <string name="profile_name_saved">Имя сохранено</string>
     <string name="profile_avatar_saved">Фото сохранено</string>
     <string name="profile_avatar_removed">Фото удалено</string>
-    <string name="profile_invalid_name">Введите имя длиной до 80 символов</string>
+    <string name="profile_invalid_name">Введите имя</string>
     <string name="profile_invalid_current">Текущий пароль неверный</string>
     <string name="profile_invalid_image">Выберите изображение JPEG или PNG</string>
     <string name="profile_image_too_large">Размер фото превышает 5 МиБ</string>

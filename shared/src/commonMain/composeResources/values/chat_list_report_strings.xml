@@ -9,7 +9,7 @@
     <string name="chat_list_unread">Непрочитанные сообщения: %1$s</string>
     <string name="chat_report_title">Жалоба на пользователя %1$s</string>
     <string name="chat_report_reason">Причина жалобы</string>
-    <string name="chat_report_invalid">Укажите причину длиной от 1 до 1000 символов.</string>
+    <string name="chat_report_invalid">Опишите причину жалобы.</string>
     <string name="chat_report_submit">Отправить жалобу</string>
     <string name="chat_report_cancel">Отмена</string>
     <string name="chat_report_close">Закрыть</string>
