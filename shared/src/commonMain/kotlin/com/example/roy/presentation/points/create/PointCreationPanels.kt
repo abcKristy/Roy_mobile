@@ -39,6 +39,7 @@ internal fun EditCreatePointFieldDialog(
     body: String?,
     label: String,
     text: String,
+    maxLength: Int,
     fieldError: String?,
     count: String,
     confirm: String,
@@ -50,6 +51,7 @@ internal fun EditCreatePointFieldDialog(
         val focus = remember { FocusRequester() }
         RoyTextField(
             value = text,
+            maxLength = maxLength,
             label = label,
             onValueChange = { eventHandler(CreatePointViewEvent.OnEditDialogText(it)) },
             modifier = Modifier.focusRequester(focus),

@@ -1,5 +1,6 @@
 package com.example.roy.presentation.points.create
 
+import com.example.roy.domain.auth.canReplaceInput
 import androidx.lifecycle.viewModelScope
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthResult
@@ -110,7 +111,8 @@ internal class CreatePointViewModel(
     }
 
     private fun onSearchTopics(query: String) {
-        updateForm { it.copy(topicQuery = query.take(100)) }
+        if (!query.canReplaceInput(viewState.value.topicQuery, 100)) return
+        updateForm { it.copy(topicQuery = query) }
     }
 
     private fun loadPresets() {

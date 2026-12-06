@@ -82,6 +82,7 @@ internal fun ChatSearchSheet(
                             )
                             RoyTextField(
                                 value = state.query,
+                                maxLength = 256,
                                 label = stringResource(Res.string.chat_search_field),
                                 onValueChange = { eventHandler(TopicChatViewEvent.OnSearchQueryChanged(it)) },
                                 errorText = state.issue?.takeIf { it == TopicChatIssue.SearchQuery }?.let { stringResource(it.stringResource) },

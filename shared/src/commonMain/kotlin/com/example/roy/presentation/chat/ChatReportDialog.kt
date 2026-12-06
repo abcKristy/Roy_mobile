@@ -72,6 +72,7 @@ internal fun ChatReportView(
             )
             RoyTextField(
                 value = viewState.reason,
+                maxLength = 1000,
                 label = stringResource(Res.string.chat_report_reason),
                 placeholder = stringResource(Res.string.chat_report_placeholder),
                 onValueChange = { eventHandler(ChatReportEvent.OnEdit(it)) },
