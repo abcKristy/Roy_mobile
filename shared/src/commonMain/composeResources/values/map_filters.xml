@@ -14,7 +14,7 @@
     <string name="map_filter_loading">Загружаем темы…</string>
     <string name="map_filter_presets_failed">Не удалось загрузить темы</string>
     <string name="map_filter_custom">Название темы, если нужно</string>
-    <string name="map_filter_label_error">Название темы должно содержать до 40 символов</string>
+    <string name="map_filter_label_error">Проверьте название темы</string>
     <string name="map_filter_apply">Применить</string>
     <string name="map_filter_selected">Выбран 1</string>
     <string name="map_filter_close">Закрыть фильтры</string>
