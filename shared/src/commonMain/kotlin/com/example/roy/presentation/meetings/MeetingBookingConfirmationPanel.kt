@@ -23,7 +23,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meeting_booking_interval_label
@@ -52,14 +52,14 @@ internal fun MeetingBookingConfirmationPanel(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .background(RoyTheme.colors.surfaceBeige, RoundedCornerShape(RoyTheme.dimensions.radii.medium))
-                .padding(RoyTheme.dimensions.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+                .background(AppTheme.colors.surfaceBeige, RoundedCornerShape(AppTheme.dimensions.radii.medium))
+                .padding(AppTheme.dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
         ) {
             MeetingBookingBody(stringResource(Res.string.meeting_booking_interval_label))
             BasicText(
                 text = meetingInterval(proposal.startsAt, proposal.endsAt),
-                style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
             )
             MeetingBookingBody(stringResource(Res.string.meetings_vote_count, proposal.goingCount))
         }
@@ -78,7 +78,7 @@ internal fun MeetingBookingConfirmationLayout(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         properties = DialogProperties(
@@ -90,14 +90,14 @@ internal fun MeetingBookingConfirmationLayout(
         Column(
             modifier = Modifier.safeDrawingPadding().imePadding().padding(dimensions.spacing.medium)
                 .widthIn(max = 420.dp).fillMaxWidth()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
         ) {
             BasicText(
                 text = title,
                 modifier = Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
             )
             content()
             issue?.let { MeetingIssueText(it) }
@@ -121,5 +121,5 @@ internal fun MeetingBookingConfirmationLayout(
 
 @Composable
 internal fun MeetingBookingBody(text: String) {
-    BasicText(text = text, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(text = text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
 }

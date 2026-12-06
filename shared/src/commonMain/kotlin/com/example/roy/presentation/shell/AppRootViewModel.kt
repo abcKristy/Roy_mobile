@@ -8,31 +8,31 @@ import com.example.roy.presentation.core.BaseViewModel
 import com.example.roy.presentation.navigation.MainTab
 import kotlinx.coroutines.launch
 
-internal data class RoyRootOperations(
+internal data class AppRootOperations(
     val isLoggingOut: Boolean = false,
     val logoutError: AuthErrorCode? = null,
 )
 
-internal class RoyRootViewModel(private val session: SessionCoordinator) :
-    BaseViewModel<RoyRootOperations, RoyRootViewEvent, RoyRootViewAction>(RoyRootOperations()) {
-    override fun handleEvent(event: RoyRootViewEvent) {
+internal class AppRootViewModel(private val session: SessionCoordinator) :
+    BaseViewModel<AppRootOperations, AppRootViewEvent, AppRootViewAction>(AppRootOperations()) {
+    override fun handleEvent(event: AppRootViewEvent) {
         when (event) {
-            is RoyRootViewEvent.OnTabSelected -> onTabSelected(event.tab)
-            RoyRootViewEvent.OnLogout -> onLogout()
+            is AppRootViewEvent.OnTabSelected -> onTabSelected(event.tab)
+            AppRootViewEvent.OnLogout -> onLogout()
         }
     }
 
     private fun onTabSelected(tab: MainTab) {
-        viewModelScope.launch { sendAction(RoyRootViewAction.OpenTab(tab)) }
+        viewModelScope.launch { sendAction(AppRootViewAction.OpenTab(tab)) }
     }
 
     private fun onLogout() {
         if (viewState.value.isLoggingOut) return
-        updateState { RoyRootOperations(isLoggingOut = true) }
+        updateState { AppRootOperations(isLoggingOut = true) }
         viewModelScope.launch {
             val result = session.logout()
             val error = (result as? AuthResult.Failure)?.error?.code
-            updateState { RoyRootOperations(logoutError = error) }
+            updateState { AppRootOperations(logoutError = error) }
         }
     }
 }

@@ -28,8 +28,8 @@ import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.domain.auth.AuthInputLimits
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_logout
@@ -60,7 +60,7 @@ internal fun ProfileLogoutConfirmationDialog(
         onDismiss = { eventHandler(ProfileViewEvent.OnDialogDismissed) },
     ) {
         ProfileSessionOperationError(viewState)
-        Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
             DestructiveButton(
                 label = stringResource(Res.string.auth_logout),
                 onClick = { eventHandler(ProfileViewEvent.OnDialogConfirmed) },
@@ -103,7 +103,7 @@ internal fun ProfileDeletionConfirmationDialog(
             val passwordError = viewState.error?.takeIf {
                 viewState.failedOperation == ProfileOperation.Deletion && it == ProfileProblem.InvalidCurrentPassword
             }
-            RoyTextField(
+            AppTextField(
                 value = viewState.deletionPassword,
                 maxLength = AuthInputLimits.Password,
                 label = stringResource(Res.string.profile_current_password),
@@ -117,7 +117,7 @@ internal fun ProfileDeletionConfirmationDialog(
         }
         if (!viewState.isOnline) ProfileSessionMessage(stringResource(Res.string.profile_offline), isLive = true)
         ProfileSessionOperationError(viewState)
-        Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
             if (viewState.isDeletionUncertain) {
                 PrimaryButton(
                     text = stringResource(Res.string.profile_check_deletion),
@@ -153,14 +153,14 @@ private fun ProfileSessionConfirmationDialog(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(dismissOnBackPress = !isBusy, dismissOnClickOutside = false),
     ) {
         Column(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
-                .background(RoyTheme.colors.background, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.background, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.large),
         ) {
@@ -168,7 +168,7 @@ private fun ProfileSessionConfirmationDialog(
                 BasicText(
                     text = title,
                     modifier = Modifier.semantics { heading() },
-                    style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary),
+                    style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
                 )
                 ProfileSessionMessage(body)
             }
@@ -189,6 +189,6 @@ private fun ProfileSessionMessage(text: String, isLive: Boolean = false) {
     BasicText(
         text = text,
         modifier = if (isLive) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
     )
 }

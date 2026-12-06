@@ -14,7 +14,7 @@ import roy.shared.generated.resources.geist_regular
 import roy.shared.generated.resources.geist_semibold
 
 @Immutable
-class RoyTypography internal constructor(fontFamily: FontFamily) {
+class AppTypography internal constructor(fontFamily: FontFamily) {
     private fun style(size: Int, lineHeight: Int, weight: FontWeight, family: FontFamily) =
         TextStyle(
             fontFamily = family,
@@ -35,11 +35,11 @@ class RoyTypography internal constructor(fontFamily: FontFamily) {
 }
 
 @Composable
-internal fun rememberRoyTypography(): RoyTypography {
+internal fun rememberAppTypography(): AppTypography {
     val regular = Font(Res.font.geist_regular, FontWeight.Normal)
     val medium = Font(Res.font.geist_medium, FontWeight.Medium)
     val semiBold = Font(Res.font.geist_semibold, FontWeight.SemiBold)
     return remember(regular, medium, semiBold) {
-        RoyTypography(FontFamily(regular, medium, semiBold))
+        AppTypography(FontFamily(regular, medium, semiBold))
     }
 }

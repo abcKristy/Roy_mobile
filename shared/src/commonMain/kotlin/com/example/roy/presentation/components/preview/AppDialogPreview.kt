@@ -16,19 +16,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.overlays.RoyDialog
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.overlays.AppDialog
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Confirm dialog light")
 @Composable
-fun RoyDialogLightPreview() {
-    RoyTheme(darkTheme = false) { DialogPreviewContent(isDestructive = false) }
+fun AppDialogLightPreview() {
+    AppTheme(darkTheme = false) { DialogPreviewContent(isDestructive = false) }
 }
 
 @Preview(name = "Confirm dialog dark")
 @Composable
-fun RoyDialogDarkPreview() {
-    RoyTheme(darkTheme = true) { DialogPreviewContent(isDestructive = true) }
+fun AppDialogDarkPreview() {
+    AppTheme(darkTheme = true) { DialogPreviewContent(isDestructive = true) }
 }
 
 @Composable
@@ -37,18 +37,18 @@ private fun DialogPreviewContent(isDestructive: Boolean) {
     var confirmations by remember { mutableIntStateOf(0) }
     var cancellations by remember { mutableIntStateOf(0) }
     var isSubmitting by remember { mutableStateOf(false) }
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     Column(
         modifier = Modifier.fillMaxSize().background(colors.background).safeContentPadding().padding(spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
         SecondaryButton("Открыть диалог", onClick = { isOpen = true })
-        BasicText("Отмен: $cancellations", style = RoyTheme.typography.body.copy(color = colors.textPrimary))
-        BasicText("Подтверждений: $confirmations", style = RoyTheme.typography.body.copy(color = colors.textPrimary))
+        BasicText("Отмен: $cancellations", style = AppTheme.typography.body.copy(color = colors.textPrimary))
+        BasicText("Подтверждений: $confirmations", style = AppTheme.typography.body.copy(color = colors.textPrimary))
     }
     if (isOpen) {
-        RoyDialog(
+        AppDialog(
             title = "Удалить встречу?",
             body = "Участники больше не увидят встречу в списке.",
             confirmText = "Удалить",

@@ -7,7 +7,7 @@ import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.domain.chat.ChatMessageAuthor
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.meetings.PinnedMeeting
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -16,13 +16,13 @@ import roy.shared.generated.resources.meetings_title
 @Preview
 @Composable
 private fun TopicChatLightPreview() {
-    RoyTheme(darkTheme = false) { TopicChatView(previewState()) {} }
+    AppTheme(darkTheme = false) { TopicChatView(previewState()) {} }
 }
 
 @Preview
 @Composable
 private fun TopicChatDarkPreview() {
-    RoyTheme(darkTheme = true) { TopicChatView(previewState()) {} }
+    AppTheme(darkTheme = true) { TopicChatView(previewState()) {} }
 }
 
 private fun previewState(): TopicChatViewState {
@@ -41,13 +41,13 @@ private fun previewState(): TopicChatViewState {
 @Preview(name = "Чат — компактный, крупный шрифт", widthDp = 320, heightDp = 640, fontScale = 2f)
 @Composable
 private fun TopicChatCompactPreview() {
-    RoyTheme(darkTheme = false) { TopicChatView(previewState()) {} }
+    AppTheme(darkTheme = false) { TopicChatView(previewState()) {} }
 }
 
 @Preview(name = "Чат — действия, тёмная тема", widthDp = 360, heightDp = 640)
 @Composable
 private fun TopicChatActionsPreview() {
-    RoyTheme(darkTheme = true) { TopicChatView(previewState().copy(isActionsExpanded = true)) {} }
+    AppTheme(darkTheme = true) { TopicChatView(previewState().copy(isActionsExpanded = true)) {} }
 }
 
 @Preview(name = "Чат — длинный заголовок, действия, светлая тема", widthDp = 320, heightDp = 640, fontScale = 2f)
@@ -103,7 +103,7 @@ private fun TopicChatCompactMeetingPreview(darkTheme: Boolean, isActionsExpanded
             cachedFetchedAt = if (isOffline) Instant.parse("2026-11-21T09:00:00Z") else null,
         )
     }
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         TopicChatView(
             viewState = state,
             meetingAction = {
@@ -146,25 +146,25 @@ private fun TopicChatOfflinePinnedDarkPreview() {
 @Preview(name = "Чат — загрузка сохранённой истории, светлая тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun TopicChatHistoryLoadingLightPreview() {
-    RoyTheme(darkTheme = false) { TopicChatView(previewState().copy(isLoading = true)) {} }
+    AppTheme(darkTheme = false) { TopicChatView(previewState().copy(isLoading = true)) {} }
 }
 
 @Preview(name = "Чат — загрузка сохранённой истории, тёмная тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun TopicChatHistoryLoadingDarkPreview() {
-    RoyTheme(darkTheme = true) { TopicChatView(previewState().copy(isLoading = true)) {} }
+    AppTheme(darkTheme = true) { TopicChatView(previewState().copy(isLoading = true)) {} }
 }
 
 @Preview(name = "Чат — сохранённая история только для чтения, светлая тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun TopicChatCachedReadOnlyLightPreview() {
-    RoyTheme(darkTheme = false) { TopicChatView(previewReadOnlyState()) {} }
+    AppTheme(darkTheme = false) { TopicChatView(previewReadOnlyState()) {} }
 }
 
 @Preview(name = "Чат — сохранённая история только для чтения, тёмная тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun TopicChatCachedReadOnlyDarkPreview() {
-    RoyTheme(darkTheme = true) { TopicChatView(previewReadOnlyState()) {} }
+    AppTheme(darkTheme = true) { TopicChatView(previewReadOnlyState()) {} }
 }
 
 private fun previewReadOnlyState() = previewState().copy(

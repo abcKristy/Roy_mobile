@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -52,8 +52,8 @@ internal enum class MainTab(val title: StringResource, val icon: DrawableResourc
 
 @Composable
 internal fun MainTabs(selectedTab: MainTab, onTabSelected: (MainTab) -> Unit, modifier: Modifier = Modifier) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -77,8 +77,8 @@ internal fun MainTabs(selectedTab: MainTab, onTabSelected: (MainTab) -> Unit, mo
 
 @Composable
 private fun MainTabItem(tab: MainTab, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val title = stringResource(tab.title)
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
@@ -114,7 +114,7 @@ private fun MainTabItem(tab: MainTab, isSelected: Boolean, onClick: () -> Unit, 
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
-            style = RoyTheme.typography.caption.copy(
+            style = AppTheme.typography.caption.copy(
                 color = if (isSelected) colors.textPrimary else colors.textSecondary,
                 textAlign = TextAlign.Center,
             ),

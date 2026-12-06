@@ -13,11 +13,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.domain.map.Position
-import com.example.roy.presentation.components.overlays.RoyDialog
-import com.example.roy.presentation.components.overlays.RoySnackbarHostState
-import com.example.roy.presentation.components.overlays.RoySnackbarMessage
+import com.example.roy.presentation.components.overlays.AppDialog
+import com.example.roy.presentation.components.overlays.AppSnackbarHostState
+import com.example.roy.presentation.components.overlays.AppSnackbarMessage
 import com.example.roy.presentation.core.CollectMviActions
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_create_question
@@ -35,7 +35,7 @@ internal val LocalMapSurface = staticCompositionLocalOf<MapSurface> { error("Map
 @OptIn(ExperimentalComposeUiApi::class)
 internal fun MapScreen(
     viewModel: MapViewModel,
-    snackbar: RoySnackbarHostState,
+    snackbar: AppSnackbarHostState,
     nextMessageId: () -> Long,
     onOpenDetails: (String) -> Unit,
     onOpenFilters: () -> Unit,
@@ -52,7 +52,7 @@ internal fun MapScreen(
         onDispose { eventHandler(MapViewEvent.OnScreenLeft) }
     }
     BackHandler(enabled = viewState.selectedPointId != null) { eventHandler(MapViewEvent.OnPreviewClosed) }
-    val dark = RoyTheme.isDark
+    val dark = AppTheme.isDark
     val isOffline = !viewState.isOnline || viewState.isUsingCache
     val surface = remember(dark, isOffline) { MapLibreSurface(if (isOffline) null else MapStyleConfig.url(dark)) }
     val markers = viewState.points.map { point ->
@@ -74,22 +74,22 @@ internal fun MapScreen(
             is MapViewAction.OpenAttribution -> {
                 try { uri.openUri(action.url) }
                 catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
-                catch (_: Exception) { snackbar.show(RoySnackbarMessage(nextMessageId(), linkFailure)) }
+                catch (_: Exception) { snackbar.show(AppSnackbarMessage(nextMessageId(), linkFailure)) }
             }
             MapViewAction.OpenFilters -> onOpenFilters()
             is MapViewAction.OpenDetails -> onOpenDetails(action.pointId)
             is MapViewAction.OpenCreate -> {
                 if (!onCreatePoint(action.position)) eventHandler(MapViewEvent.OnCreateNavigationDeclined)
             }
-            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(RoySnackbarMessage(nextMessageId(), empty))
-            MapViewAction.PointGone -> snackbar.show(RoySnackbarMessage(nextMessageId(), gone))
+            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), empty))
+            MapViewAction.PointGone -> snackbar.show(AppSnackbarMessage(nextMessageId(), gone))
         }
     }
     CompositionLocalProvider(LocalMapSurface provides surface) {
         MapView(viewState, markers, eventHandler)
     }
     if (viewState.createPosition != null) {
-        RoyDialog(
+        AppDialog(
             title = stringResource(Res.string.map_create_question),
             body = stringResource(Res.string.map_create_question_body),
             confirmText = stringResource(Res.string.map_create_confirm),

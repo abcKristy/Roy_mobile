@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 data class EmptyStateAction(val label: String, val onClick: () -> Unit)
 
@@ -24,9 +24,9 @@ fun EmptyState(
     illustration: (@Composable () -> Unit)? = null,
     action: EmptyStateAction? = null,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = spacing.small),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -55,8 +55,8 @@ import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthInputLimits
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -144,9 +144,9 @@ private fun ProfileSettingsView(
     eventHandler: (ProfileViewEvent) -> Unit,
     policyOpenError: String? = null,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(
-        Modifier.fillMaxSize().background(RoyTheme.colors.background)
+        Modifier.fillMaxSize().background(AppTheme.colors.background)
             .verticalScroll(rememberScrollState()).imePadding()
             .padding(horizontal = spacing.comfortable)
             .padding(top = spacing.comfortable, bottom = spacing.comfortable),
@@ -159,12 +159,12 @@ private fun ProfileSettingsView(
             )
             BasicText(
                 stringResource(Res.string.profile_settings_heading), Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
             )
         }
         BasicText(
             stringResource(Res.string.profile_settings_intro),
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
         )
         val user = viewState.user
         if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
@@ -268,7 +268,7 @@ private fun ProfileSettingsView(
 
 @Composable
 private fun ProfileIdentityText(user: AuthUser, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         ProfileHeading(user.displayName)
         ProfileText(stringResource(Res.string.profile_phone, user.phone))
         ProfileText(stringResource(Res.string.profile_age, user.ageYears))
@@ -284,14 +284,14 @@ private fun ProfileSettingsRow(
     isExpanded: Boolean? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.radii.large)
     val expansionDescription = isExpanded?.let { stringResource(
         if (it) Res.string.profile_settings_expanded else Res.string.profile_settings_collapsed,
     ) }
     Column(
         Modifier.fillMaxWidth().heightIn(min = if (description == null) 76.dp else 80.dp).clip(shape)
-            .background(RoyTheme.colors.surface).border(1.dp, RoyTheme.colors.outline, shape)
+            .background(AppTheme.colors.surface).border(1.dp, AppTheme.colors.outline, shape)
             .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) {
                 if (!enabled) disabled()
@@ -300,14 +300,14 @@ private fun ProfileSettingsRow(
             .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall, Alignment.CenterVertically),
     ) {
-        BasicText(title, style = RoyTheme.typography.body.copy(
+        BasicText(title, style = AppTheme.typography.body.copy(
             fontWeight = FontWeight.SemiBold,
-            color = if (enabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled,
+            color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled,
         ))
         if (description != null) BasicText(
-            description, style = RoyTheme.typography.bodySmall.copy(
+            description, style = AppTheme.typography.bodySmall.copy(
                 fontSize = 13.sp,
-                color = if (enabled) RoyTheme.colors.textSecondary else RoyTheme.colors.textDisabled,
+                color = if (enabled) AppTheme.colors.textSecondary else AppTheme.colors.textDisabled,
             ),
         )
     }
@@ -393,7 +393,7 @@ internal fun ProfileConfirmation(viewState: ProfileViewState, dialog: ProfileDia
         return
     }
     val busy = viewState.operation != null
-    val dim = RoyTheme.dimensions
+    val dim = AppTheme.dimensions
     val title = when (dialog) {
         ProfileDialog.AvatarRemoval -> Res.string.profile_remove_photo
         ProfileDialog.Logout -> Res.string.profile_logout_title
@@ -413,7 +413,7 @@ internal fun ProfileConfirmation(viewState: ProfileViewState, dialog: ProfileDia
     Dialog(dismiss, properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = false)) {
         Column(
             Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dim.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dim.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dim.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dim.spacing.compact),
         ) {
@@ -474,15 +474,15 @@ internal fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?, isHe
         Image(bitmap, stringResource(Res.string.profile_photo), Modifier.size(size).clip(shape), contentScale = ContentScale.Crop)
     } else {
         val initials = name.split(Regex("\\s+")).mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(2).joinToString("")
-        Box(Modifier.size(size).background(if (isHero) RoyTheme.colors.primaryGradient.start else RoyTheme.colors.secondary, shape), contentAlignment = Alignment.Center) {
-            if (!isHero) BasicText(initials, style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary))
+        Box(Modifier.size(size).background(if (isHero) AppTheme.colors.primaryGradient.start else AppTheme.colors.secondary, shape), contentAlignment = Alignment.Center) {
+            if (!isHero) BasicText(initials, style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary))
         }
     }
 }
 
 @Composable
 private fun ProfilePassword(value: String, label: String, enabled: Boolean, error: String?, onChange: (String) -> Unit) {
-    RoyTextField(
+    AppTextField(
         value, label, onChange, errorText = error, isEnabled = enabled,
         maxLength = AuthInputLimits.Password,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -499,7 +499,7 @@ private fun ProfileText(text: String, live: Boolean = false) {
     BasicText(
         text,
         if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-        style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary),
     )
 }
 
@@ -507,7 +507,7 @@ private fun ProfileText(text: String, live: Boolean = false) {
 private fun ProfileHeading(text: String) {
     BasicText(
         text, Modifier.semantics { heading() },
-        style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary),
+        style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
     )
 }
 

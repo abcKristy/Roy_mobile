@@ -2,7 +2,7 @@ package com.example.roy.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 fun TertiaryButton(
@@ -11,8 +11,8 @@ fun TertiaryButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
 ) {
-    val colors = RoyTheme.colors
-    RoyActionButton(
+    val colors = AppTheme.colors
+    AppActionButton(
         text = label,
         onClick = onClick,
         modifier = modifier,

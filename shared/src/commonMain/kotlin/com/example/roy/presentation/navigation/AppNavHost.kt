@@ -27,12 +27,12 @@ import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 private val tabRoutes = mapOf(
-    MainTab.Profile to RoyRoute.Profile,
-    MainTab.Map to RoyRoute.Map,
-    MainTab.Chats to RoyRoute.Chats,
+    MainTab.Profile to AppRoute.Profile,
+    MainTab.Map to AppRoute.Map,
+    MainTab.Chats to AppRoute.Chats,
 )
 
 internal fun NavDestination?.mainTab(): MainTab = tabRoutes.entries.firstOrNull { (_, route) ->
@@ -40,7 +40,7 @@ internal fun NavDestination?.mainTab(): MainTab = tabRoutes.entries.firstOrNull 
 }?.key ?: MainTab.Map
 
 internal fun NavHostController.openTab(tab: MainTab) {
-    if (currentDestination?.hasRoute(RoyRoute.PointDetails::class) == true && tab == MainTab.Map) {
+    if (currentDestination?.hasRoute(AppRoute.PointDetails::class) == true && tab == MainTab.Map) {
         popBackStack()
         return
     }
@@ -53,18 +53,18 @@ internal fun NavHostController.openTab(tab: MainTab) {
 }
 
 @Composable
-internal fun RoyNavHost(
+internal fun AppNavHost(
     navController: NavHostController,
     legalDocuments: LegalDocumentLoader,
     profile: @Composable () -> Unit,
     map: @Composable () -> Unit,
     mapFilters: @Composable () -> Unit,
-    pointDetails: @Composable (RoyRoute.PointDetails) -> Unit,
-    topicChat: @Composable (RoyRoute.TopicChat) -> Unit,
+    pointDetails: @Composable (AppRoute.PointDetails) -> Unit,
+    topicChat: @Composable (AppRoute.TopicChat) -> Unit,
     protectedAuth: @Composable (Long) -> Unit,
     protectedTarget: @Composable () -> Unit,
     chats: @Composable () -> Unit,
-    notifications: @Composable (RoyRoute.Notifications) -> Unit = {},
+    notifications: @Composable (AppRoute.Notifications) -> Unit = {},
 ) {
     val latestProfile by rememberUpdatedState(profile)
     val latestMap by rememberUpdatedState(map)
@@ -75,17 +75,17 @@ internal fun RoyNavHost(
     val latestTarget by rememberUpdatedState(protectedTarget)
     val latestChats by rememberUpdatedState(chats)
     val latestNotifications by rememberUpdatedState(notifications)
-    NavHost(navController = navController, startDestination = RoyRoute.Map, modifier = Modifier.fillMaxSize()) {
+    NavHost(navController = navController, startDestination = AppRoute.Map, modifier = Modifier.fillMaxSize()) {
         legalDocumentDestination(navController, legalDocuments)
-        composable<RoyRoute.Map> { latestMap() }
-        dialog<RoyRoute.MapFilters>(
+        composable<AppRoute.Map> { latestMap() }
+        dialog<AppRoute.MapFilters>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
-            val radius = RoyTheme.dimensions.radii.large
+            val radius = AppTheme.dimensions.radii.large
             Box(
                 Modifier.fillMaxSize().imePadding()
                     .pointerInput(navController) { detectTapGestures {
-                        if (navController.currentDestination?.hasRoute<RoyRoute.MapFilters>() == true) {
+                        if (navController.currentDestination?.hasRoute<AppRoute.MapFilters>() == true) {
                             navController.popBackStack()
                         }
                     } },
@@ -98,19 +98,19 @@ internal fun RoyNavHost(
                 ) { latestMapFilters() }
             }
         }
-        composable<RoyRoute.PointDetails> { entry ->
-            latestPointDetails(entry.toRoute<RoyRoute.PointDetails>())
+        composable<AppRoute.PointDetails> { entry ->
+            latestPointDetails(entry.toRoute<AppRoute.PointDetails>())
         }
-        composable<RoyRoute.TopicChat> { latestTopicChat(it.toRoute<RoyRoute.TopicChat>()) }
-        composable<RoyRoute.ProtectedAuth> { latestAuth(it.toRoute<RoyRoute.ProtectedAuth>().flowId) }
-        dialog<RoyRoute.ProtectedTarget>(
+        composable<AppRoute.TopicChat> { latestTopicChat(it.toRoute<AppRoute.TopicChat>()) }
+        composable<AppRoute.ProtectedAuth> { latestAuth(it.toRoute<AppRoute.ProtectedAuth>().flowId) }
+        dialog<AppRoute.ProtectedTarget>(
             dialogProperties = DialogProperties(
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
                 usePlatformDefaultWidth = false,
             ),
         ) {
-            val radius = RoyTheme.dimensions.radii.dialog
+            val radius = AppTheme.dimensions.radii.dialog
             Box(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
                 Box(
                     Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight(0.94f)
@@ -120,8 +120,8 @@ internal fun RoyNavHost(
                 }
             }
         }
-        composable<RoyRoute.Profile> { latestProfile() }
-        composable<RoyRoute.Chats> { latestChats() }
-        composable<RoyRoute.Notifications> { latestNotifications(it.toRoute<RoyRoute.Notifications>()) }
+        composable<AppRoute.Profile> { latestProfile() }
+        composable<AppRoute.Chats> { latestChats() }
+        composable<AppRoute.Notifications> { latestNotifications(it.toRoute<AppRoute.Notifications>()) }
     }
 }

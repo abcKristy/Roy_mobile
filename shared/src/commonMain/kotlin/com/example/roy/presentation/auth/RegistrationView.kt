@@ -36,8 +36,8 @@ import com.example.roy.presentation.auth.components.ConsentCheckbox
 import com.example.roy.presentation.auth.components.PolicyLink
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
@@ -50,11 +50,11 @@ internal fun RegistrationView(
     password: String,
     eventHandler: (AuthViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
-    val fieldTextStyle = RoyTheme.typography.bodySmall.copy(fontSize = 15.sp)
-    val fieldLabelStyle = RoyTheme.typography.caption.copy(fontWeight = FontWeight.Bold)
+    val fieldTextStyle = AppTheme.typography.bodySmall.copy(fontSize = 15.sp)
+    val fieldLabelStyle = AppTheme.typography.caption.copy(fontWeight = FontWeight.Bold)
     val enabled = !viewState.isSubmitting
     val ready = enabled && viewState.policy != null && !viewState.isPolicyLoading &&
         viewState.acceptedPrivacyPolicyVersion == viewState.policy.version
@@ -94,7 +94,7 @@ internal fun RegistrationView(
                     else -> Res.string.auth_create_title
                 }),
                 Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                style = RoyTheme.typography.headingLarge.copy(
+                style = AppTheme.typography.headingLarge.copy(
                     color = colors.textPrimary, lineHeight = 37.sp, fontWeight = FontWeight.Bold,
                 ),
             )
@@ -111,7 +111,7 @@ internal fun RegistrationView(
             )
             Spacer(Modifier.height(spacing.compact))
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                RoyTextField(
+                AppTextField(
                     value = viewState.displayName,
                     maxLength = AuthInputLimits.DisplayName,
                     label = stringResource(Res.string.auth_name),
@@ -134,7 +134,7 @@ internal fun RegistrationView(
                     labelTextStyle = fieldLabelStyle,
                     onImeNext = { passwordFocus.requestFocus() },
                 )
-                RoyTextField(
+                AppTextField(
                     value = password,
                     maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
@@ -161,7 +161,7 @@ internal fun RegistrationView(
                 )
                 val birthDateLabel = stringResource(Res.string.registration_birth_date)
                 Box {
-                    RoyTextField(
+                    AppTextField(
                         value = viewState.birthDate?.formatted.orEmpty(), label = birthDateLabel,
                         onValueChange = {}, errorText = errors[AuthField.AgeYears],
                         isEnabled = enabled, isReadOnly = true, isCompact = true,
@@ -181,13 +181,13 @@ internal fun RegistrationView(
             if (formError != null) {
                 Spacer(Modifier.height(spacing.compact))
                 BasicText(formError, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = RoyTheme.typography.bodySmall.copy(color = colors.error))
+                    style = AppTheme.typography.bodySmall.copy(color = colors.error))
             }
             Spacer(Modifier.height(spacing.large))
             Spacer(Modifier.weight(1f))
             RegistrationConsent(viewState, enabled, eventHandler)
             errors[AuthField.Consent]?.let {
-                BasicText(it, style = RoyTheme.typography.caption.copy(color = colors.error))
+                BasicText(it, style = AppTheme.typography.caption.copy(color = colors.error))
             }
             PrimaryButton(
                 text = stringResource(Res.string.auth_create_title_button), onClick = submit,
@@ -200,9 +200,9 @@ internal fun RegistrationView(
 
 @Composable
 private fun RegistrationConsent(state: AuthViewState, enabled: Boolean, eventHandler: (AuthViewEvent) -> Unit) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     val available = state.policy != null && !state.isPolicyLoading
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
         verticalAlignment = Alignment.CenterVertically) {
         ConsentCheckbox(
             isChecked = state.acceptedPrivacyPolicyVersion != null,
@@ -222,9 +222,9 @@ private fun RegistrationConsent(state: AuthViewState, enabled: Boolean, eventHan
                 append(policy)
                 pop()
             }
-            BasicText(text, Modifier.weight(1f).heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+            BasicText(text, Modifier.weight(1f).heightIn(min = AppTheme.dimensions.minimumTouchTarget)
                 .wrapContentHeight(Alignment.CenterVertically),
-                style = RoyTheme.typography.caption.copy(
+                style = AppTheme.typography.caption.copy(
                     color = colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Normal,
                 ))
         } else {

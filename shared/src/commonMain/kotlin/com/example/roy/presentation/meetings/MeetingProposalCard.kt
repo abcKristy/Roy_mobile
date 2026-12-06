@@ -18,11 +18,11 @@ import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.RoyCard
+import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -56,9 +56,9 @@ import roy.shared.generated.resources.meetings_voters
 
 @Composable
 internal fun PinnedMeeting(proposal: MeetingProposal, onOpen: () -> Unit) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    RoyCard(modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    AppCard(modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
         BasicText(
             text = stringResource(Res.string.meetings_pinned),
             style = typography.bodySmall.copy(color = colors.textSecondary),
@@ -78,12 +78,12 @@ internal fun MeetingProposalCard(
     state: MeetingViewState,
     eventHandler: (MeetingViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val type = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val type = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     val isPending = state.busyProposalId == proposal.id
     val isActionAllowed = state.isOnline && state.busyProposalId == null
-    RoyCard(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         BasicText(
             text = meetingInterval(proposal.startsAt, proposal.endsAt),
             modifier = Modifier.semantics { heading() },
@@ -136,9 +136,9 @@ internal fun MeetingProposalCard(
 
 @Composable
 private fun MeetingBookingDetails(booking: MeetingBooking, viewerId: String?) {
-    val colors = RoyTheme.colors
-    val type = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val type = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     Column(Modifier.padding(vertical = spacing.extraSmall), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
         when (booking.status) {
             "active" -> {

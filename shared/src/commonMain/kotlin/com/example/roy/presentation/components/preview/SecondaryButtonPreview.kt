@@ -12,14 +12,14 @@ import com.example.roy.presentation.components.SecondaryButton
 
 @Preview(name = "Secondary button light")
 @Composable
-fun RoySecondaryButtonLightPreview() {
-    RoyButtonPreviewSurface(darkTheme = false) { SecondaryButtonPreviewContent() }
+fun AppSecondaryButtonLightPreview() {
+    AppButtonPreviewSurface(darkTheme = false) { SecondaryButtonPreviewContent() }
 }
 
 @Preview(name = "Secondary button dark")
 @Composable
-fun RoySecondaryButtonDarkPreview() {
-    RoyButtonPreviewSurface(darkTheme = true) { SecondaryButtonPreviewContent() }
+fun AppSecondaryButtonDarkPreview() {
+    AppButtonPreviewSurface(darkTheme = true) { SecondaryButtonPreviewContent() }
 }
 
 @Composable

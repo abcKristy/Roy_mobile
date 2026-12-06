@@ -7,7 +7,7 @@ import com.example.roy.domain.points.CreatePointDraft
 import com.example.roy.domain.points.PointAddressSource
 import com.example.roy.domain.points.PointTopicInput
 import com.example.roy.domain.points.TopicPreset
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 
 @Preview(name = "Create point light")
 @Composable
@@ -52,7 +52,7 @@ private fun PreviewCreatePoint(
     isSubmitting: Boolean = false,
     hasUncertainAttempt: Boolean = false,
 ) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         val state = CreatePointViewState(
             draft = CreatePointDraft(
                 Position(55.7512, 37.6184),

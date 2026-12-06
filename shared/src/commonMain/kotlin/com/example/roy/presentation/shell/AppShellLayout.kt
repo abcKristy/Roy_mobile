@@ -14,25 +14,25 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.example.roy.presentation.components.overlays.RoySnackbarHost
-import com.example.roy.presentation.components.overlays.RoySnackbarHostState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.overlays.AppSnackbarHost
+import com.example.roy.presentation.components.overlays.AppSnackbarHostState
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
-internal fun RoyShellLayout(
-    snackbar: RoySnackbarHostState,
+internal fun AppShellLayout(
+    snackbar: AppSnackbarHostState,
     tabs: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     val insets = WindowInsets.safeDrawing
     val horizontalInsets = insets.only(WindowInsetsSides.Horizontal)
     Column(Modifier.fillMaxSize().background(colors.background)
         .windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Bottom))) {
         Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(horizontalInsets)) {
             content()
-            RoySnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(spacing.medium))
+            AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(spacing.medium))
         }
         tabs()
     }

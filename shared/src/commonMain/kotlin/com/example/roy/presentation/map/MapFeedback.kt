@@ -10,11 +10,11 @@ import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.PointError
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.cards.RoyCard
+import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_api_failed
@@ -69,7 +69,7 @@ internal fun MapSummaryCard(state: MapViewState) {
     if (isOffline && state.viewport is ViewportContent.Failed && state.fetchedAt == null) return
     val location = locationProblemLabel(state)
     if (!isOffline && location == null && state.viewport is ViewportContent.Failed) return
-    RoyCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+    AppCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         when {
             isOffline -> {
                 MapSummaryTitle(stringResource(Res.string.map_cached_title))
@@ -98,7 +98,7 @@ internal fun MapSummaryCard(state: MapViewState) {
 
 @Composable
 internal fun MapEmptyFeedback(isFiltered: Boolean, eventHandler: (MapViewEvent) -> Unit) {
-    RoyCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+    AppCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         MapSummaryTitle(stringResource(if (isFiltered) Res.string.map_filter_empty_title else Res.string.map_empty))
         if (isFiltered) {
             MapSummaryText(stringResource(Res.string.map_filter_empty_hint))
@@ -109,20 +109,20 @@ internal fun MapEmptyFeedback(isFiltered: Boolean, eventHandler: (MapViewEvent) 
 
 @Composable
 private fun MapSummaryTitle(text: String) {
-    BasicText(text, style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary))
+    BasicText(text, style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary))
 }
 
 @Composable
 private fun MapSummaryText(text: String) {
-    BasicText(text, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(text, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary))
 }
 
 @Composable
 private fun MapSummaryCount(count: Int) {
     BasicText(
         stringResource(Res.string.map_summary_count, count),
-        style = RoyTheme.typography.caption.copy(
-            color = if (RoyTheme.isDark) RoyTheme.colors.primaryHover else RoyTheme.colors.primaryPressed,
+        style = AppTheme.typography.caption.copy(
+            color = if (AppTheme.isDark) AppTheme.colors.primaryHover else AppTheme.colors.primaryPressed,
         ),
     )
 }
@@ -141,11 +141,11 @@ private fun locationProblemLabel(state: MapViewState): String? {
 
 @Composable
 internal fun MapStatus(text: String, retry: MapViewEvent?, eventHandler: (MapViewEvent) -> Unit) {
-    RoyCard {
+    AppCard {
         BasicText(
             text,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
         )
         if (retry != null) SecondaryButton(stringResource(Res.string.map_retry), { eventHandler(retry) })
     }

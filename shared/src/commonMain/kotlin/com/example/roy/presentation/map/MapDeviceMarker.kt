@@ -10,17 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_device_position
 
 @Composable
 internal fun MapDeviceMarker(modifier: Modifier = Modifier) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     val label = stringResource(Res.string.map_device_position)
     Box(
-        modifier.size(RoyTheme.dimensions.spacing.medium)
+        modifier.size(AppTheme.dimensions.spacing.medium)
             .background(colors.geo, CircleShape)
             .border(2.dp, colors.surfaceElevated, CircleShape)
             .semantics { contentDescription = label },

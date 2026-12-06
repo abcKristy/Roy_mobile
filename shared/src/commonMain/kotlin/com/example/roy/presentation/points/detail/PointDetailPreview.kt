@@ -5,7 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.map.Point
 import com.example.roy.domain.map.PointTopic
 import com.example.roy.domain.map.Position
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 import kotlin.time.Instant
 
 @Preview
@@ -43,7 +43,7 @@ private fun DetailPreview(isDark: Boolean, isGone: Boolean = false, isCatalogue:
         isMembershipKnown = true,
         isLoading = false,
     )
-    RoyTheme(darkTheme = isDark) {
+    AppTheme(darkTheme = isDark) {
         val previewState = if (isGone) state.copy(point = null, isGone = true) else state
         if (isCatalogue) {
             val catalogueState = previewState.copy(

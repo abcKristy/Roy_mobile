@@ -28,7 +28,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.auth.BirthDate
 import com.example.roy.presentation.auth.currentBirthDate
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
 import org.jetbrains.compose.resources.painterResource
@@ -37,8 +37,8 @@ import roy.shared.generated.resources.*
 
 @Composable
 internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     val spacing = dimensions.spacing
     val dayList = rememberLazyListState(initialFirstVisibleItemIndex = date.day - 1)
     val monthList = rememberLazyListState(initialFirstVisibleItemIndex = date.month - 1)
@@ -55,7 +55,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                 verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
                 BasicText(stringResource(Res.string.registration_birth_date),
                     Modifier.padding(end = spacing.large).semantics { heading() },
-                    style = RoyTheme.typography.headingSmall.copy(
+                    style = AppTheme.typography.headingSmall.copy(
                         fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary))
                 val months = stringResource(Res.string.registration_months).split(',')
                 val year = currentBirthDate().year
@@ -102,10 +102,10 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
 
 @Composable
 private fun DateWheel(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit, list: LazyListState, modifier: Modifier) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     val textHeight = with(LocalDensity.current) {
-        RoyTheme.typography.button.lineHeight.toDp()
+        AppTheme.typography.button.lineHeight.toDp()
     }
     val rowHeight = maxOf(dimensions.minimumTouchTarget, textHeight + dimensions.spacing.medium)
     val latestOnSelect by rememberUpdatedState(onSelect)
@@ -123,7 +123,7 @@ private fun DateWheel(label: String, options: List<String>, selected: Int, onSel
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
-        BasicText(label, style = RoyTheme.typography.caption.copy(
+        BasicText(label, style = AppTheme.typography.caption.copy(
             fontWeight = FontWeight.Normal, color = colors.textSecondary))
         LazyColumn(state = list, modifier = Modifier.height(rowHeight * 3).fillMaxWidth()
             .semantics { contentDescription = label },
@@ -136,7 +136,7 @@ private fun DateWheel(label: String, options: List<String>, selected: Int, onSel
                         RoundedCornerShape(dimensions.radii.medium))
                     .clickable(role = Role.RadioButton) { onSelect(index) }
                     .semantics { this.selected = isSelected }, contentAlignment = Alignment.Center) {
-                    BasicText(option, style = RoyTheme.typography.button.copy(
+                    BasicText(option, style = AppTheme.typography.button.copy(
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         color = if (isSelected) colors.textPrimary else colors.textSecondary,
                         textAlign = TextAlign.Center))

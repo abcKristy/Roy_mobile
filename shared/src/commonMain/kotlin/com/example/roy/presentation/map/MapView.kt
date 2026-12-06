@@ -28,10 +28,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.map.PointFilter
-import com.example.roy.presentation.components.cards.RoyCard
+import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_close
@@ -48,12 +48,12 @@ internal fun MapView(
     eventHandler: (MapViewEvent) -> Unit,
 ) {
     val surface = LocalMapSurface.current
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val isOffline = !viewState.isOnline || viewState.isUsingCache
     val isEmpty = viewState.viewport == ViewportContent.Ready && viewState.points.isEmpty() &&
         viewState.renderStatus != MapRenderStatus.Failed && !isOffline
     val isFilteredEmpty = isEmpty && viewState.query?.filter?.isActive == true
-    BoxWithConstraints(Modifier.fillMaxSize().background(RoyTheme.colors.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         val previewHeight = minOf(280.dp, maxHeight * 0.25f)
         val isStackedHeader = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
         key(surface, viewState.surfaceRevision) {
@@ -82,19 +82,19 @@ internal fun MapView(
         ) {
             if (isStackedHeader) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(RoyTheme.dimensions.radii.large))
-                        .background(RoyTheme.colors.surfaceElevated).padding(spacing.medium),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
+                        .background(AppTheme.colors.surfaceElevated).padding(spacing.medium),
                     verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isFilteredEmpty) {
-                            Box(Modifier.width(2.dp).height(24.dp).background(RoyTheme.colors.accent))
+                            Box(Modifier.width(2.dp).height(24.dp).background(AppTheme.colors.accent))
                             Spacer(Modifier.width(spacing.small))
                         }
                         BasicText(
                             text = stringResource(if (isFilteredEmpty) Res.string.map_filter_empty_short else Res.string.map_places_nearby),
                             modifier = Modifier.fillMaxWidth(),
-                            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
                         )
                     }
                     if (isFilteredEmpty) {
@@ -107,18 +107,18 @@ internal fun MapView(
                 }
             } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(RoyTheme.dimensions.radii.large))
-                        .background(RoyTheme.colors.surfaceElevated).padding(start = spacing.medium),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
+                        .background(AppTheme.colors.surfaceElevated).padding(start = spacing.medium),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (isFilteredEmpty) {
-                        Box(Modifier.width(2.dp).height(24.dp).background(RoyTheme.colors.accent))
+                        Box(Modifier.width(2.dp).height(24.dp).background(AppTheme.colors.accent))
                         Spacer(Modifier.width(spacing.small))
                     }
                     BasicText(
                         text = stringResource(if (isFilteredEmpty) Res.string.map_filter_empty_short else Res.string.map_places_nearby),
                         modifier = Modifier.weight(1f),
-                        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
                     )
                     if (isFilteredEmpty) {
                         MapOverlayAction(stringResource(Res.string.map_reset_filter), {
@@ -157,8 +157,8 @@ internal fun MapView(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 if (viewState.preview != null) {
-                    Box(Modifier.clip(RoundedCornerShape(RoyTheme.dimensions.radii.pill))
-                        .background(RoyTheme.colors.surfaceElevated)) {
+                    Box(Modifier.clip(RoundedCornerShape(AppTheme.dimensions.radii.pill))
+                        .background(AppTheme.colors.surfaceElevated)) {
                         MapOverlayAction(stringResource(Res.string.map_close), { eventHandler(MapViewEvent.OnPreviewClosed) })
                     }
                 }
@@ -172,11 +172,11 @@ internal fun MapView(
                     ) {
                         PointDetailsButton(isEnabled = !isOffline) { eventHandler(MapViewEvent.OnDetailsRequested) }
                     }
-                    PointPreview.Loading -> RoyCard(Modifier.fillMaxWidth()) {
+                    PointPreview.Loading -> AppCard(Modifier.fillMaxWidth()) {
                         LoadingState(LoadingMode.Inline, stringResource(Res.string.map_detail_loading))
                         PointDetailsButton(isEnabled = false) {}
                     }
-                    is PointPreview.Failed -> RoyCard(Modifier.fillMaxWidth()) {
+                    is PointPreview.Failed -> AppCard(Modifier.fillMaxWidth()) {
                         MapStatus(pointErrorLabel(preview.error), MapViewEvent.OnRetryPreview, eventHandler)
                     }
                     null -> if (!isEmpty) MapSummaryCard(viewState)

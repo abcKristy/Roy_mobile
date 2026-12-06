@@ -10,14 +10,14 @@ import com.example.roy.presentation.components.TertiaryButton
 
 @Preview(name = "Tertiary button light")
 @Composable
-fun RoyTertiaryButtonLightPreview() {
-    RoyButtonPreviewSurface(darkTheme = false) { TertiaryButtonPreviewContent() }
+fun AppTertiaryButtonLightPreview() {
+    AppButtonPreviewSurface(darkTheme = false) { TertiaryButtonPreviewContent() }
 }
 
 @Preview(name = "Tertiary button dark")
 @Composable
-fun RoyTertiaryButtonDarkPreview() {
-    RoyButtonPreviewSurface(darkTheme = true) { TertiaryButtonPreviewContent() }
+fun AppTertiaryButtonDarkPreview() {
+    AppButtonPreviewSurface(darkTheme = true) { TertiaryButtonPreviewContent() }
 }
 
 @Composable

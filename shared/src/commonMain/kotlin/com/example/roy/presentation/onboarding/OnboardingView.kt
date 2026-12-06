@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
 @Composable
 internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (OnboardingViewEvent) -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
-    val colors = RoyTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val colors = AppTheme.colors
     Column(
         Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()
             .padding(horizontal = spacing.comfortable),
@@ -45,13 +45,13 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
                             onClick = { eventHandler(OnboardingViewEvent.OnBack) },
                             contentDescription = stringResource(Res.string.onboarding_back),
                         )
-                    } else Spacer(Modifier.size(RoyTheme.dimensions.minimumTouchTarget))
+                    } else Spacer(Modifier.size(AppTheme.dimensions.minimumTouchTarget))
                     Spacer(Modifier.weight(1f))
-                    Box(Modifier.heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+                    Box(Modifier.heightIn(min = AppTheme.dimensions.minimumTouchTarget)
                         .clickable(role = Role.Button) { eventHandler(OnboardingViewEvent.OnSkip) }
                         .padding(start = spacing.small), contentAlignment = Alignment.CenterEnd) {
                         BasicText(stringResource(Res.string.onboarding_skip),
-                            style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
+                            style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary))
                     }
                 }
                 val title = when (viewState.step) {
@@ -65,12 +65,12 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
                     else -> Res.string.onboarding_body_point
                 }
                 Box(Modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.CenterStart) {
-                    BasicText(stringResource(title), style = RoyTheme.typography.headingLarge.copy(
+                    BasicText(stringResource(title), style = AppTheme.typography.headingLarge.copy(
                         color = colors.textPrimary, fontWeight = FontWeight.Bold),
                         modifier = Modifier.semantics { heading() })
                 }
                 Spacer(Modifier.height(spacing.compact))
-                BasicText(stringResource(body), style = RoyTheme.typography.bodySmall.copy(
+                BasicText(stringResource(body), style = AppTheme.typography.bodySmall.copy(
                     color = colors.textSecondary, fontSize = 15.sp), modifier = Modifier.heightIn(min = 40.dp))
                 Spacer(Modifier.height(spacing.large))
                 when (viewState.step) {
@@ -91,7 +91,7 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
             repeat(3) { step ->
                 Box(Modifier.size(width = if (step == viewState.step) spacing.large else spacing.small,
                     height = spacing.small).background(if (step == viewState.step) colors.pin else colors.textSecondary,
-                    RoundedCornerShape(RoyTheme.dimensions.radii.pill)))
+                    RoundedCornerShape(AppTheme.dimensions.radii.pill)))
             }
         }
         Spacer(Modifier.height(spacing.comfortable))
@@ -106,28 +106,28 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
 
 @Composable
 private fun Scene(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().background(RoyTheme.colors.surface,
-        RoundedCornerShape(RoyTheme.dimensions.radii.extraLarge)).padding(RoyTheme.dimensions.spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.compact), content = content)
+    Column(Modifier.fillMaxWidth().background(AppTheme.colors.surface,
+        RoundedCornerShape(AppTheme.dimensions.radii.extraLarge)).padding(AppTheme.dimensions.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.compact), content = content)
 }
 
 @Composable
 private fun SceneTitle(text: String, modifier: Modifier = Modifier) {
-    BasicText(text, modifier, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary,
+    BasicText(text, modifier, style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary,
         fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold))
 }
 
 @Composable
 private fun SceneBody(text: String) {
-    BasicText(text, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary, lineHeight = 18.sp))
+    BasicText(text, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary, lineHeight = 18.sp))
 }
 
 @Composable
 private fun InfoCard(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().background(RoyTheme.colors.surface,
-        RoundedCornerShape(RoyTheme.dimensions.radii.card)).padding(RoyTheme.dimensions.spacing.medium)
+    Column(Modifier.fillMaxWidth().background(AppTheme.colors.surface,
+        RoundedCornerShape(AppTheme.dimensions.radii.card)).padding(AppTheme.dimensions.spacing.medium)
         .semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         SceneTitle(title)
         SceneBody(body)
     }
@@ -137,14 +137,14 @@ private fun InfoCard(title: String, body: String) {
 private fun NearbyScene() {
     Scene {
         Image(painterResource(Res.drawable.onboarding_map), contentDescription = null,
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(RoyTheme.dimensions.radii.large)),
+            modifier = Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(AppTheme.dimensions.radii.large)),
             contentScale = ContentScale.Crop)
-        RoyCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        AppCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             SceneTitle(stringResource(Res.string.onboarding_today))
             SceneBody(stringResource(Res.string.onboarding_meeting))
         }
     }
-    Spacer(Modifier.height(RoyTheme.dimensions.spacing.small))
+    Spacer(Modifier.height(AppTheme.dimensions.spacing.small))
     InfoCard(stringResource(Res.string.onboarding_people_title), stringResource(Res.string.onboarding_people_body))
 }
 
@@ -152,15 +152,15 @@ private fun NearbyScene() {
 private fun ChatScene() {
     Scene {
         Column(Modifier.fillMaxWidth().heightIn(min = 170.dp)
-            .background(RoyTheme.colors.background, RoundedCornerShape(RoyTheme.dimensions.radii.large))
-            .padding(RoyTheme.dimensions.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+            .background(AppTheme.colors.background, RoundedCornerShape(AppTheme.dimensions.radii.large))
+            .padding(AppTheme.dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
             ChatBubble(stringResource(Res.string.onboarding_message_first), false)
             ChatBubble(stringResource(Res.string.onboarding_message_second), true)
             ChatBubble(stringResource(Res.string.onboarding_message_third), false)
         }
     }
-    Spacer(Modifier.height(RoyTheme.dimensions.spacing.compact))
+    Spacer(Modifier.height(AppTheme.dimensions.spacing.compact))
     InfoCard(stringResource(Res.string.onboarding_chat_title), stringResource(Res.string.onboarding_chat_body))
 }
 
@@ -168,26 +168,26 @@ private fun ChatScene() {
 private fun ChatBubble(text: String, outgoing: Boolean) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (outgoing) Arrangement.End else Arrangement.Start) {
         BasicText(text, modifier = Modifier.widthIn(max = 280.dp)
-            .background(if (outgoing) RoyTheme.colors.primaryPressed else RoyTheme.colors.surface,
-                RoundedCornerShape(RoyTheme.dimensions.radii.button))
-            .padding(horizontal = RoyTheme.dimensions.spacing.compact, vertical = RoyTheme.dimensions.spacing.small),
-            style = RoyTheme.typography.caption.copy(fontWeight = FontWeight.Normal,
-                color = if (outgoing) RoyTheme.colors.textOnPrimary else RoyTheme.colors.textPrimary))
+            .background(if (outgoing) AppTheme.colors.primaryPressed else AppTheme.colors.surface,
+                RoundedCornerShape(AppTheme.dimensions.radii.button))
+            .padding(horizontal = AppTheme.dimensions.spacing.compact, vertical = AppTheme.dimensions.spacing.small),
+            style = AppTheme.typography.caption.copy(fontWeight = FontWeight.Normal,
+                color = if (outgoing) AppTheme.colors.textOnPrimary else AppTheme.colors.textPrimary))
     }
 }
 
 @Composable
 private fun PointScene() {
     Scene {
-        RoyCard(Modifier.fillMaxWidth().heightIn(min = 105.dp).semantics(mergeDescendants = true) {}) {
-            BasicText(stringResource(Res.string.onboarding_point_title), style = RoyTheme.typography.body.copy(
-                color = RoyTheme.colors.textPrimary, fontWeight = FontWeight.Bold, lineHeight = 20.sp))
-            BasicText(stringResource(Res.string.onboarding_point_details), style = RoyTheme.typography.bodySmall.copy(
-                color = RoyTheme.colors.textSecondary, fontSize = 13.sp, lineHeight = 17.sp))
-            BasicText(stringResource(Res.string.onboarding_point_people), style = RoyTheme.typography.bodySmall.copy(
-                color = RoyTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp))
+        AppCard(Modifier.fillMaxWidth().heightIn(min = 105.dp).semantics(mergeDescendants = true) {}) {
+            BasicText(stringResource(Res.string.onboarding_point_title), style = AppTheme.typography.body.copy(
+                color = AppTheme.colors.textPrimary, fontWeight = FontWeight.Bold, lineHeight = 20.sp))
+            BasicText(stringResource(Res.string.onboarding_point_details), style = AppTheme.typography.bodySmall.copy(
+                color = AppTheme.colors.textSecondary, fontSize = 13.sp, lineHeight = 17.sp))
+            BasicText(stringResource(Res.string.onboarding_point_people), style = AppTheme.typography.bodySmall.copy(
+                color = AppTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp))
         }
     }
-    Spacer(Modifier.height(RoyTheme.dimensions.spacing.compact))
+    Spacer(Modifier.height(AppTheme.dimensions.spacing.compact))
     InfoCard(stringResource(Res.string.onboarding_point_status), stringResource(Res.string.onboarding_point_capacity))
 }

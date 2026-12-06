@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.presentation.components.DestructiveButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_logout
@@ -24,11 +24,11 @@ import roy.shared.generated.resources.tab_profile
 
 @Composable
 internal fun ProfileSessionView(
-    status: RoyRootOperations,
-    eventHandler: (RoyRootViewEvent) -> Unit,
+    status: AppRootOperations,
+    eventHandler: (AppRootViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     Column(
         Modifier.fillMaxWidth().padding(spacing.comfortable),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -37,19 +37,19 @@ internal fun ProfileSessionView(
         BasicText(
             stringResource(Res.string.tab_profile),
             Modifier.semantics { heading() },
-            style = RoyTheme.typography.headingMedium.copy(color = colors.textPrimary),
+            style = AppTheme.typography.headingMedium.copy(color = colors.textPrimary),
         )
         DestructiveButton(
             label = stringResource(Res.string.auth_logout),
             isEnabled = !status.isLoggingOut,
             isSubmitting = status.isLoggingOut,
-            onClick = { eventHandler(RoyRootViewEvent.OnLogout) },
+            onClick = { eventHandler(AppRootViewEvent.OnLogout) },
         )
         status.logoutError?.let { error ->
             BasicText(
                 stringResource(if (error == AuthErrorCode.Network) Res.string.auth_network else Res.string.auth_logout_failed),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = RoyTheme.typography.bodySmall.copy(color = colors.error),
+                style = AppTheme.typography.bodySmall.copy(color = colors.error),
             )
         }
     }

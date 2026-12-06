@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.contentDescription
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.map_overflow
 import roy.shared.generated.resources.map_device_position
@@ -84,8 +84,8 @@ internal class MapLibreSurface(
         modifier: Modifier,
     ) {
         var useEmptyStyle by remember(styleUrl) { mutableStateOf(false) }
-        val colors = RoyTheme.colors
-        val deviceSize = RoyTheme.dimensions.spacing.medium
+        val colors = AppTheme.colors
+        val deviceSize = AppTheme.dimensions.spacing.medium
         val deviceLabel = stringResource(Res.string.map_device_position)
         val map = rememberMapState(
             baseStyle = if (useEmptyStyle || styleUrl == null) BaseStyle.Empty else BaseStyle.Uri(styleUrl),
@@ -230,7 +230,7 @@ internal class MapLibreSurface(
             state.markers.forEach { marker ->
                 key(marker.pointId) {
                     Box(Modifier.placedAt(marker.position.toLibrePosition(), Alignment.BottomCenter)
-                        .size(RoyTheme.dimensions.minimumTouchTarget)
+                        .size(AppTheme.dimensions.minimumTouchTarget)
                         .semantics {
                             contentDescription = marker.label
                             role = Role.Button

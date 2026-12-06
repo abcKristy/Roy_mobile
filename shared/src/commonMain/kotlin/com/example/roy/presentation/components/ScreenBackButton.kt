@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 /** Aligns the visible chevron with the content edge, keeping the full navigation touch target. */
 @Composable
@@ -25,8 +25,8 @@ internal fun ScreenBackButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
 ) {
-    val dimensions = RoyTheme.dimensions
-    val color = if (isEnabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled
+    val dimensions = AppTheme.dimensions
+    val color = if (isEnabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled
     Box(
         modifier.size(dimensions.minimumTouchTarget)
             .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)

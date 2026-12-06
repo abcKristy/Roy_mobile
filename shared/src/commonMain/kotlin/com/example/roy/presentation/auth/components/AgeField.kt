@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import com.example.roy.presentation.components.fields.RoyTextField
+import com.example.roy.presentation.components.fields.AppTextField
 
 @Composable
 internal fun AgeField(
@@ -18,7 +18,7 @@ internal fun AgeField(
     onImeAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    RoyTextField(
+    AppTextField(
         value = ageText,
         maxLength = 5,
         label = label,

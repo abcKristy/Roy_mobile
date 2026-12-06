@@ -2,7 +2,7 @@ package com.example.roy.presentation.points.create
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.components.preview.RoyPreviewSurface
+import com.example.roy.presentation.components.preview.AppPreviewSurface
 import com.example.roy.presentation.core.formatLocalDateTime
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
@@ -43,7 +43,7 @@ private fun BlockedLargeTextPreview() = PreviewQuotaPanel(false, isBlocked = tru
 
 @Composable
 private fun PreviewQuotaPanel(darkTheme: Boolean, isBlocked: Boolean) {
-    RoyPreviewSurface(darkTheme = darkTheme) {
+    AppPreviewSurface(darkTheme = darkTheme) {
         PointCreationQuotaPanel(
             title = stringResource(if (isBlocked) Res.string.create_point_quota_blocked_title else Res.string.create_point_last_slot_title),
             supportingText = stringResource(if (isBlocked) Res.string.create_point_quota_blocked_support else Res.string.create_point_quota_last_slot_support),

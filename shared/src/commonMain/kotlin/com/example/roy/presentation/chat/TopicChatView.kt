@@ -26,12 +26,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -50,9 +50,9 @@ internal fun TopicChatView(
     isHistoryBehindMeetingSheet: Boolean = false,
     eventHandler: (TopicChatViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -66,7 +66,7 @@ internal fun TopicChatView(
         val secondaryMaxHeight = maxHeight * 0.30f
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth()) {
-                RoyScreenHeader(
+                AppScreenHeader(
                     title = visibleDetail?.topicLabel ?: stringResource(Res.string.chat_title),
                     subtitle = visibleDetail?.address,
                     isCompact = true,

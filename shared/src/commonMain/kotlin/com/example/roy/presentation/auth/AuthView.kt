@@ -26,8 +26,8 @@ import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
@@ -44,8 +44,8 @@ internal fun AuthView(
         RegistrationView(viewState, errors, formError, password, eventHandler)
         return
     }
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val enabled = !viewState.isSubmitting
     val passwordFocus = remember { FocusRequester() }
@@ -76,12 +76,12 @@ internal fun AuthView(
             BasicText(
                 stringResource(if (errors.isNotEmpty()) Res.string.login_errors_title else Res.string.auth_login_title),
                 Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                style = RoyTheme.typography.headingLarge.copy(color = colors.textPrimary),
+                style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary),
             )
             Spacer(Modifier.height(spacing.compact))
             BasicText(
                 stringResource(if (errors.isNotEmpty()) Res.string.login_errors_intro else Res.string.auth_login_intro),
-                style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary),
+                style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary),
             )
             Spacer(Modifier.height(spacing.compact))
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
@@ -93,7 +93,7 @@ internal fun AuthView(
                     isCompact = true,
                     onImeNext = { passwordFocus.requestFocus() },
                 )
-                RoyTextField(
+                AppTextField(
                     value = password,
                     maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
@@ -120,15 +120,15 @@ internal fun AuthView(
                 Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)
                     .clickable(enabled = enabled, role = Role.Button) { eventHandler(AuthViewEvent.OnSwitchMode) }
                     .padding(vertical = spacing.compact),
-                style = RoyTheme.typography.bodySmall.copy(
-                    fontWeight = RoyTheme.typography.button.fontWeight,
+                style = AppTheme.typography.bodySmall.copy(
+                    fontWeight = AppTheme.typography.button.fontWeight,
                     color = if (!enabled) colors.textDisabled else if (colors.background.luminance() > .5f)
                         colors.primaryPressed else colors.primaryHover,
                 ),
             )
             if (formError != null) {
                 BasicText(formError, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = RoyTheme.typography.bodySmall.copy(color = colors.error))
+                    style = AppTheme.typography.bodySmall.copy(color = colors.error))
             }
             Spacer(Modifier.height(spacing.large))
             Spacer(Modifier.weight(1f))

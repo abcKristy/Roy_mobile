@@ -35,13 +35,13 @@ import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.profile.ProfileSport
-import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.meetings.meetingLocalFields
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -50,14 +50,14 @@ import kotlin.time.Clock
 
 @Composable
 internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     Column(
-        Modifier.fillMaxSize().background(RoyTheme.colors.background)
+        Modifier.fillMaxSize().background(AppTheme.colors.background)
             .verticalScroll(rememberScrollState()).padding(spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
-        RoyScreenHeader(
+        AppScreenHeader(
             title = stringResource(Res.string.tab_profile),
             modifier = Modifier.heightIn(min = dimensions.minimumTouchTarget),
             actions = {
@@ -70,14 +70,14 @@ internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (Prof
                         painterResource(Res.drawable.profile_settings),
                         contentDescription = stringResource(Res.string.profile_settings_heading),
                         modifier = Modifier.size(dimensions.iconSize),
-                        colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
+                        colorFilter = ColorFilter.tint(AppTheme.colors.textPrimary),
                     )
                 }
             },
         )
         BasicText(
             stringResource(Res.string.profile_intro),
-            style = RoyTheme.typography.bodySmall.copy(fontSize = 15.sp, color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.bodySmall.copy(fontSize = 15.sp, color = AppTheme.colors.textSecondary),
         )
         if (!state.isOnline) ProfileOverviewText(stringResource(Res.string.profile_offline), live = true)
         if (state.isCached) ProfileOverviewText(stringResource(Res.string.profile_cached))
@@ -166,7 +166,7 @@ internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (Prof
 
 @Composable
 private fun ProfileHero(user: AuthUser, state: ProfileViewState) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = spacing.compact, vertical = spacing.extraSmall)) {
         if (maxWidth < 320.dp && LocalDensity.current.fontScale >= 1.5f) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
@@ -187,12 +187,12 @@ private fun ProfileHero(user: AuthUser, state: ProfileViewState) {
 
 @Composable
 private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         BasicText(
             user.displayName,
             Modifier.semantics { heading() },
-            style = RoyTheme.typography.headingMedium.copy(
-                fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = RoyTheme.colors.textPrimary,
+            style = AppTheme.typography.headingMedium.copy(
+                fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary,
             ),
         )
         ProfileOverviewText(stringResource(
@@ -207,15 +207,15 @@ private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
 
 @Composable
 internal fun ProfileSummarySection(title: String, content: @Composable () -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(
         Modifier.fillMaxWidth().padding(spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
         BasicText(
             title, Modifier.semantics { heading() },
-            style = RoyTheme.typography.body.copy(
-                lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = RoyTheme.colors.textPrimary,
+            style = AppTheme.typography.body.copy(
+                lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary,
             ),
         )
         content()
@@ -224,7 +224,7 @@ internal fun ProfileSummarySection(title: String, content: @Composable () -> Uni
 
 @Composable
 internal fun ProfileSportLabels(sports: List<ProfileSport>) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     FlowRow(
         maxItemsInEachRow = 3,
         horizontalArrangement = Arrangement.spacedBy(spacing.small),
@@ -233,9 +233,9 @@ internal fun ProfileSportLabels(sports: List<ProfileSport>) {
         sports.forEach { sport ->
             BasicText(
                 sport.label,
-                Modifier.border(1.dp, RoyTheme.colors.outline, RoundedCornerShape(RoyTheme.dimensions.radii.pill))
+                Modifier.border(1.dp, AppTheme.colors.outline, RoundedCornerShape(AppTheme.dimensions.radii.pill))
                     .padding(horizontal = spacing.compact, vertical = spacing.small),
-                style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
             )
         }
     }
@@ -246,7 +246,7 @@ internal fun ProfileOverviewText(text: String, live: Boolean = false) {
     BasicText(
         text,
         if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-        style = RoyTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 17.sp, color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 17.sp, color = AppTheme.colors.textSecondary),
     )
 }
 

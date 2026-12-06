@@ -33,10 +33,10 @@ import com.example.roy.domain.auth.canReplaceInput
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
-fun RoyTextField(
+fun AppTextField(
     value: String,
     label: String,
     onValueChange: (String) -> Unit,
@@ -57,7 +57,7 @@ fun RoyTextField(
 ) {
     var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
     val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
-    RoyTextField(
+    AppTextField(
         value = displayed,
         onValueChange = { updated ->
             editorValue = updated
@@ -72,7 +72,7 @@ fun RoyTextField(
 }
 
 @Composable
-fun RoyTextField(
+fun AppTextField(
     value: TextFieldValue,
     label: String,
     onValueChange: (TextFieldValue) -> Unit,
@@ -91,9 +91,9 @@ fun RoyTextField(
     labelTextStyle: TextStyle? = null,
     maxLength: Int? = null,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()

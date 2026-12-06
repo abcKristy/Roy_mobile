@@ -31,7 +31,7 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.startup_logo
@@ -82,9 +82,9 @@ internal fun PointDetailView(
         RemovedPointView(strings, eventHandler)
         return
     }
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     val point = viewState.point
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable),
@@ -177,7 +177,7 @@ private fun RemovedPointView(
     strings: PointDetailStrings,
     eventHandler: (PointDetailEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -203,8 +203,8 @@ private fun RemovedPointView(
                     heading()
                     liveRegion = LiveRegionMode.Polite
                 },
-                style = RoyTheme.typography.headingLarge.copy(
-                    color = RoyTheme.colors.textPrimary,
+                style = AppTheme.typography.headingLarge.copy(
+                    color = AppTheme.colors.textPrimary,
                     textAlign = TextAlign.Center,
                 ),
             )
@@ -212,8 +212,8 @@ private fun RemovedPointView(
             BasicText(
                 text = strings.goneBody,
                 modifier = Modifier.fillMaxWidth(),
-                style = RoyTheme.typography.bodySmall.copy(
-                    color = RoyTheme.colors.textSecondary,
+                style = AppTheme.typography.bodySmall.copy(
+                    color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
                 ),
             )

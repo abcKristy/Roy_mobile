@@ -9,7 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import com.example.roy.shared.RoyAndroidApp
+import com.example.roy.shared.AndroidApp
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
     private val meetingTargets = Channel<MeetingNotificationTarget>(Channel.CONFLATED)
     private val meetingTargetFlow = meetingTargets.receiveAsFlow()
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        RoyPush.refreshPermission()
+        PushNotificationRuntime.refreshPermission()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,27 +26,27 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receiveMeetingTarget(intent)
 
         setContent {
-            RoyAndroidApp(applicationContext, apiOrigin(), meetingTargetFlow, RoyPush.notificationTargets, RoyPush.runtime)
+            AndroidApp(applicationContext, apiOrigin(), meetingTargetFlow, PushNotificationRuntime.notificationTargets, PushNotificationRuntime.runtime)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        RoyPush.bindPermissionRequest(::requestPushPermission)
-        RoyPush.refreshPermission()
+        PushNotificationRuntime.bindPermissionRequest(::requestPushPermission)
+        PushNotificationRuntime.refreshPermission()
     }
 
     override fun onPause() {
-        RoyPush.bindPermissionRequest(null)
+        PushNotificationRuntime.bindPermissionRequest(null)
         super.onPause()
     }
 
     private fun requestPushPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
-            (RoyPush.runtime.authorization.value == com.example.roy.push.PushAuthorization.NotAsked ||
+            (PushNotificationRuntime.runtime.authorization.value == com.example.roy.push.PushAuthorization.NotAsked ||
                 shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
         ) {
-            RoyPush.markRequested()
+            PushNotificationRuntime.markRequested()
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))

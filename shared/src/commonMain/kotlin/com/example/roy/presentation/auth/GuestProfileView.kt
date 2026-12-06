@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -31,8 +31,8 @@ internal sealed class GuestProfileViewEvent {
 
 @Composable
 internal fun GuestProfileView(eventHandler: (GuestProfileViewEvent) -> Unit) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
         val viewportHeight = maxHeight
@@ -51,10 +51,10 @@ internal fun GuestProfileView(eventHandler: (GuestProfileViewEvent) -> Unit) {
                     Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
             }
             BasicText(stringResource(Res.string.login_guest_title), Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingLarge.copy(color = colors.textPrimary))
+                style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary))
             Spacer(Modifier.height(spacing.compact))
             BasicText(stringResource(Res.string.login_guest_intro),
-                style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
+                style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary))
             Spacer(Modifier.height(spacing.compact))
             Column(verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
                 GuestProfileBenefit(Res.string.login_guest_nearby_title, Res.string.login_guest_nearby_intro)
@@ -78,20 +78,20 @@ internal fun GuestProfileView(eventHandler: (GuestProfileViewEvent) -> Unit) {
     }
 }
 
-/** RoyCard uses elevated surfaces; this local static benefit uses the Figma surface token. */
+/** AppCard uses elevated surfaces; this local static benefit uses the Figma surface token. */
 @Composable
 private fun GuestProfileBenefit(title: StringResource, description: StringResource) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     Column(
         Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(dimensions.radii.card))
             .padding(dimensions.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
     ) {
         BasicText(stringResource(title),
-            style = RoyTheme.typography.body.copy(color = colors.textPrimary,
-                fontWeight = RoyTheme.typography.button.fontWeight))
+            style = AppTheme.typography.body.copy(color = colors.textPrimary,
+                fontWeight = AppTheme.typography.button.fontWeight))
         BasicText(stringResource(description),
-            style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
+            style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary))
     }
 }

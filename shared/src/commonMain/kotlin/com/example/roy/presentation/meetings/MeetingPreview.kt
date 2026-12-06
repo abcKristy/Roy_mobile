@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.meetings.MeetingOverlap
 import com.example.roy.domain.meetings.MeetingProposal
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 
 @Preview(name = "Meetings light")
 @Composable
 private fun MeetingLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         MeetingDialogs(MeetingViewState(sheet = MeetingSheet.List, canCreate = true), {})
     }
 }
@@ -18,7 +18,7 @@ private fun MeetingLightPreview() {
 @Preview(name = "Meetings dark")
 @Composable
 private fun MeetingDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         MeetingDialogs(MeetingViewState(sheet = MeetingSheet.List, canCreate = true), {})
     }
 }
@@ -48,7 +48,7 @@ private fun MeetingCachedListErrorPreview(darkTheme: Boolean) {
         createdAt = start,
         updatedAt = start,
     )
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingDialogs(
             MeetingViewState(
                 sheet = MeetingSheet.List,
@@ -65,7 +65,7 @@ private fun MeetingCachedListErrorPreview(darkTheme: Boolean) {
 @Preview(name = "Пересечение броней — светлая тема")
 @Composable
 private fun MeetingOverlapLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         MeetingDialogs(overlapPreviewState(), {})
     }
 }
@@ -80,7 +80,7 @@ private fun MeetingCreateCompactDarkPreview() = MeetingCreateCompactPreview(true
 
 @Composable
 private fun MeetingCreateCompactPreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingDialogs(
             MeetingViewState(
                 sheet = MeetingSheet.Create,
@@ -95,7 +95,7 @@ private fun MeetingCreateCompactPreview(darkTheme: Boolean) {
 @Preview(name = "Пересечение броней — компактный, крупный шрифт", widthDp = 320, heightDp = 640, fontScale = 2f)
 @Composable
 private fun MeetingOverlapCompactDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         MeetingDialogs(overlapPreviewState(), {})
     }
 }

@@ -8,8 +8,8 @@ import android.content.Intent
 class DebugPushFixtureReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            "com.example.roy.debug.PUSH_TOKEN" -> RoyPush.updateProviderToken(intent.getStringExtra("token"))
-            "com.example.roy.debug.PUSH_MESSAGE" -> RoyPush.show(context, RoyPush.payload(intent))
+            "com.example.roy.debug.PUSH_TOKEN" -> PushNotificationRuntime.updateProviderToken(intent.getStringExtra("token"))
+            "com.example.roy.debug.PUSH_MESSAGE" -> PushNotificationRuntime.show(context, PushNotificationRuntime.payload(intent))
         }
     }
 }

@@ -4,14 +4,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 @Immutable
-data class RoyPrimaryGradient(
+data class AppPrimaryGradient(
     val start: Color,
     val end: Color,
 )
 
 @Immutable
-data class RoyColors(
-    val primaryGradient: RoyPrimaryGradient,
+data class AppColors(
+    val primaryGradient: AppPrimaryGradient,
     val primaryActionBackground: Color,
     val secondaryActionBackground: Color,
     val disabledActionBackground: Color,
@@ -42,8 +42,8 @@ data class RoyColors(
 
 private val Red600 = Color(0xFFFF1744)
 
-internal val RoyLightColors = RoyColors(
-    primaryGradient = RoyPrimaryGradient(
+internal val AppLightColors = AppColors(
+    primaryGradient = AppPrimaryGradient(
         start = Color(0xFFFF3D00),
         end = Red600,
     ),
@@ -75,8 +75,8 @@ internal val RoyLightColors = RoyColors(
     surfaceBeige = Color(0xFFF4EDE3),
 )
 
-internal val RoyDarkColors = RoyColors(
-    primaryGradient = RoyPrimaryGradient(
+internal val AppDarkColors = AppColors(
+    primaryGradient = AppPrimaryGradient(
         start = Color(0xFFFF3D00),
         end = Red600,
     ),

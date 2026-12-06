@@ -28,8 +28,8 @@ import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.feedback_loading_title
 import roy.shared.generated.resources.feedback_loading_subtitle
-import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.indicators.AppLoadingIndicator
+import com.example.roy.presentation.theme.AppTheme
 
 enum class LoadingMode { Inline, Fullscreen }
 
@@ -39,9 +39,9 @@ fun LoadingState(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val dimensions = AppTheme.dimensions
     val semantics = Modifier.clearAndSetSemantics {
         this.contentDescription = contentDescription
         progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
@@ -52,7 +52,7 @@ fun LoadingState(
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoyLoadingIndicator(colors.primaryGradient.start, Modifier.size(dimensions.spacing.medium))
+            AppLoadingIndicator(colors.primaryGradient.start, Modifier.size(dimensions.spacing.medium))
             BasicText(contentDescription, style = typography.bodySmall.copy(color = colors.textPrimary))
         }
         LoadingMode.Fullscreen -> BoxWithConstraints(

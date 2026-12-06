@@ -3,12 +3,12 @@ package com.example.roy.presentation.auth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.auth.AuthMode
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Login light")
 @Composable
 internal fun AuthLoginPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         AuthView(AuthViewState(AuthMode.Login), emptyMap(), null, "") {}
     }
 }
@@ -16,7 +16,7 @@ internal fun AuthLoginPreview() {
 @Preview(name = "Registration dark")
 @Composable
 internal fun AuthRegistrationPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         AuthView(AuthViewState(AuthMode.Register), emptyMap(), null, "") {}
     }
 }
@@ -24,7 +24,7 @@ internal fun AuthRegistrationPreview() {
 @Preview(name = "Login dark")
 @Composable
 internal fun AuthLoginPreviewPaired() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         AuthView(AuthViewState(AuthMode.Login), emptyMap(), null, "") {}
     }
 }
@@ -32,7 +32,7 @@ internal fun AuthLoginPreviewPaired() {
 @Preview(name = "Registration light")
 @Composable
 internal fun AuthRegistrationPreviewPaired() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         AuthView(AuthViewState(AuthMode.Register), emptyMap(), null, "") {}
     }
 }
@@ -88,7 +88,7 @@ private fun RegistrationStatePreview(dark: Boolean, hasErrors: Boolean = false, 
         acceptedPrivacyPolicyVersion = "preview",
         isBirthDatePickerVisible = picker,
     )
-    RoyTheme(darkTheme = dark) {
+    AppTheme(darkTheme = dark) {
         val errors = if (hasErrors) mapOf(
             com.example.roy.domain.auth.AuthField.DisplayName to "Укажите имя",
             com.example.roy.domain.auth.AuthField.Phone to "Проверьте номер телефона",
@@ -133,7 +133,7 @@ internal fun LoginEnlargedPreview() = LoginStatePreview(dark = false, hasErrors 
 
 @Composable
 private fun LoginStatePreview(dark: Boolean, hasErrors: Boolean = false, isSubmitting: Boolean = false) {
-    RoyTheme(darkTheme = dark) {
+    AppTheme(darkTheme = dark) {
         AuthView(
             viewState = AuthViewState(AuthMode.Login, phone = if (hasErrors) "" else "+79991234567",
                 isSubmitting = isSubmitting),
@@ -149,25 +149,25 @@ private fun LoginStatePreview(dark: Boolean, hasErrors: Boolean = false, isSubmi
 @Preview(name = "Guest profile light")
 @Composable
 internal fun GuestProfileLightPreview() {
-    RoyTheme(darkTheme = false) { GuestProfileView {} }
+    AppTheme(darkTheme = false) { GuestProfileView {} }
 }
 
 @Preview(name = "Guest profile dark")
 @Composable
 internal fun GuestProfileDarkPreview() {
-    RoyTheme(darkTheme = true) { GuestProfileView {} }
+    AppTheme(darkTheme = true) { GuestProfileView {} }
 }
 
 @Preview(name = "Guest profile enlarged", fontScale = 2f, widthDp = 320, heightDp = 640)
 @Composable
 internal fun GuestProfileEnlargedPreview() {
-    RoyTheme(darkTheme = false) { GuestProfileView {} }
+    AppTheme(darkTheme = false) { GuestProfileView {} }
 }
 
 @Preview(name = "Login phone limit light")
 @Composable
 internal fun AuthPhoneLimitLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         AuthView(AuthViewState(AuthMode.Login, phone = "+79000000000"), emptyMap(), null, "") {}
     }
 }
@@ -175,7 +175,7 @@ internal fun AuthPhoneLimitLightPreview() {
 @Preview(name = "Login phone limit dark")
 @Composable
 internal fun AuthPhoneLimitDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         AuthView(AuthViewState(AuthMode.Login, phone = "+79000000000"), emptyMap(), null, "") {}
     }
 }

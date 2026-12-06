@@ -8,7 +8,7 @@ import com.example.roy.domain.profile.ProfileSport
 import com.example.roy.domain.profile.ProfileNearbyGroups
 import com.example.roy.domain.profile.ProfileNextMeeting
 import com.example.roy.domain.profile.ProfileProblem
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 import kotlin.time.Instant
 
 private val previewUser = AuthUser("preview", "Анна", null, "+7 999 123-45-67", 24, null, Instant.DISTANT_PAST)
@@ -37,7 +37,7 @@ private fun ProfileCompactDarkPreview() = ProfileCompactPreview(true)
 @Composable
 private fun ProfileCompactPreview(darkTheme: Boolean) {
     val user = AuthUser("preview", "Анна Александровна Тихонова", null, "+447700900200", 25, null, Instant.DISTANT_PAST)
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         ProfileView(previewState.copy(user = user, nameDraft = user.displayName), {})
     }
 }
@@ -45,7 +45,7 @@ private fun ProfileCompactPreview(darkTheme: Boolean) {
 @Preview(name = "Profile light", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         ProfileView(previewState, {})
     }
 }
@@ -53,7 +53,7 @@ private fun ProfileLightPreview() {
 @Preview(name = "Profile dark", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         ProfileView(previewState, {})
     }
 }
@@ -61,7 +61,7 @@ private fun ProfileDarkPreview() {
 @Preview(name = "Edit profile light")
 @Composable
 private fun ProfileEditorLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         ProfileEditorDialog(
             ProfileViewState(user = previewUser, nameDraft = previewUser.displayName, editor = ProfileEditor.Identity),
             ProfileEditor.Identity, {},
@@ -72,7 +72,7 @@ private fun ProfileEditorLightPreview() {
 @Preview(name = "Password editor dark")
 @Composable
 private fun ProfilePasswordDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         ProfileEditorDialog(
             ProfileViewState(user = previewUser, editor = ProfileEditor.Password),
             ProfileEditor.Password, {},
@@ -83,7 +83,7 @@ private fun ProfilePasswordDarkPreview() {
 @Preview(name = "Edit profile dark")
 @Composable
 private fun ProfileEditorDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         ProfileEditorDialog(
             ProfileViewState(user = previewUser, nameDraft = previewUser.displayName, editor = ProfileEditor.Identity),
             ProfileEditor.Identity, {},
@@ -94,7 +94,7 @@ private fun ProfileEditorDarkPreview() {
 @Preview(name = "Password editor light")
 @Composable
 private fun ProfilePasswordLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         ProfileEditorDialog(
             ProfileViewState(user = previewUser, editor = ProfileEditor.Password),
             ProfileEditor.Password, {},
@@ -151,7 +151,7 @@ private fun ProfileFavoritesDarkPreview() = ProfileFavoritesPreview(true)
 
 @Composable
 private fun ProfileFavoritesPreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         ProfileFavoritesDialog(previewState.copy(isFavoritesEditorOpen = true,
             favoriteSportKeysDraft = setOf("football", "basketball")), {})
     }
@@ -159,7 +159,7 @@ private fun ProfileFavoritesPreview(darkTheme: Boolean) {
 
 @Composable
 private fun ProfileStatePreview(darkTheme: Boolean, state: ProfileViewState) {
-    RoyTheme(darkTheme = darkTheme) { ProfileView(state, {}) }
+    AppTheme(darkTheme = darkTheme) { ProfileView(state, {}) }
 }
 
 @Preview(name = "Profile settings offline light", widthDp = 412, heightDp = 807)

@@ -30,7 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -55,10 +55,10 @@ internal fun RegistrationSuccessView(
     viewState: RegistrationSuccessViewState,
     eventHandler: (RegistrationSuccessViewEvent) -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
     val markerSize = dimensions.avatarMedium
     val connector = colors.pin.copy(alpha = 0.24f)
 
@@ -124,7 +124,7 @@ internal fun RegistrationSuccessView(
                                 painter = painterResource(Res.drawable.map_pin),
                                 contentDescription = null,
                                 modifier = Modifier.size(dimensions.iconSize),
-                                colorFilter = ColorFilter.tint(if (RoyTheme.isDark) colors.pin else colors.primaryPressed),
+                                colorFilter = ColorFilter.tint(if (AppTheme.isDark) colors.pin else colors.primaryPressed),
                             )
                         }
                     }
@@ -165,8 +165,8 @@ private fun TimelineTitle(text: String) {
     BasicText(
         text = text,
         modifier = Modifier.semantics { heading() },
-        style = RoyTheme.typography.body.copy(
-            color = RoyTheme.colors.textPrimary,
+        style = AppTheme.typography.body.copy(
+            color = AppTheme.colors.textPrimary,
             fontWeight = FontWeight.SemiBold,
         ),
     )

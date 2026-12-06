@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun PointCustomTopicDialog(
@@ -53,9 +53,9 @@ internal fun PointCustomTopicContent(
     strings: PointDetailStrings,
     eventHandler: (PointDetailEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val dimensions = AppTheme.dimensions
     val isSubmitting = state.operation == PointDetailOperation.Add
     val canSubmit = state.isOnline && !state.isBusy
     BasicText(strings.add, Modifier.semantics { heading() }, typography.headingSmall.copy(color = colors.textPrimary))

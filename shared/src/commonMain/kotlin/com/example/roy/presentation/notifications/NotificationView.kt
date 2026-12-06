@@ -27,11 +27,11 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.RoyCard
+import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,8 +48,8 @@ internal fun NotificationView(
         NotificationCenterView(viewState, eventHandler)
         return
     }
-    val spacing = RoyTheme.dimensions.spacing
-    Box(Modifier.fillMaxSize().background(RoyTheme.colors.background)) {
+    val spacing = AppTheme.dimensions.spacing
+    Box(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable)
             .padding(top = if (viewState.isSettingsSaved) spacing.extraLarge else spacing.space40)) {
             if (viewState.isSettingsSaved) {
@@ -71,12 +71,12 @@ internal fun NotificationView(
                             BasicText(
                                 stringResource(Res.string.notification_settings_title),
                                 Modifier.semantics { heading() },
-                                style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+                                style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
                             )
                             BasicText(
                                 stringResource(Res.string.notification_settings_hint),
-                                style = RoyTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
-                                    color = RoyTheme.colors.textSecondary),
+                                style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
+                                    color = AppTheme.colors.textSecondary),
                             )
                         }
                     }
@@ -153,7 +153,7 @@ private fun ColumnScope.NotificationPermissionExplanation(
     viewState: NotificationViewState,
     eventHandler: (NotificationEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth(),
         contentPadding = PaddingValues(bottom = spacing.medium),
@@ -163,10 +163,10 @@ private fun ColumnScope.NotificationPermissionExplanation(
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 BasicText(stringResource(Res.string.notification_permission_title),
                     Modifier.semantics { heading() },
-                    style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary))
+                    style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary))
                 BasicText(stringResource(Res.string.notification_permission_hint),
-                    style = RoyTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
-                        color = RoyTheme.colors.textSecondary))
+                    style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
+                        color = AppTheme.colors.textSecondary))
             }
         }
         item {
@@ -206,23 +206,23 @@ private fun NotificationPermissionExample(
     description: StringResource,
     time: StringResource? = null,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(RoyTheme.dimensions.radii.card))
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.card))
         .background(colors.surface).padding(spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.small)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             BasicText(stringResource(category),
-                Modifier.border(1.dp, colors.outline, RoundedCornerShape(RoyTheme.dimensions.radii.pill))
+                Modifier.border(1.dp, colors.outline, RoundedCornerShape(AppTheme.dimensions.radii.pill))
                     .padding(horizontal = spacing.small, vertical = 2.dp),
-                style = RoyTheme.typography.caption.copy(color = colors.textSecondary))
+                style = AppTheme.typography.caption.copy(color = colors.textSecondary))
             if (time != null) BasicText(stringResource(time),
-                style = RoyTheme.typography.caption.copy(color = colors.textSecondary))
+                style = AppTheme.typography.caption.copy(color = colors.textSecondary))
         }
-        BasicText(stringResource(title), style = RoyTheme.typography.body.copy(
+        BasicText(stringResource(title), style = AppTheme.typography.body.copy(
             fontWeight = FontWeight.SemiBold, lineHeight = 20.sp, color = colors.textPrimary))
-        BasicText(stringResource(description), style = RoyTheme.typography.bodySmall.copy(
+        BasicText(stringResource(description), style = AppTheme.typography.bodySmall.copy(
             fontSize = 13.sp, lineHeight = 18.sp, color = colors.textSecondary))
     }
 }
@@ -235,7 +235,7 @@ private fun NotificationSettingsAction(
     isSubmitting: Boolean = false,
 ) {
     PrimaryButton(text = text, onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(vertical = RoyTheme.dimensions.spacing.small),
+        modifier = Modifier.fillMaxWidth().padding(vertical = AppTheme.dimensions.spacing.small),
         isEnabled = isEnabled, isSubmitting = isSubmitting,
     )
 }
@@ -250,11 +250,11 @@ private fun NotificationSavedContent(modifier: Modifier) {
                 Image(painterResource(Res.drawable.notification_saved_mark), contentDescription = null,
                     modifier = Modifier.requiredSize(518.4.dp))
             }
-            Spacer(Modifier.height(RoyTheme.dimensions.spacing.medium))
+            Spacer(Modifier.height(AppTheme.dimensions.spacing.medium))
             BasicText(stringResource(Res.string.notification_settings_saved),
                 Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                style = RoyTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
-                    color = RoyTheme.colors.textPrimary, textAlign = TextAlign.Center))
+                style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
+                    color = AppTheme.colors.textPrimary, textAlign = TextAlign.Center))
         }
     }
 }
@@ -262,10 +262,10 @@ private fun NotificationSavedContent(modifier: Modifier) {
 @Composable
 private fun PermissionBanner(permission: PushPermission, onRequest: () -> Unit, onDismiss: () -> Unit) {
     val denied = permission == PushPermission.Denied
-    RoyCard(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         BasicText(stringResource(if (denied) Res.string.notifications_permission_denied
             else Res.string.notifications_permission_not_asked),
-            style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary))
+            style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary))
         SecondaryButton(stringResource(if (denied) Res.string.notifications_permission_settings
             else Res.string.notifications_permission_allow), onRequest)
         TertiaryButton(stringResource(Res.string.notifications_permission_later), onDismiss)
@@ -280,19 +280,19 @@ private fun NotificationToggle(
     enabled: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     Row(
-        Modifier.fillMaxWidth().sizeIn(minHeight = RoyTheme.dimensions.minimumTouchTarget)
-            .clip(RoundedCornerShape(RoyTheme.dimensions.radii.card)).background(colors.surface)
+        Modifier.fillMaxWidth().sizeIn(minHeight = AppTheme.dimensions.minimumTouchTarget)
+            .clip(RoundedCornerShape(AppTheme.dimensions.radii.card)).background(colors.surface)
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = spacing.medium, vertical = spacing.compact),
         horizontalArrangement = Arrangement.spacedBy(spacing.small), verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
-            BasicText(stringResource(label), style = RoyTheme.typography.body.copy(fontWeight = FontWeight.SemiBold,
+            BasicText(stringResource(label), style = AppTheme.typography.body.copy(fontWeight = FontWeight.SemiBold,
                 lineHeight = 20.sp, color = if (enabled) colors.textPrimary else colors.textDisabled))
-            BasicText(stringResource(description), style = RoyTheme.typography.bodySmall.copy(fontSize = 13.sp,
+            BasicText(stringResource(description), style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp,
                 lineHeight = 18.sp, color = colors.textSecondary))
         }
         Row(Modifier.widthIn(min = 108.dp).alpha(if (enabled) 1f else 0.45f),
@@ -300,7 +300,7 @@ private fun NotificationToggle(
             Image(painterResource(if (checked) Res.drawable.notification_channel_on else Res.drawable.notification_channel_off),
                 contentDescription = null, modifier = Modifier.size(48.dp, 28.dp))
             BasicText(stringResource(if (checked) Res.string.notification_settings_on else Res.string.notification_settings_off),
-                style = RoyTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold, color = colors.textPrimary))
+                style = AppTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold, color = colors.textPrimary))
         }
     }
 }

@@ -14,7 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import com.example.roy.presentation.components.fields.RoyTextField
+import com.example.roy.presentation.components.fields.AppTextField
 
 @Composable
 internal fun PhoneField(
@@ -37,7 +37,7 @@ internal fun PhoneField(
     LaunchedEffect(focusRequest) {
         if (focusRequest != 0 && isEnabled) focusRequester.requestFocus()
     }
-    RoyTextField(
+    AppTextField(
         value = displayed, label = label, contentDescription = contentDescription,
         onValueChange = { edited ->
             val normalized = normalizePhoneInput(edited, displayed)

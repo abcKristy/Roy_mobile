@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.registration_close
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun PointLeaveConfirmation(
@@ -37,14 +37,14 @@ internal fun PointLeaveConfirmationContent(
     eventHandler: (PointDetailEvent) -> Unit,
 ) {
     val isSubmitting = state.operation == PointDetailOperation.Leave
-    Row(horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small), verticalAlignment = Alignment.CenterVertically) {
         BasicText(
             strings.leaveTitle,
             Modifier.weight(1f).semantics { heading() },
-            RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+            AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
         )
         Box(
-            Modifier.size(RoyTheme.dimensions.minimumTouchTarget).clickable(
+            Modifier.size(AppTheme.dimensions.minimumTouchTarget).clickable(
                 enabled = !isSubmitting,
                 role = Role.Button,
                 onClick = { eventHandler(PointDetailEvent.OnDialogDismissed) },
@@ -54,12 +54,12 @@ internal fun PointLeaveConfirmationContent(
             Image(
                 painterResource(Res.drawable.registration_close),
                 contentDescription = strings.cancel,
-                modifier = Modifier.size(RoyTheme.dimensions.iconSize),
-                colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
+                modifier = Modifier.size(AppTheme.dimensions.iconSize),
+                colorFilter = ColorFilter.tint(AppTheme.colors.textPrimary),
             )
         }
     }
-    BasicText(strings.leaveBody, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(strings.leaveBody, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary))
     PointTopicDialogActions(
         confirmText = strings.leave,
         cancelText = strings.cancel,

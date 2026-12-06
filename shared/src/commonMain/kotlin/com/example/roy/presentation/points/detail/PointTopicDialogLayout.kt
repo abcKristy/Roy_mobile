@@ -24,7 +24,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun PointTopicDialogLayout(
@@ -41,11 +41,11 @@ internal fun PointTopicDialogLayout(
         ),
     ) {
         Column(
-            modifier = Modifier.imePadding().padding(RoyTheme.dimensions.spacing.comfortable)
+            modifier = Modifier.imePadding().padding(AppTheme.dimensions.spacing.comfortable)
                 .widthIn(max = 420.dp).fillMaxWidth()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(RoyTheme.dimensions.radii.dialog))
-                .verticalScroll(rememberScrollState()).padding(RoyTheme.dimensions.spacing.large),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.compact),
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(AppTheme.dimensions.radii.dialog))
+                .verticalScroll(rememberScrollState()).padding(AppTheme.dimensions.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.compact),
             content = content,
         )
     }
@@ -61,14 +61,14 @@ internal fun PointTopicDialogActions(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val measurer = rememberTextMeasurer()
-    val style = RoyTheme.typography.button
+    val style = AppTheme.typography.button
     val confirmWidth = measurer.measure(AnnotatedString(confirmText), style, softWrap = false).size.width
     val cancelWidth = measurer.measure(AnnotatedString(cancelText), style, softWrap = false).size.width
     val labelWidth = with(LocalDensity.current) { maxOf(confirmWidth, cancelWidth).toDp() }
     // Shared buttons use 16dp horizontal padding; measure actual labels at the active font scale.
-    val minimumButtonWidth = maxOf(RoyTheme.dimensions.minimumTouchTarget, labelWidth + spacing.medium * 2)
+    val minimumButtonWidth = maxOf(AppTheme.dimensions.minimumTouchTarget, labelWidth + spacing.medium * 2)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val rowFits = maxWidth >= minimumButtonWidth * 2 + spacing.compact
         val confirm: @Composable (Modifier) -> Unit = { modifier ->

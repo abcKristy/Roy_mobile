@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -51,8 +51,8 @@ internal fun TopicChatActionsMenu(
     meetingAction: (@Composable () -> Unit)?,
     eventHandler: (TopicChatViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val label = stringResource(if (isExpanded) Res.string.chat_actions_hide else Res.string.chat_actions)
     val offsetY = with(LocalDensity.current) { dimensions.minimumTouchTarget.roundToPx() }
     Box {
@@ -108,7 +108,7 @@ internal fun TopicChatActionsMenu(
 
 @Composable
 internal fun TopicChatMenuItem(label: String, onClick: () -> Unit, isEnabled: Boolean = true) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Box(
         Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)
             .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
@@ -117,8 +117,8 @@ internal fun TopicChatMenuItem(label: String, onClick: () -> Unit, isEnabled: Bo
     ) {
         BasicText(
             label,
-            style = RoyTheme.typography.body.copy(
-                color = if (isEnabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled,
+            style = AppTheme.typography.body.copy(
+                color = if (isEnabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled,
             ),
         )
     }

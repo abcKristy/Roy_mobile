@@ -16,8 +16,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.indicators.AppLoadingIndicator
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -32,11 +32,11 @@ internal fun MapLocationButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     val label = stringResource(Res.string.map_locate_action)
     val pending = stringResource(Res.string.map_locate_pending)
     Box(
-        modifier = modifier.size(RoyTheme.dimensions.minimumTouchTarget)
+        modifier = modifier.size(AppTheme.dimensions.minimumTouchTarget)
             .clip(CircleShape)
             .background(colors.surfaceElevated)
             .clickable(enabled = isEnabled && !isLocating, role = Role.Button, onClick = onClick)
@@ -47,12 +47,12 @@ internal fun MapLocationButton(
         contentAlignment = Alignment.Center,
     ) {
         if (isLocating) {
-            RoyLoadingIndicator(colors.textPrimary, Modifier.size(RoyTheme.dimensions.iconSize))
+            AppLoadingIndicator(colors.textPrimary, Modifier.size(AppTheme.dimensions.iconSize))
         } else {
             Image(
                 painter = painterResource(Res.drawable.map_geo),
                 contentDescription = null,
-                modifier = Modifier.size(RoyTheme.dimensions.iconSize),
+                modifier = Modifier.size(AppTheme.dimensions.iconSize),
                 colorFilter = ColorFilter.tint(if (isEnabled) colors.textPrimary else colors.textDisabled),
             )
         }

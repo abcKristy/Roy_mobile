@@ -32,8 +32,8 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_search
@@ -52,9 +52,9 @@ internal fun ChatSearchSheet(
     currentUserId: String?,
     eventHandler: (TopicChatViewEvent) -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
     Dialog(
         onDismissRequest = { eventHandler(TopicChatViewEvent.OnCloseSearch) },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
@@ -80,7 +80,7 @@ internal fun ChatSearchSheet(
                                 closeLabel = stringResource(Res.string.chat_search_close),
                                 onClose = { eventHandler(TopicChatViewEvent.OnCloseSearch) },
                             )
-                            RoyTextField(
+                            AppTextField(
                                 value = state.query,
                                 maxLength = 256,
                                 label = stringResource(Res.string.chat_search_field),

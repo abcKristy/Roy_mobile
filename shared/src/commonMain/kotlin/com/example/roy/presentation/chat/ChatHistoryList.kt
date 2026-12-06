@@ -27,7 +27,7 @@ import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_history_loading
@@ -41,7 +41,7 @@ internal fun ChatHistoryList(
     isHistoryBehindMeetingSheet: Boolean = false,
     onOpenMeeting: ((String) -> Unit)? = null,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val messagesById by rememberUpdatedState(remember(viewState.messages) { viewState.messages.associateBy(ChatMessage::id) })
     val newestId = viewState.messages.firstOrNull()?.id
     var lastNewestId by remember { mutableStateOf(newestId) }

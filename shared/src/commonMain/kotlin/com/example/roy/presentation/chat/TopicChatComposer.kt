@@ -34,9 +34,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
+import com.example.roy.presentation.components.indicators.AppLoadingIndicator
 import com.example.roy.presentation.core.formatLocalDateTime
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
@@ -65,9 +65,9 @@ internal fun TopicChatComposer(
     isReadOnly: Boolean = false,
     eventHandler: (TopicChatViewEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val label = stringResource(Res.string.chat_composer)
@@ -139,7 +139,7 @@ internal fun TopicChatComposer(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (state.isSending) RoyLoadingIndicator(colors.primaryActionContent, Modifier.size(dimensions.iconSize))
+                if (state.isSending) AppLoadingIndicator(colors.primaryActionContent, Modifier.size(dimensions.iconSize))
                 else Image(
                     painter = painterResource(Res.drawable.chat_send_glyph),
                     contentDescription = null,
@@ -153,10 +153,10 @@ internal fun TopicChatComposer(
 
 @Composable
 private fun ComposerNotice(text: String, isError: Boolean) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     BasicText(
         text,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = RoyTheme.typography.bodySmall.copy(color = if (isError) colors.error else colors.textPrimary),
+        style = AppTheme.typography.bodySmall.copy(color = if (isError) colors.error else colors.textPrimary),
     )
 }

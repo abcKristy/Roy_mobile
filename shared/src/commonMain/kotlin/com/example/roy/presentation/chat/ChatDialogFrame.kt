@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.registration_close
@@ -41,7 +41,7 @@ internal fun ChatDialogFrame(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         properties = DialogProperties(
@@ -57,7 +57,7 @@ internal fun ChatDialogFrame(
         ) {
             Column(
                 modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
-                    .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                    .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                     .verticalScroll(rememberScrollState()).padding(dimensions.spacing.comfortable),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
                 content = content,
@@ -75,13 +75,13 @@ internal fun ChatDialogHeading(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
             text = title,
             modifier = Modifier.weight(1f).semantics { heading() },
-            style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+            style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
         )
         ChatDialogCloseButton(closeLabel, onClose, isEnabled)
     }
@@ -90,15 +90,15 @@ internal fun ChatDialogHeading(
 @Composable
 internal fun ChatDialogCloseButton(label: String, onClose: () -> Unit, isEnabled: Boolean = true) {
     Box(
-        modifier = Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
+        modifier = Modifier.size(AppTheme.dimensions.minimumTouchTarget)
             .clickable(enabled = isEnabled, role = Role.Button, onClick = onClose),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             painter = painterResource(Res.drawable.registration_close),
             contentDescription = label,
-            colorFilter = ColorFilter.tint(if (isEnabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled),
-            modifier = Modifier.size(RoyTheme.dimensions.iconSize),
+            colorFilter = ColorFilter.tint(if (isEnabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled),
+            modifier = Modifier.size(AppTheme.dimensions.iconSize),
         )
     }
 }

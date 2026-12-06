@@ -12,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 /** A wrapping title and a back target that remain usable with enlarged text. */
 @Composable
-internal fun RoyScreenHeader(
+internal fun AppScreenHeader(
     title: String,
     onBack: (() -> Unit)? = null,
     backLabel: String? = null,
@@ -25,7 +25,7 @@ internal fun RoyScreenHeader(
     isCompact: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -41,14 +41,14 @@ internal fun RoyScreenHeader(
             BasicText(
                 title,
                 Modifier.semantics { heading() },
-                style = (if (isCompact) RoyTheme.typography.headingSmall else RoyTheme.typography.headingLarge)
-                    .copy(color = RoyTheme.colors.textPrimary),
+                style = (if (isCompact) AppTheme.typography.headingSmall else AppTheme.typography.headingLarge)
+                    .copy(color = AppTheme.colors.textPrimary),
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) BasicText(
                 subtitle,
-                style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+                style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )

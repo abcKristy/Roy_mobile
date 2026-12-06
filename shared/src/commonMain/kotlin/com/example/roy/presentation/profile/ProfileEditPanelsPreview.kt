@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.profile.ProfileProblem
-import com.example.roy.presentation.components.preview.RoyPreviewSurface
+import com.example.roy.presentation.components.preview.AppPreviewSurface
 import kotlin.time.Instant
 
 private val editorPreviewUser = AuthUser(
@@ -71,12 +71,12 @@ private fun AvatarRemovalSubmittingPreview() = AvatarRemovalPreview(false,
 
 @Composable
 private fun EditorPanelPreview(darkTheme: Boolean, editor: ProfileEditor, state: ProfileViewState = editorPreviewState) {
-    RoyPreviewSurface(darkTheme = darkTheme) { ProfileEditorDialog(state.copy(editor = editor), editor, {}) }
+    AppPreviewSurface(darkTheme = darkTheme) { ProfileEditorDialog(state.copy(editor = editor), editor, {}) }
 }
 
 @Composable
 private fun AvatarRemovalPreview(darkTheme: Boolean, state: ProfileViewState = editorPreviewState) {
-    RoyPreviewSurface(darkTheme = darkTheme) {
+    AppPreviewSurface(darkTheme = darkTheme) {
         ProfileAvatarRemovalPanel(state.copy(dialog = ProfileDialog.AvatarRemoval), {})
     }
 }

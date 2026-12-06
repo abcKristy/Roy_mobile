@@ -32,7 +32,7 @@ import com.example.roy.presentation.navigation.AuthReturnCoordinator
 import com.example.roy.presentation.startup.FirstLaunchStore
 
 @Composable
-fun RoyAndroidApp(
+fun AndroidApp(
     context: Context,
     origin: String?,
     meetingTargets: Flow<MeetingNotificationTarget> = emptyFlow(),

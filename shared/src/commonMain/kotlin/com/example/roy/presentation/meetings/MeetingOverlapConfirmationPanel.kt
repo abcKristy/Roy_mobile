@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.meetings.MeetingOverlap
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meeting_booking_overlap_warning
@@ -34,8 +34,8 @@ internal fun MeetingOverlapConfirmationPanel(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
-    val warningColor = RoyTheme.colors.warning
+    val dimensions = AppTheme.dimensions
+    val warningColor = AppTheme.colors.warning
     val warningStripeWidth = dimensions.spacing.extraSmall
     MeetingBookingConfirmationLayout(
         title = stringResource(Res.string.meetings_overlap_title),
@@ -49,11 +49,11 @@ internal fun MeetingOverlapConfirmationPanel(
         BasicText(
             text = stringResource(Res.string.meeting_booking_overlap_warning),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(dimensions.radii.medium))
-                .background(RoyTheme.colors.surfaceBeige)
+                .background(AppTheme.colors.surfaceBeige)
                 .drawBehind { drawRect(warningColor, size = Size(warningStripeWidth.toPx(), size.height)) }
                 .padding(dimensions.spacing.medium)
                 .semantics { liveRegion = LiveRegionMode.Polite },
-            style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary),
+            style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
         )
         MeetingBookingBody(stringResource(Res.string.meetings_overlap_body))
         Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
@@ -61,7 +61,7 @@ internal fun MeetingOverlapConfirmationPanel(
             conflicts.forEach { conflict ->
                 BasicText(
                     text = meetingInterval(conflict.startsAt, conflict.endsAt),
-                    style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary),
+                    style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
                 )
             }
         }

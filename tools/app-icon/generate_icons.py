@@ -10,7 +10,7 @@ import pymupdf
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = Path(__file__).with_name("roy-mark.svg")
+SOURCE = Path(__file__).with_name("launcher-mark.svg")
 BEIGE = (244, 237, 227, 255)  # Figma mark background: #F4EDE3
 ANDROID_RES = ROOT / "androidApp/src/main/res"
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
@@ -47,7 +47,7 @@ for density, scale in DENSITIES.items():
     canvas.alpha_composite(mark, (inset, inset))
     foreground = ANDROID_RES / f"drawable-{density}"
     foreground.mkdir(parents=True, exist_ok=True)
-    canvas.save(foreground / "roy_launcher_foreground.png")
+    canvas.save(foreground / "ic_launcher_foreground_bitmap.png")
 
 opaque_mark(1024).save(
     ROOT / "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png"

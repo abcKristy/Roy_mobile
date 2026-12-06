@@ -25,28 +25,28 @@ import ru.rustore.sdk.pushclient.RuStorePushClient
 import ru.rustore.sdk.pushclient.messaging.model.RemoteMessage
 import ru.rustore.sdk.pushclient.messaging.service.RuStoreMessagingService
 
-class RoyApplication : Application() {
+class PushApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        RoyPush.initialize(this)
+        PushNotificationRuntime.initialize(this)
         if (BuildConfig.RUSTORE_PROJECT_ID.isNotEmpty() && !RuStorePushClient.isInitialized) {
             RuStorePushClient.init(this, BuildConfig.RUSTORE_PROJECT_ID)
         }
     }
 }
 
-class RoyRuStoreService : RuStoreMessagingService() {
-    override fun onNewToken(token: String) = RoyPush.updateProviderToken(token)
+class PushMessagingService : RuStoreMessagingService() {
+    override fun onNewToken(token: String) = PushNotificationRuntime.updateProviderToken(token)
 
     override fun onMessageReceived(message: RemoteMessage) {
-        if (message.notification == null) RoyPush.show(this, message.data)
+        if (message.notification == null) PushNotificationRuntime.show(this, message.data)
     }
 }
 
 class NotificationTapActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && RoyPush.acceptTap(intent)) {
+        if (savedInstanceState == null && PushNotificationRuntime.acceptTap(intent)) {
             startActivity(Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
@@ -54,7 +54,7 @@ class NotificationTapActivity : Activity() {
     }
 }
 
-internal object RoyPush {
+internal object PushNotificationRuntime {
     private const val CHANNEL = "roy_meetings"
     private val payloadKeys = listOf("v", "kind", "notificationId", "pointId", "chatId", "proposalId", "recipientBinding")
     private val targets = Channel<NotificationTarget>(Channel.CONFLATED)
@@ -168,7 +168,7 @@ internal object RoyPush {
         val content = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val text = if (data["kind"] == "reminder_1h") R.string.roy_push_reminder else R.string.roy_push_generic
         manager.notify(target.notificationId, 1, Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.roy_notification_icon)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(text))
             .setContentIntent(content)

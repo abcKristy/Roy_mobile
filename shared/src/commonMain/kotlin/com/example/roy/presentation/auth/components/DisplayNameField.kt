@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.roy.domain.auth.AuthInputLimits
-import com.example.roy.presentation.components.fields.RoyTextField
+import com.example.roy.presentation.components.fields.AppTextField
 
 @Composable
 internal fun DisplayNameField(
@@ -18,7 +18,7 @@ internal fun DisplayNameField(
     onImeNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    RoyTextField(
+    AppTextField(
         value = value,
         maxLength = AuthInputLimits.DisplayName,
         label = label,

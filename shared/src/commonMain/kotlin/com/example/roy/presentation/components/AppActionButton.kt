@@ -27,14 +27,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.indicators.AppLoadingIndicator
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.action_in_progress
 
 @Composable
-internal fun RoyActionButton(
+internal fun AppActionButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -44,7 +44,7 @@ internal fun RoyActionButton(
     textColor: Color,
     outlineColor: Color? = null,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.radii.button)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -53,7 +53,7 @@ internal fun RoyActionButton(
     val progressLabel = if (isSubmitting) stringResource(Res.string.action_in_progress) else null
     val surface = background?.let { Modifier.background(it, shape) } ?: Modifier
     val outline = when {
-        canClick && isFocused -> Modifier.border(2.dp, RoyTheme.colors.textPrimary, shape)
+        canClick && isFocused -> Modifier.border(2.dp, AppTheme.colors.textPrimary, shape)
         outlineColor != null -> Modifier.border(1.dp, outlineColor, shape)
         else -> Modifier
     }
@@ -89,10 +89,10 @@ internal fun RoyActionButton(
             BasicText(
                 text = text,
                 modifier = Modifier.alpha(if (isSubmitting) 0f else 1f),
-                style = RoyTheme.typography.button.copy(color = textColor, textAlign = TextAlign.Center),
+                style = AppTheme.typography.button.copy(color = textColor, textAlign = TextAlign.Center),
             )
             if (isSubmitting) {
-                RoyLoadingIndicator(textColor, Modifier.size(dimensions.spacing.medium))
+                AppLoadingIndicator(textColor, Modifier.size(dimensions.spacing.medium))
             }
         }
     }

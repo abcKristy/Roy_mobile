@@ -3,7 +3,7 @@ package com.example.roy.presentation.auth.success
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import io.github.alexzhirkevich.compottie.DotLottie
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
 import io.github.alexzhirkevich.compottie.rememberLottieComposition
@@ -25,27 +25,27 @@ import roy.shared.generated.resources.auth_success_welcome_name
 
 @Preview(name = "Success light")
 @Composable
-internal fun AuthSuccessLightPreview() = RoyTheme(darkTheme = false) { SuccessPreviewContent() }
+internal fun AuthSuccessLightPreview() = AppTheme(darkTheme = false) { SuccessPreviewContent() }
 
 @Preview(name = "Success dark")
 @Composable
-internal fun AuthSuccessDarkPreview() = RoyTheme(darkTheme = true) { SuccessPreviewContent() }
+internal fun AuthSuccessDarkPreview() = AppTheme(darkTheme = true) { SuccessPreviewContent() }
 
 @Preview(name = "Success small with large text", widthDp = 320, heightDp = 480, fontScale = 2f)
 @Composable
-internal fun AuthSuccessLargeTextPreview() = RoyTheme(darkTheme = false) { SuccessPreviewContent() }
+internal fun AuthSuccessLargeTextPreview() = AppTheme(darkTheme = false) { SuccessPreviewContent() }
 
 @Preview(name = "Success loading")
 @Composable
-internal fun AuthSuccessLoadingPreview() = RoyTheme(darkTheme = false) { SuccessPreviewContent(isLoading = true) }
+internal fun AuthSuccessLoadingPreview() = AppTheme(darkTheme = false) { SuccessPreviewContent(isLoading = true) }
 
 @Preview(name = "Success error")
 @Composable
-internal fun AuthSuccessErrorPreview() = RoyTheme(darkTheme = false) { SuccessPreviewContent(hasError = true) }
+internal fun AuthSuccessErrorPreview() = AppTheme(darkTheme = false) { SuccessPreviewContent(hasError = true) }
 
 @Preview(name = "Success empty")
 @Composable
-internal fun AuthSuccessEmptyPreview() = RoyTheme(darkTheme = false) { SuccessPreviewContent(isEmpty = true) }
+internal fun AuthSuccessEmptyPreview() = AppTheme(darkTheme = false) { SuccessPreviewContent(isEmpty = true) }
 
 @Composable
 private fun SuccessPreviewContent(isLoading: Boolean = false, hasError: Boolean = false, isEmpty: Boolean = false) {

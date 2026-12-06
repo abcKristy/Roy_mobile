@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Immutable
-class RoySpacing internal constructor() {
+class AppSpacing internal constructor() {
     val none: Dp = 0.dp
     val extraSmall: Dp = 4.dp
     val small: Dp = 8.dp
@@ -20,7 +20,7 @@ class RoySpacing internal constructor() {
 }
 
 @Immutable
-class RoyRadii internal constructor() {
+class AppRadii internal constructor() {
     val none: Dp = 0.dp
     val small: Dp = 8.dp
     val medium: Dp = 12.dp
@@ -34,9 +34,9 @@ class RoyRadii internal constructor() {
 }
 
 @Immutable
-class RoyDimensions internal constructor() {
-    val spacing: RoySpacing = RoySpacing()
-    val radii: RoyRadii = RoyRadii()
+class AppDimensions internal constructor() {
+    val spacing: AppSpacing = AppSpacing()
+    val radii: AppRadii = AppRadii()
     val minimumTouchTarget: Dp = 48.dp
     val buttonMinHeight: Dp = 52.dp
     val textFieldMinHeight: Dp = 64.dp

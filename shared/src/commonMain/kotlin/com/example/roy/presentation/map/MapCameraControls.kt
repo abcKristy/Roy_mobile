@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.Role
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -29,7 +29,7 @@ internal fun MapCameraControls(
     eventHandler: (MapViewEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         MapCameraButton(Res.drawable.map_zoom_in, stringResource(Res.string.map_zoom_in), camera.zoom < 20.0) {
             eventHandler(MapViewEvent.OnZoomIn)
         }
@@ -44,13 +44,13 @@ internal fun MapCameraControls(
 @Composable
 private fun MapCameraButton(image: DrawableResource, label: String, isEnabled: Boolean, onClick: () -> Unit) {
     Box(
-        modifier = Modifier.size(RoyTheme.dimensions.minimumTouchTarget).clip(CircleShape)
-            .background(RoyTheme.colors.surfaceElevated)
+        modifier = Modifier.size(AppTheme.dimensions.minimumTouchTarget).clip(CircleShape)
+            .background(AppTheme.colors.surfaceElevated)
             .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Image(painterResource(image), contentDescription = label,
-            modifier = Modifier.size(RoyTheme.dimensions.iconSize),
-            colorFilter = ColorFilter.tint(if (isEnabled) RoyTheme.colors.textPrimary else RoyTheme.colors.textDisabled))
+            modifier = Modifier.size(AppTheme.dimensions.iconSize),
+            colorFilter = ColorFilter.tint(if (isEnabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled))
     }
 }

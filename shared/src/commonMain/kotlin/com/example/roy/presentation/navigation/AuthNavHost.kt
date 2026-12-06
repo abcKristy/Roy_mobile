@@ -38,9 +38,9 @@ internal fun AuthNavHost(
 ) {
     val nav = rememberNavController()
     val status by session.state.collectAsStateWithLifecycle()
-    NavHost(nav, startDestination = RoyRoute.Login) {
+    NavHost(nav, startDestination = AppRoute.Login) {
         legalDocumentDestination(nav, legalDocuments)
-        composable<RoyRoute.Login> {
+        composable<AppRoute.Login> {
             val active = status as? SessionStatus.Active
             if (active != null) {
                 AuthSuccessScreen(
@@ -53,15 +53,15 @@ internal fun AuthNavHost(
                 )
             } else {
                 AuthScreen(AuthMode.Login, session, onCancel ?: onLoginBack, onSucceeded = {}, onOpenPolicy = { url, version ->
-                        nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                        nav.navigate(AppRoute.LegalDocument(url, version)) { launchSingleTop = true }
                     }) {
-                    if (nav.currentDestination?.hasRoute<RoyRoute.Login>() == true) {
-                        nav.navigate(RoyRoute.Register) { launchSingleTop = true }
+                    if (nav.currentDestination?.hasRoute<AppRoute.Login>() == true) {
+                        nav.navigate(AppRoute.Register) { launchSingleTop = true }
                     }
                 }
             }
         }
-        composable<RoyRoute.Register> {
+        composable<AppRoute.Register> {
             var birthDateLabel by rememberSaveable { mutableStateOf("") }
             val active = status as? SessionStatus.Active
             when {
@@ -87,12 +87,12 @@ internal fun AuthNavHost(
                     onCancel = onCancel,
                     onSucceeded = {},
                     onOpenPolicy = { url, version ->
-                        nav.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                        nav.navigate(AppRoute.LegalDocument(url, version)) { launchSingleTop = true }
                     },
                     onRegistrationSubmitted = { birthDateLabel = it?.formatted.orEmpty() },
                     onSwitchMode = {
-                        if (nav.currentDestination?.hasRoute<RoyRoute.Register>() == true) {
-                            nav.popBackStack<RoyRoute.Login>(inclusive = false)
+                        if (nav.currentDestination?.hasRoute<AppRoute.Register>() == true) {
+                            nav.popBackStack<AppRoute.Login>(inclusive = false)
                         }
                     },
                 )

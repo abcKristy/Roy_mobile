@@ -2,7 +2,7 @@ package com.example.roy.presentation.startup
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.startup_loading
@@ -13,13 +13,13 @@ import roy.shared.generated.resources.startup_title
 @Preview(name = "Startup light", widthDp = 412, heightDp = 915)
 @Composable
 fun StartupLightPreview() {
-    RoyTheme(darkTheme = false) { StartupPreviewContent() }
+    AppTheme(darkTheme = false) { StartupPreviewContent() }
 }
 
 @Preview(name = "Startup dark", widthDp = 412, heightDp = 915)
 @Composable
 fun StartupDarkPreview() {
-    RoyTheme(darkTheme = true) { StartupPreviewContent() }
+    AppTheme(darkTheme = true) { StartupPreviewContent() }
 }
 
 @Composable

@@ -28,7 +28,7 @@ import com.example.roy.presentation.map.MapMarker
 import com.example.roy.presentation.map.MapRenderStatus
 import com.example.roy.presentation.map.MapSurface
 import com.example.roy.presentation.map.MapSurfaceState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 /** Location context only: panning/zooming never selects, edits or joins a point. */
 @Composable
@@ -42,8 +42,8 @@ internal fun PointLocationPreview(
     linkError: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     var renderStatus by remember(point.id, point.position, surface) { mutableStateOf(MapRenderStatus.Loading) }
     val state = remember(point.id, point.position, point.address, point.topics) {
         MapSurfaceState(
@@ -55,7 +55,7 @@ internal fun PointLocationPreview(
     Column(modifier.fillMaxWidth()) {
     Box(
         modifier = Modifier.fillMaxWidth().aspectRatio(1.7f)
-            .clip(RoundedCornerShape(RoyTheme.dimensions.radii.large))
+            .clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
             .background(colors.surfaceElevated),
     ) {
         if (surface != null) {
@@ -81,7 +81,7 @@ internal fun PointLocationPreview(
                 text = it,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
                     .background(colors.surfaceElevated).padding(spacing.small),
-                style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
+                style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
             )
         }
     }
@@ -90,7 +90,7 @@ internal fun PointLocationPreview(
         BasicText(
             text = it,
             modifier = Modifier.padding(vertical = spacing.extraSmall),
-            style = RoyTheme.typography.caption.copy(color = colors.error),
+            style = AppTheme.typography.caption.copy(color = colors.error),
         )
     }
     }

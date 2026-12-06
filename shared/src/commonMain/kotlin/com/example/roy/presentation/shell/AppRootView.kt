@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import com.example.roy.presentation.navigation.MainTabs
 
 @Composable
-internal fun RoyRootView(viewState: RoyRootViewState, eventHandler: (RoyRootViewEvent) -> Unit) {
+internal fun AppRootView(viewState: AppRootViewState, eventHandler: (AppRootViewEvent) -> Unit) {
     MainTabs(
         selectedTab = viewState.selectedTab,
-        onTabSelected = { tab -> eventHandler(RoyRootViewEvent.OnTabSelected(tab)) },
+        onTabSelected = { tab -> eventHandler(AppRootViewEvent.OnTabSelected(tab)) },
     )
 }

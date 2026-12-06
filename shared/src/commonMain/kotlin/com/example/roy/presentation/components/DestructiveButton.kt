@@ -3,7 +3,7 @@ package com.example.roy.presentation.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 fun DestructiveButton(
@@ -13,9 +13,9 @@ fun DestructiveButton(
     isEnabled: Boolean = true,
     isSubmitting: Boolean = false,
 ) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     val showActiveStyle = isEnabled || isSubmitting
-    RoyActionButton(
+    AppActionButton(
         text = label,
         onClick = onClick,
         modifier = modifier,

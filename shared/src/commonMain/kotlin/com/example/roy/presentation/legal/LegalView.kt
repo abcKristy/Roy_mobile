@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 internal data class LegalCopy(
     val title: String,
@@ -56,17 +56,17 @@ internal fun LegalView(
     copy: LegalCopy,
     eventHandler: (LegalViewEvent) -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     // rememberScrollState uses rememberSaveable and restores the reader position on Back.
     val scroll = rememberScrollState()
-    val bodyStyle = RoyTheme.typography.body.copy(
-        color = RoyTheme.colors.textPrimary,
+    val bodyStyle = AppTheme.typography.body.copy(
+        color = AppTheme.colors.textPrimary,
         fontSize = 15.sp,
         lineHeight = 22.sp,
     )
     Column(
-        Modifier.fillMaxSize().background(RoyTheme.colors.background).safeDrawingPadding()
+        Modifier.fillMaxSize().background(AppTheme.colors.background).safeDrawingPadding()
             .padding(top = spacing.small, bottom = spacing.medium),
     ) {
         ScreenBackButton(
@@ -77,8 +77,8 @@ internal fun LegalView(
         Box(
             Modifier.fillMaxWidth().weight(1f).legalScrollbar(
                 scroll = scroll,
-                trackColor = RoyTheme.colors.outline,
-                thumbColor = RoyTheme.colors.textSecondary,
+                trackColor = AppTheme.colors.outline,
+                thumbColor = AppTheme.colors.textSecondary,
                 thickness = spacing.extraSmall,
                 edgeGap = spacing.extraSmall,
                 minimumThumbHeight = spacing.large,
@@ -92,7 +92,7 @@ internal fun LegalView(
                 BasicText(
                     copy.title,
                     Modifier.semantics { heading() },
-                    style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+                    style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
                 )
                 when {
                     viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
@@ -108,7 +108,7 @@ internal fun LegalView(
                 }
                 if (viewState.isPublishedAvailable) {
                     LegalLink(copy.publishedLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenPublished) }
-                    BasicText(copy.publishedVersion, style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary))
+                    BasicText(copy.publishedVersion, style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary))
                 }
                 if (viewState.hasOpenError) LegalNotice(copy.openError, bodyStyle)
                 if (viewState.section == LegalSection.Privacy) {
@@ -145,7 +145,7 @@ private fun Modifier.legalScrollbar(
 @Composable
 private fun LegalLink(label: String, style: TextStyle, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+        Modifier.fillMaxWidth().heightIn(min = AppTheme.dimensions.minimumTouchTarget)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -162,7 +162,7 @@ private fun LegalNotice(text: String, style: TextStyle) {
 private fun LegalMarkdown(document: String, bodyStyle: TextStyle, indentParagraphs: Boolean) {
     val blocks = remember(document) { markdownBlocks(document) }
     SelectionContainer {
-        Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.compact)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.compact)) {
             blocks.forEach { block ->
                 val isHeading = block.startsWith('#')
                 val isListItem = block.startsWith("- ") || Regex("^\\d+\\. ").containsMatchIn(block)
@@ -175,7 +175,7 @@ private fun LegalMarkdown(document: String, bodyStyle: TextStyle, indentParagrap
                 BasicText(
                     text,
                     if (isHeading) Modifier.semantics { heading() } else Modifier,
-                    style = if (isHeading) RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary) else paragraphStyle,
+                    style = if (isHeading) AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary) else paragraphStyle,
                 )
             }
         }

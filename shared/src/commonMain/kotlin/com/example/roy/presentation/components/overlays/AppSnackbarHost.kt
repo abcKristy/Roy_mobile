@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -42,12 +42,12 @@ import kotlinx.coroutines.flow.update
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-data class RoySnackbarAction(val label: String, val onClick: () -> Unit)
+data class AppSnackbarAction(val label: String, val onClick: () -> Unit)
 
-data class RoySnackbarMessage(
+data class AppSnackbarMessage(
     val id: Long,
     val text: String,
-    val action: RoySnackbarAction? = null,
+    val action: AppSnackbarAction? = null,
     val durationMillis: Long = 4_000,
 ) {
     init {
@@ -55,14 +55,14 @@ data class RoySnackbarMessage(
     }
 }
 
-class RoySnackbarHostState {
-    private data class Slot(val lastId: Long? = null, val message: RoySnackbarMessage? = null)
+class AppSnackbarHostState {
+    private data class Slot(val lastId: Long? = null, val message: AppSnackbarMessage? = null)
 
     private val slot = MutableStateFlow(Slot())
     internal val messages = slot.map { it.message }.distinctUntilChanged()
 
     /** All producers of this host share a strictly increasing sequence of message IDs. */
-    fun show(message: RoySnackbarMessage) {
+    fun show(message: AppSnackbarMessage) {
         slot.update { current ->
             if (current.lastId?.let { message.id <= it } == true) current else Slot(message.id, message)
         }
@@ -89,7 +89,7 @@ class RoySnackbarHostState {
 }
 
 @Composable
-fun RoySnackbarHost(state: RoySnackbarHostState, modifier: Modifier = Modifier) {
+fun AppSnackbarHost(state: AppSnackbarHostState, modifier: Modifier = Modifier) {
     val current by state.messages.collectAsState(initial = null)
     val message = current ?: return
     val accessibility = LocalAccessibilityManager.current
@@ -103,8 +103,8 @@ fun RoySnackbarHost(state: RoySnackbarHostState, modifier: Modifier = Modifier) 
         state.dismiss(message.id)
     }
 
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val shape = RoundedCornerShape(dimensions.radii.large)
     var drag by remember(state, message.id) { mutableFloatStateOf(0f) }
@@ -144,7 +144,7 @@ fun RoySnackbarHost(state: RoySnackbarHostState, modifier: Modifier = Modifier) 
         BasicText(
             text = message.text,
             modifier = Modifier.weight(2f),
-            style = RoyTheme.typography.bodySmall.copy(color = colors.textPrimary),
+            style = AppTheme.typography.bodySmall.copy(color = colors.textPrimary),
         )
         message.action?.let { action ->
             TertiaryButton(

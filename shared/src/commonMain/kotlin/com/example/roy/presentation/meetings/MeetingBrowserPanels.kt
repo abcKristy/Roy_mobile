@@ -43,7 +43,7 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_author_deleted
@@ -68,7 +68,7 @@ import roy.shared.generated.resources.meetings_voters_more
 // Dedicated browser chrome; shared proposal cards, actions and avatar loading stay unchanged.
 @Composable
 internal fun MeetingBrowserListPanel(state: MeetingViewState, eventHandler: (MeetingViewEvent) -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val pinned = state.currentProposal
     val history = state.proposals.filterNot { it.id == pinned?.id }
     val isBusy = state.isCreating || state.busyProposalId != null
@@ -145,7 +145,7 @@ private fun MeetingBrowserProposal(
     state: MeetingViewState,
     eventHandler: (MeetingViewEvent) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.extraSmall)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.extraSmall)) {
         MeetingProposalCard(proposal, state, eventHandler)
         TertiaryButton(
             label = stringResource(Res.string.meeting_browser_open_proposal),
@@ -170,7 +170,7 @@ internal fun MeetingBrowserDetailPanel(
     ) {
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.medium),
         ) {
             val proposal = state.selectedProposal
             if (proposal != null && proposal.id == proposalId) {
@@ -198,7 +198,7 @@ internal fun MeetingBrowserVotersPanel(
     eventHandler: (MeetingViewEvent) -> Unit,
     avatarContent: @Composable (MeetingVote) -> Unit = { MeetingVoterAvatar(it) },
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val isBusy = state.isCreating || state.busyProposalId != null
     val backToProposal = { eventHandler(MeetingViewEvent.OnProposalSelected(proposalId)) }
     MeetingBrowserPanelFrame(
@@ -224,7 +224,7 @@ internal fun MeetingBrowserVotersPanel(
                     BasicText(
                         text = if (voter.userId == null) stringResource(Res.string.chat_author_deleted) else voter.displayName,
                         modifier = Modifier.weight(1f),
-                        style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary),
+                        style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
                     )
                 }
             }
@@ -265,8 +265,8 @@ private fun MeetingBrowserPanelFrame(
     onBack: () -> Unit = onDismiss,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     val closeLabel = stringResource(Res.string.meeting_browser_close)
     Dialog(
         onDismissRequest = { if (!isBusy) onBack() },
@@ -297,7 +297,7 @@ private fun MeetingBrowserPanelFrame(
                     BasicText(
                         text = title,
                         modifier = Modifier.weight(1f).semantics { heading() },
-                        style = RoyTheme.typography.headingSmall.copy(color = colors.textPrimary),
+                        style = AppTheme.typography.headingSmall.copy(color = colors.textPrimary),
                     )
                     Box(
                         modifier = Modifier.size(dimensions.minimumTouchTarget)
@@ -324,11 +324,11 @@ private fun MeetingBrowserHeading(text: String) {
     BasicText(
         text = text,
         modifier = Modifier.semantics { heading() },
-        style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary),
     )
 }
 
 @Composable
 private fun MeetingBrowserBody(text: String) {
-    BasicText(text, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
 }

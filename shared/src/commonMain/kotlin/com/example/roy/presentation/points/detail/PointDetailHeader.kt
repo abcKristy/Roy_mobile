@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.presentation.components.ScreenBackButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun PointDetailHeader(
@@ -23,7 +23,7 @@ internal fun PointDetailHeader(
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
         ScreenBackButton(
             onClick = onBack,
@@ -34,12 +34,12 @@ internal fun PointDetailHeader(
             BasicText(
                 title,
                 Modifier.weight(1f).semantics { heading() },
-                style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
             )
             actions()
         }
         subtitle?.takeIf { it.isNotBlank() }?.let {
-            BasicText(it, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary))
+            BasicText(it, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary))
         }
     }
 }

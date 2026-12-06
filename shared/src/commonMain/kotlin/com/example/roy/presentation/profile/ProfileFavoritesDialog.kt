@@ -23,15 +23,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
 @Composable
 internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
-    val dim = RoyTheme.dimensions
+    val dim = AppTheme.dimensions
     val busy = state.isFavoritesSaving
     val dismiss = { eventHandler(ProfileViewEvent.OnFavoritesEditorDismissed) }
     Dialog(
@@ -40,11 +40,11 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
     ) {
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().imePadding()
-                .background(RoyTheme.colors.background, RoundedCornerShape(dim.radii.dialog))
+                .background(AppTheme.colors.background, RoundedCornerShape(dim.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dim.spacing.comfortable),
             verticalArrangement = Arrangement.spacedBy(dim.spacing.medium),
         ) {
-            RoyScreenHeader(title = stringResource(Res.string.profile_favorite_sports))
+            AppScreenHeader(title = stringResource(Res.string.profile_favorite_sports))
             ProfileOverviewText(stringResource(Res.string.profile_clear_sports_hint))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(dim.spacing.small),
@@ -57,8 +57,8 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
                         sport.label,
                         Modifier.sizeIn(minWidth = dim.minimumTouchTarget, minHeight = dim.minimumTouchTarget)
                             .clip(shape)
-                            .background(if (selected) RoyTheme.colors.secondary else RoyTheme.colors.background)
-                            .border(if (selected) 2.dp else 1.dp, if (selected) RoyTheme.colors.textPrimary else RoyTheme.colors.outline, shape)
+                            .background(if (selected) AppTheme.colors.secondary else AppTheme.colors.background)
+                            .border(if (selected) 2.dp else 1.dp, if (selected) AppTheme.colors.textPrimary else AppTheme.colors.outline, shape)
                             .toggleable(
                                 value = selected,
                                 enabled = state.canEditFavorites && !busy,
@@ -66,7 +66,7 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
                                 onValueChange = { eventHandler(ProfileViewEvent.OnFavoriteSportToggled(sport.key)) },
                             )
                             .padding(horizontal = dim.spacing.medium, vertical = dim.spacing.compact),
-                        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
                     )
                 }
             }

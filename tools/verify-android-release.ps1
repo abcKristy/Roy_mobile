@@ -46,7 +46,7 @@ try {
             $markers[$name] = $markers[$name] -or $dex.Contains($markerText[$name])
         }
     }
-    $debugNetworkResource = @($archive.Entries | Where-Object FullName -Match 'roy_debug_network').Count -gt 0
+    $debugNetworkResource = @($archive.Entries | Where-Object FullName -Match 'debug_network_security').Count -gt 0
 } finally { $archive.Dispose() }
 
 $size = (Get-Item -LiteralPath $apkPath).Length

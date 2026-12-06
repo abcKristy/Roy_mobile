@@ -39,9 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.components.indicators.RoyLoadingIndicator
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.components.indicators.AppLoadingIndicator
+import com.example.roy.presentation.theme.AppTheme
 
 // Preserve the supplied animation; the compact badge crops its wide decorative glow.
 // A 176dp canvas retains a ~14dp checkmark from the original 640px artwork.
@@ -75,10 +75,10 @@ internal fun AuthSuccessView(
     sourceNote: String? = null,
     moreMeetingsNote: String? = null,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
-    val typography = RoyTheme.typography
-    val timeColor = if (RoyTheme.isDark) colors.pin else colors.primaryPressed
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val typography = AppTheme.typography
+    val timeColor = if (AppTheme.isDark) colors.pin else colors.primaryPressed
     Column(modifier.fillMaxSize().background(colors.background).padding(horizontal = spacing.comfortable)) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
@@ -99,7 +99,7 @@ internal fun AuthSuccessView(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
-                            modifier = Modifier.size(RoyTheme.dimensions.avatarMedium).clip(CircleShape)
+                            modifier = Modifier.size(AppTheme.dimensions.avatarMedium).clip(CircleShape)
                                 .background(colors.pin.copy(alpha = 0.1f)),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -135,10 +135,10 @@ internal fun AuthSuccessView(
                         horizontalArrangement = Arrangement.spacedBy(spacing.compact),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RoyLoadingIndicator(colors.textSecondary, Modifier.size(RoyTheme.dimensions.iconSize))
+                        AppLoadingIndicator(colors.textSecondary, Modifier.size(AppTheme.dimensions.iconSize))
                         BasicText(text = loadingLabel, style = typography.bodySmall.copy(color = colors.textSecondary))
                     }
-                    hasMeetingsError -> RoyCard(modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                    hasMeetingsError -> AppCard(modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                         BasicText(text = unavailableTitle, style = typography.button.copy(color = colors.textPrimary))
                         BasicText(text = unavailableBody, style = typography.bodySmall.copy(color = colors.textSecondary))
                         TertiaryButton(
@@ -147,7 +147,7 @@ internal fun AuthSuccessView(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    nearestMeeting == null -> RoyCard(modifier = Modifier.fillMaxWidth()) {
+                    nearestMeeting == null -> AppCard(modifier = Modifier.fillMaxWidth()) {
                         BasicText(text = emptyTitle, style = typography.button.copy(color = colors.textPrimary))
                         BasicText(text = emptyBody, style = typography.bodySmall.copy(color = colors.textSecondary))
                     }
@@ -157,7 +157,7 @@ internal fun AuthSuccessView(
                         horizontalArrangement = Arrangement.spacedBy(spacing.compact),
                     ) {
                         Box(Modifier.width(PosterAccentWidth).fillMaxHeight()
-                            .background(timeColor, RoundedCornerShape(RoyTheme.dimensions.radii.pill)))
+                            .background(timeColor, RoundedCornerShape(AppTheme.dimensions.radii.pill)))
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -204,9 +204,9 @@ internal fun AuthSuccessView(
 
 @Composable
 private fun NearbyPosterRow(meeting: AuthSuccessMeetingUi) {
-    val spacing = RoyTheme.dimensions.spacing
-    val typography = RoyTheme.typography
-    val colors = RoyTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val typography = AppTheme.typography
+    val colors = AppTheme.colors
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         if (maxWidth >= TwoColumnMinimumWidth && fontScale <= TwoColumnMaximumFontScale) {
@@ -240,5 +240,5 @@ private fun NearbyPosterRow(meeting: AuthSuccessMeetingUi) {
 
 @Composable
 private fun PosterDivider() {
-    Box(Modifier.fillMaxWidth().height(DividerHeight).background(RoyTheme.colors.outline))
+    Box(Modifier.fillMaxWidth().height(DividerHeight).background(AppTheme.colors.outline))
 }

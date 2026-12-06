@@ -17,9 +17,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.domain.meetings.MeetingVoterAvatarLoader
-import com.example.roy.presentation.components.overlays.RoySnackbarHost
-import com.example.roy.presentation.components.overlays.RoySnackbarHostState
-import com.example.roy.presentation.components.overlays.RoySnackbarMessage
+import com.example.roy.presentation.components.overlays.AppSnackbarHost
+import com.example.roy.presentation.components.overlays.AppSnackbarHostState
+import com.example.roy.presentation.components.overlays.AppSnackbarMessage
 import com.example.roy.presentation.core.CollectMviActions
 import com.example.roy.presentation.meetings.MeetingDialogs
 import com.example.roy.presentation.meetings.MeetingViewAction
@@ -27,7 +27,7 @@ import com.example.roy.presentation.meetings.MeetingViewEvent
 import com.example.roy.presentation.meetings.MeetingViewModel
 import com.example.roy.presentation.meetings.MeetingVoterAvatar
 import com.example.roy.presentation.meetings.PinnedMeeting
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -79,7 +79,7 @@ internal fun TopicChatScreen(
             }
         }
     }
-    val snackbar = remember { RoySnackbarHostState() }
+    val snackbar = remember { AppSnackbarHostState() }
     var snackbarId by remember { mutableLongStateOf(0L) }
     val issues = TopicChatIssue.entries.associateWith { stringResource(it.stringResource) }
 
@@ -91,7 +91,7 @@ internal fun TopicChatScreen(
         when (action) {
             TopicChatViewAction.CloseScreen -> onBack()
             is TopicChatViewAction.ShowLeaveError -> snackbar.show(
-                RoySnackbarMessage(++snackbarId, issues.getValue(action.issue)),
+                AppSnackbarMessage(++snackbarId, issues.getValue(action.issue)),
             )
             is TopicChatViewAction.Left -> onLeft(action.result)
             is TopicChatViewAction.AccessLost -> onAccessLost(action.result)
@@ -131,7 +131,7 @@ internal fun TopicChatScreen(
             isHistoryBehindMeetingSheet = isMeetingOverlayOpen,
             eventHandler = eventHandler,
         )
-        RoySnackbarHost(snackbar, Modifier.align(Alignment.Center).padding(RoyTheme.dimensions.spacing.medium))
+        AppSnackbarHost(snackbar, Modifier.align(Alignment.Center).padding(AppTheme.dimensions.spacing.medium))
     }
     if (chatAuthorized && meetingState != null && meetingEvent != null) {
         MeetingDialogs(meetingState, meetingEvent) { voter -> MeetingVoterAvatar(voter, loadVoterAvatar) }

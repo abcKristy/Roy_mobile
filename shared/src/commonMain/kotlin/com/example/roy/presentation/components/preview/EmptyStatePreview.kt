@@ -19,7 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.presentation.components.feedback.EmptyCourtyardIllustration
 import com.example.roy.presentation.components.feedback.EmptyState
 import com.example.roy.presentation.components.feedback.EmptyStateAction
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.empty_chats_body
@@ -28,22 +28,22 @@ import roy.shared.generated.resources.empty_chats_title
 
 @Preview(name = "Empty states light")
 @Composable
-fun RoyEmptyLightPreview() {
-    RoyTheme(darkTheme = false) { EmptyPreviewContent() }
+fun AppEmptyLightPreview() {
+    AppTheme(darkTheme = false) { EmptyPreviewContent() }
 }
 
 @Preview(name = "Empty states dark")
 @Composable
-fun RoyEmptyDarkPreview() {
-    RoyTheme(darkTheme = true) { EmptyPreviewContent() }
+fun AppEmptyDarkPreview() {
+    AppTheme(darkTheme = true) { EmptyPreviewContent() }
 }
 
 @Composable
 private fun EmptyPreviewContent() {
     var isActionHandled by remember { mutableStateOf(false) }
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(
-        modifier = Modifier.fillMaxSize().background(RoyTheme.colors.background)
+        modifier = Modifier.fillMaxSize().background(AppTheme.colors.background)
             .safeContentPadding().verticalScroll(rememberScrollState()).padding(spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.large),
     ) {
@@ -55,7 +55,7 @@ private fun EmptyPreviewContent() {
         )
         EmptyState(title = "Нет уведомлений", body = "Новые уведомления появятся здесь")
         if (isActionHandled) {
-            BasicText("Переход обработан", style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textPrimary))
+            BasicText("Переход обработан", style = AppTheme.typography.caption.copy(color = AppTheme.colors.textPrimary))
         }
     }
 }

@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_four
@@ -42,8 +42,8 @@ internal fun MapMultiTopicPin(
                 modifier = Modifier.align(Alignment.BottomCenter)
                     .offset(y = if (isSelected) (-24).dp else (-19).dp)
                     .size(24.dp)
-                    .background(RoyTheme.colors.surfaceElevated, CircleShape),
-                colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
+                    .background(AppTheme.colors.surfaceElevated, CircleShape),
+                colorFilter = ColorFilter.tint(AppTheme.colors.textPrimary),
             )
         }
     }

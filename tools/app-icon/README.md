@@ -1,7 +1,7 @@
 # Roy launcher icon
 
 Source: [Roy mark in Figma](https://www.figma.com/design/Nos0kSnfZXW9lcAZJ3oEaR?node-id=49-388).
-`roy-mark.svg` is the original exported artwork. Background: `#F4EDE3`.
+`launcher-mark.svg` is the original exported artwork. Background: `#F4EDE3`.
 
 Regenerate platform PNGs with Python, PyMuPDF and Pillow installed:
 

@@ -2,7 +2,7 @@ package com.example.roy.presentation.points.create
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.components.preview.RoyPreviewSurface
+import com.example.roy.presentation.components.preview.AppPreviewSurface
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.create_point_add_topic
@@ -46,7 +46,7 @@ private fun NearbyDarkPreview() = PreviewNearbyPanel(true)
 
 @Composable
 private fun PreviewTopicPanel(darkTheme: Boolean) {
-    RoyPreviewSurface(darkTheme = darkTheme) {
+    AppPreviewSurface(darkTheme = darkTheme) {
         EditCreatePointFieldDialog(
             title = stringResource(Res.string.create_point_add_topic),
             body = stringResource(Res.string.create_point_panel_topic_help),
@@ -64,7 +64,7 @@ private fun PreviewTopicPanel(darkTheme: Boolean) {
 
 @Composable
 private fun PreviewAddressPanel(darkTheme: Boolean) {
-    RoyPreviewSurface(darkTheme = darkTheme) {
+    AppPreviewSurface(darkTheme = darkTheme) {
         EditCreatePointFieldDialog(
             title = stringResource(Res.string.create_point_panel_address_title),
             body = stringResource(Res.string.create_point_address_manual_help),
@@ -82,7 +82,7 @@ private fun PreviewAddressPanel(darkTheme: Boolean) {
 
 @Composable
 private fun PreviewNearbyPanel(darkTheme: Boolean) {
-    RoyPreviewSurface(darkTheme = darkTheme) {
+    AppPreviewSurface(darkTheme = darkTheme) {
         NearbyPointCreationPanel(
             title = stringResource(Res.string.create_point_nearby_title),
             body = stringResource(Res.string.create_point_nearby_body),

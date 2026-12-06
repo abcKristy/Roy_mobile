@@ -11,8 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.components.preview.RoyPreviewSurface
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(widthDp = 412)
 @Composable
@@ -40,13 +40,13 @@ private fun TopicLeaveLargeTextPreview() = TopicDialogPreview(false, true)
 
 @Composable
 private fun TopicDialogPreview(isDark: Boolean, isLeave: Boolean) {
-    RoyPreviewSurface(darkTheme = isDark) {
+    AppPreviewSurface(darkTheme = isDark) {
         val state = PointDetailState(isLoading = false, isOnline = true)
         Column(
-            Modifier.padding(RoyTheme.dimensions.spacing.comfortable).fillMaxWidth()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(RoyTheme.dimensions.radii.dialog))
-                .verticalScroll(rememberScrollState()).padding(RoyTheme.dimensions.spacing.large),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.compact),
+            Modifier.padding(AppTheme.dimensions.spacing.comfortable).fillMaxWidth()
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(AppTheme.dimensions.radii.dialog))
+                .verticalScroll(rememberScrollState()).padding(AppTheme.dimensions.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.compact),
         ) {
             if (isLeave) PointLeaveConfirmationContent(state, pointDetailStrings(state)) {}
             else PointCustomTopicContent(state, pointDetailStrings(state)) {}

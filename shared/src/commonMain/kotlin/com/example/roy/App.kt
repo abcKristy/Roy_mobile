@@ -35,9 +35,9 @@ import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.startup.StartupScreen
 import com.example.roy.presentation.startup.StartupViewModel
 import com.example.roy.presentation.startup.FirstLaunchStore
-import com.example.roy.presentation.shell.RoyRootScreen
+import com.example.roy.presentation.shell.AppRootScreen
 import com.example.roy.presentation.navigation.AuthReturnCoordinator
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -97,7 +97,7 @@ internal fun App(
         onPauseOrDispose { verification.cancel() }
     }
     LaunchedEffect(registration, readyConnectivity) { registration?.observe(readyConnectivity) }
-    RoyTheme {
+    AppTheme {
         val current = state
         if (startupState.shouldShowStartup(current == SessionStatus.Restoring)) {
             StartupScreen(startup)
@@ -116,7 +116,7 @@ internal fun App(
                     )
                 }
             } else null
-            RoyRootScreen(
+            AppRootScreen(
                 session, points, location, current, continuation, createPoints, pointDetails, filterStore,
                 chatHistory, chatWriter, chatList, chatRealtime, runtime, meetings, meetingAvatars::forScope,
                 readyConnectivity, meetingTargets, notificationTargets, profiles, notifications,

@@ -4,25 +4,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.domain.chat.ChatMessageAuthor
-import com.example.roy.presentation.components.preview.RoyPreviewSurface
+import com.example.roy.presentation.components.preview.AppPreviewSurface
 import kotlin.time.Instant
 
 @Preview(name = "Поиск — результаты, светлая тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun ChatSearchLightPreview() {
-    RoyPreviewSurface(darkTheme = false) { ChatSearchSheet(searchPreviewState(), "self", {}) }
+    AppPreviewSurface(darkTheme = false) { ChatSearchSheet(searchPreviewState(), "self", {}) }
 }
 
 @Preview(name = "Поиск — результаты, тёмная тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun ChatSearchDarkPreview() {
-    RoyPreviewSurface(darkTheme = true) { ChatSearchSheet(searchPreviewState(), "self", {}) }
+    AppPreviewSurface(darkTheme = true) { ChatSearchSheet(searchPreviewState(), "self", {}) }
 }
 
 @Preview(name = "Поиск — компактный, крупный шрифт", widthDp = 320, heightDp = 480, fontScale = 2f)
 @Composable
 private fun ChatSearchCompactPreview() {
-    RoyPreviewSurface(darkTheme = false) {
+    AppPreviewSurface(darkTheme = false) {
         ChatSearchSheet(TopicChatSearch(query = "встреча", hasSearched = true, issue = TopicChatIssue.Network), "self", {})
     }
 }

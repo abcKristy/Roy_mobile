@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import androidx.compose.ui.graphics.painter.Painter
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.startup_logo
@@ -46,9 +46,9 @@ internal fun StartupView(
     modifier: Modifier = Modifier,
     logoPainter: Painter? = null,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(colors.background)
             .safeDrawingPadding()

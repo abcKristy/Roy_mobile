@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.meetings.MeetingOverlap
 import com.example.roy.domain.meetings.MeetingProposal
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 
 @Preview(name = "Booking confirmation light")
@@ -33,7 +33,7 @@ private fun MeetingBookingOverlapCompactPreview() = MeetingBookingOverlapPanelPr
 
 @Composable
 private fun MeetingBookingPanelPreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingBookingConfirmationPanel(
             proposal = bookingDialogPreviewProposal(),
             issue = null,
@@ -48,7 +48,7 @@ private fun MeetingBookingPanelPreview(darkTheme: Boolean) {
 @Composable
 private fun MeetingBookingOverlapPanelPreview(darkTheme: Boolean) {
     val proposal = bookingDialogPreviewProposal()
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingOverlapConfirmationPanel(
             conflicts = listOf(MeetingOverlap(
                 bookingId = "preview-conflicting-booking",

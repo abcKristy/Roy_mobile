@@ -21,18 +21,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
-fun RoyCard(
+fun AppCard(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     onClick: (() -> Unit)? = null,
-    containerColor: Color = RoyTheme.colors.surfaceElevated,
+    containerColor: Color = AppTheme.colors.surfaceElevated,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.radii.card)
     val interactions = if (onClick != null) remember { MutableInteractionSource() } else null
     val isFocused = interactions?.collectIsFocusedAsState()?.value == true

@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.presentation.core.CollectMviActions
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.domain.legal.LegalDocumentLoader
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
@@ -35,7 +35,7 @@ internal fun LegalScreen(
     onBack: () -> Unit,
     onOpenTerms: () -> Unit,
 ) {
-    LegalSystemBars(isDark = RoyTheme.isDark)
+    LegalSystemBars(isDark = AppTheme.isDark)
     val model = viewModel(key = "legal/$section/$publishedVersion/$publishedUrl") {
         LegalViewModel(section, publishedUrl, publishedVersion) {
             documents.load(publishedUrl, publishedVersion)

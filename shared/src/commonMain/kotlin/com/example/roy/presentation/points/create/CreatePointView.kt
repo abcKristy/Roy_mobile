@@ -57,7 +57,7 @@ import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 internal data class CreatePointText(
     val title: String,
@@ -100,7 +100,7 @@ internal fun CreatePointView(
     text: CreatePointText,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val contentScroll = key(viewState.step) { rememberScrollState() }
     val canLeave = !viewState.isSubmitting && !viewState.isCreated
     val isEditable = canLeave && !viewState.hasUncertainAttempt
@@ -110,7 +110,7 @@ internal fun CreatePointView(
         viewState.isSubmitting || viewState.isCreated -> CreatePointPublishing(text)
         hasSubmitError -> CreatePointSubmissionError(viewState, text, eventHandler)
         else -> Column(
-            Modifier.fillMaxSize().background(RoyTheme.colors.background).imePadding()
+            Modifier.fillMaxSize().background(AppTheme.colors.background).imePadding()
                 .padding(horizontal = spacing.comfortable),
         ) {
             Column(
@@ -123,7 +123,7 @@ internal fun CreatePointView(
                     BasicText(
                         if (viewState.step == CreatePointStep.Topics) text.title else text.reviewTitle,
                         Modifier.semantics { heading() },
-                        style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary),
+                        style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
                     )
                     CreatePointBody(if (viewState.step == CreatePointStep.Topics) text.topicsSubtitle else text.reviewSubtitle)
                 }
@@ -195,16 +195,16 @@ private fun CreatePointToolbar(
 @Composable
 private fun CreatePointReviewCard(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(RoyTheme.colors.surface, RoundedCornerShape(RoyTheme.dimensions.radii.card))
-            .padding(RoyTheme.dimensions.spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+        Modifier.fillMaxWidth().background(AppTheme.colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.card))
+            .padding(AppTheme.dimensions.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
     ) { content() }
 }
 
 @Composable
 private fun CreatePointPublishing(text: CreatePointText) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     Column(
         Modifier.fillMaxSize().background(colors.background).padding(spacing.comfortable)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
@@ -223,7 +223,7 @@ private fun CreatePointPublishing(text: CreatePointText) {
         BasicText(
             text.publishing,
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
+            style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
         )
     }
 }
@@ -234,8 +234,8 @@ private fun CreatePointSubmissionError(
     text: CreatePointText,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
-    Column(Modifier.fillMaxSize().background(RoyTheme.colors.background).padding(horizontal = spacing.comfortable)) {
+    val spacing = AppTheme.dimensions.spacing
+    Column(Modifier.fillMaxSize().background(AppTheme.colors.background).padding(horizontal = spacing.comfortable)) {
         CreatePointToolbar(text, canLeave = true, isChoosingTopic = false, eventHandler = eventHandler)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = spacing.large),
@@ -248,10 +248,10 @@ private fun CreatePointSubmissionError(
                 verticalArrangement = Arrangement.spacedBy(spacing.small),
             ) {
                 BasicText(text.creationFailed, Modifier.semantics { heading() },
-                    style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary, textAlign = TextAlign.Center))
+                    style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary, textAlign = TextAlign.Center))
                 text.issue?.let {
                     BasicText(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary, textAlign = TextAlign.Center))
+                        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary, textAlign = TextAlign.Center))
                 }
             }
         }
@@ -271,7 +271,7 @@ private fun QuotaOverview(
     isEditable: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         CreatePointHeading(text.quotaTitle)
         text.weekQuota?.let { CreatePointBody(it) }
         text.monthQuota?.let { CreatePointBody(it) }
@@ -295,7 +295,7 @@ private fun TopicOptions(
     isEditable: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.large)) {
         CreatePointTopicSearch(state.topicQuery, text.searchTopics, isEditable) {
             eventHandler(CreatePointViewEvent.OnSearchTopics(it))
@@ -334,8 +334,8 @@ private fun TopicOptions(
 private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Boolean, onQuery: (String) -> Unit) {
     var editorValue by remember { mutableStateOf(TextFieldValue(query)) }
     val displayed = if (editorValue.text == query) editorValue else editorValue.copy(text = query)
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     BasicTextField(
         value = displayed,
         onValueChange = { updated ->
@@ -348,12 +348,12 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        textStyle = RoyTheme.typography.body.copy(color = colors.textPrimary),
+        textStyle = AppTheme.typography.body.copy(color = colors.textPrimary),
         cursorBrush = SolidColor(colors.accent),
         decorationBox = { innerField ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
-                    .background(colors.surface, RoundedCornerShape(RoyTheme.dimensions.radii.textField))
+                Modifier.fillMaxWidth().heightIn(min = AppTheme.dimensions.minimumTouchTarget)
+                    .background(colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.textField))
                     .padding(horizontal = spacing.medium, vertical = spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),
@@ -365,7 +365,7 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
                         Offset(size.width * 0.9f, size.height * 0.9f), strokeWidth = 2.dp.toPx())
                 }
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) BasicText(label, style = RoyTheme.typography.body.copy(color = colors.textSecondary))
+                    if (query.isEmpty()) BasicText(label, style = AppTheme.typography.body.copy(color = colors.textSecondary))
                     innerField()
                 }
             }
@@ -375,8 +375,8 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
 
 @Composable
 private fun CreateTopicOption(label: String, isSelected: Boolean, isEnabled: Boolean, onClick: () -> Unit) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     val shape = RoundedCornerShape(dimensions.radii.button)
     Box(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -386,7 +386,7 @@ private fun CreateTopicOption(label: String, isSelected: Boolean, isEnabled: Boo
             .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.compact),
         contentAlignment = Alignment.CenterStart,
     ) {
-        BasicText(label, style = RoyTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled))
+        BasicText(label, style = AppTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled))
     }
 }
 
@@ -397,7 +397,7 @@ private fun AddressOverview(
     isEditable: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         CreatePointHeading(text.addressTitle)
         if (state.draft.address.isNotBlank()) {
             CreatePointBody(state.draft.address)
@@ -445,10 +445,10 @@ private fun CreatePointDialogFrame(
         onDismissRequest = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
         properties = DialogProperties(dismissOnClickOutside = false),
     ) {
-        val dimensions = RoyTheme.dimensions
+        val dimensions = AppTheme.dimensions
         Column(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         ) {
@@ -467,13 +467,13 @@ private fun CreatePointHeading(text: String) {
     BasicText(
         text,
         modifier = Modifier.semantics { heading() },
-        style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+        style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
     )
 }
 
 @Composable
 private fun CreatePointBody(text: String) {
-    BasicText(text, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
 }
 
 @Composable
@@ -481,6 +481,6 @@ private fun CreatePointError(text: String) {
     BasicText(
         text,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.error),
+        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.error),
     )
 }

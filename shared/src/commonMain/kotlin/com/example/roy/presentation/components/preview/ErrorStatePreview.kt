@@ -14,54 +14,54 @@ import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Fullscreen error light", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyErrorLightPreview() {
-    RoyTheme(darkTheme = false) { ErrorPreviewContent() }
+fun AppErrorLightPreview() {
+    AppTheme(darkTheme = false) { ErrorPreviewContent() }
 }
 
 @Preview(name = "Fullscreen error dark", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyErrorDarkPreview() {
-    RoyTheme(darkTheme = true) { ErrorPreviewContent() }
+fun AppErrorDarkPreview() {
+    AppTheme(darkTheme = true) { ErrorPreviewContent() }
 }
 
 @Preview(name = "Disabled retry light", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyErrorDisabledLightPreview() {
-    RoyTheme(darkTheme = false) { ErrorPreviewContent(isRetryEnabled = false) }
+fun AppErrorDisabledLightPreview() {
+    AppTheme(darkTheme = false) { ErrorPreviewContent(isRetryEnabled = false) }
 }
 
 @Preview(name = "Disabled retry dark", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyErrorDisabledDarkPreview() {
-    RoyTheme(darkTheme = true) { ErrorPreviewContent(isRetryEnabled = false) }
+fun AppErrorDisabledDarkPreview() {
+    AppTheme(darkTheme = true) { ErrorPreviewContent(isRetryEnabled = false) }
 }
 
 @Preview(name = "Long error light", widthDp = 320, heightDp = 480, fontScale = 2f)
 @Composable
-fun RoyErrorLongLightPreview() {
-    RoyTheme(darkTheme = false) { ErrorPreviewContent(isLongMessage = true) }
+fun AppErrorLongLightPreview() {
+    AppTheme(darkTheme = false) { ErrorPreviewContent(isLongMessage = true) }
 }
 
 @Preview(name = "Long error dark", widthDp = 320, heightDp = 480, fontScale = 2f)
 @Composable
-fun RoyErrorLongDarkPreview() {
-    RoyTheme(darkTheme = true) { ErrorPreviewContent(isLongMessage = true) }
+fun AppErrorLongDarkPreview() {
+    AppTheme(darkTheme = true) { ErrorPreviewContent(isLongMessage = true) }
 }
 
 @Preview(name = "Inline error light")
 @Composable
-fun RoyErrorInlineLightPreview() {
-    RoyTheme(darkTheme = false) { InlineErrorPreview() }
+fun AppErrorInlineLightPreview() {
+    AppTheme(darkTheme = false) { InlineErrorPreview() }
 }
 
 @Preview(name = "Inline error dark")
 @Composable
-fun RoyErrorInlineDarkPreview() {
-    RoyTheme(darkTheme = true) { InlineErrorPreview() }
+fun AppErrorInlineDarkPreview() {
+    AppTheme(darkTheme = true) { InlineErrorPreview() }
 }
 
 @Composable
@@ -83,7 +83,7 @@ private fun ErrorPreviewContent(isRetryEnabled: Boolean = true, isLongMessage: B
 
 @Composable
 private fun InlineErrorPreview() {
-    Box(Modifier.background(RoyTheme.colors.background).padding(RoyTheme.dimensions.spacing.medium)) {
+    Box(Modifier.background(AppTheme.colors.background).padding(AppTheme.dimensions.spacing.medium)) {
         ErrorState("Проверьте подключение к интернету.", false, {})
     }
 }

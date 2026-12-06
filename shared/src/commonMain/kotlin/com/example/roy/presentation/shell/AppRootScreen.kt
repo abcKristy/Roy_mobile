@@ -52,9 +52,9 @@ import com.example.roy.presentation.points.create.CreatePointScreen
 import com.example.roy.presentation.points.create.CreatePointViewModel
 import com.example.roy.presentation.points.detail.PointDetailScreen
 import com.example.roy.presentation.points.detail.PointDetailViewModel
-import com.example.roy.presentation.navigation.RoyRoute
-import com.example.roy.presentation.components.overlays.RoySnackbarHostState
-import com.example.roy.presentation.components.overlays.RoySnackbarMessage
+import com.example.roy.presentation.navigation.AppRoute
+import com.example.roy.presentation.components.overlays.AppSnackbarHostState
+import com.example.roy.presentation.components.overlays.AppSnackbarMessage
 import com.example.roy.presentation.core.CollectMviActions
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -97,7 +97,7 @@ import com.example.roy.presentation.chats.ChatListViewModel
 import com.example.roy.presentation.chats.ChatListViewEvent
 import com.example.roy.presentation.chats.EmptyChatList
 import com.example.roy.presentation.points.detail.PointDetailEvent
-import com.example.roy.presentation.navigation.RoyNavHost
+import com.example.roy.presentation.navigation.AppNavHost
 import com.example.roy.presentation.navigation.mainTab
 import com.example.roy.presentation.navigation.openTab
 import kotlinx.coroutines.flow.Flow
@@ -109,7 +109,7 @@ import roy.shared.generated.resources.map_point_gone
 
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
-internal fun RoyRootScreen(
+internal fun AppRootScreen(
     session: SessionCoordinator,
     points: PointRepository,
     location: DeviceLocation,
@@ -171,19 +171,19 @@ internal fun RoyRootScreen(
     val latestNotificationModel by rememberUpdatedState(notificationModel)
     val permission = pushRuntime?.authorization?.collectAsStateWithLifecycle()?.value
         ?.let { PushPermission.valueOf(it.name) } ?: PushPermission.Denied
-    val viewModel = viewModel(viewModelStoreOwner = owner) { RoyRootViewModel(session) }
+    val viewModel = viewModel(viewModelStoreOwner = owner) { AppRootViewModel(session) }
     val operations by viewModel.viewState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val snackbar = remember { RoySnackbarHostState() }
+    val snackbar = remember { AppSnackbarHostState() }
     // Keep the profile's auth host alive across Guest -> Active until success is acknowledged.
     var isProfileAuthOpen by rememberSaveable { mutableStateOf(false) }
     var isGuestLoginOpen by rememberSaveable { mutableStateOf(false) }
     val isProfileAuthConfirmationVisible = isProfileAuthOpen && sessionStatus is SessionStatus.Active &&
-        backStackEntry?.destination?.hasRoute<RoyRoute.Profile>() == true
+        backStackEntry?.destination?.hasRoute<AppRoute.Profile>() == true
     LaunchedEffect(backStackEntry, sessionStatus) {
         val destination = backStackEntry?.destination ?: return@LaunchedEffect
-        if (!destination.hasRoute<RoyRoute.Profile>()) {
+        if (!destination.hasRoute<AppRoute.Profile>()) {
             isProfileAuthOpen = false
             isGuestLoginOpen = false
         } else if (sessionStatus == SessionStatus.Guest) {
@@ -200,17 +200,17 @@ internal fun RoyRootScreen(
     }
     val goneMessage = stringResource(Res.string.map_point_gone)
     val notificationUnavailable = stringResource(Res.string.notifications_target_unavailable)
-    val eventHandler: (RoyRootViewEvent) -> Unit = remember(viewModel) { viewModel::handleEvent }
+    val eventHandler: (AppRootViewEvent) -> Unit = remember(viewModel) { viewModel::handleEvent }
 
-    fun openPoint(route: RoyRoute.PointDetails) {
+    fun openPoint(route: AppRoute.PointDetails) {
         navController.navigate(route) {
-            popUpTo<RoyRoute.Map> { inclusive = false }
+            popUpTo<AppRoute.Map> { inclusive = false }
         }
     }
 
     fun openChat(pointId: String, topicId: String, chatId: String, proposalId: String? = null) {
         val active = session.state.value as? SessionStatus.Active ?: return
-        navController.navigate(RoyRoute.TopicChat(pointId, topicId, chatId, isMember = true, scopeId = active.scopeId, proposalId = proposalId)) {
+        navController.navigate(AppRoute.TopicChat(pointId, topicId, chatId, isMember = true, scopeId = active.scopeId, proposalId = proposalId)) {
             launchSingleTop = proposalId == null
         }
     }
@@ -219,20 +219,20 @@ internal fun RoyRootScreen(
         when (effect) {
             null -> Unit
             is ProtectedNavigation.OpenAuth -> {
-                if (navController.currentDestination?.hasRoute<RoyRoute.ProtectedAuth>() == true ||
-                    navController.currentDestination?.hasRoute<RoyRoute.ProtectedTarget>() == true
+                if (navController.currentDestination?.hasRoute<AppRoute.ProtectedAuth>() == true ||
+                    navController.currentDestination?.hasRoute<AppRoute.ProtectedTarget>() == true
                 ) navController.popBackStack()
-                navController.navigate(RoyRoute.ProtectedAuth(effect.flowId)) { launchSingleTop = true }
+                navController.navigate(AppRoute.ProtectedAuth(effect.flowId)) { launchSingleTop = true }
             }
             is ProtectedNavigation.Continue -> {
                 if ((session.state.value as? SessionStatus.Active)?.scopeId != effect.scopeId) return
                 when (val intent = effect.intent) {
                     is PendingProtectedIntent.CreatePoint, is PendingProtectedIntent.OpenChatTarget -> {
                         continuation.showTarget(effect)
-                        navController.navigate(RoyRoute.ProtectedTarget) { launchSingleTop = true }
+                        navController.navigate(AppRoute.ProtectedTarget) { launchSingleTop = true }
                     }
-                    is PendingProtectedIntent.OpenTopic -> openPoint(RoyRoute.PointDetails(intent.pointId, intent.topicId))
-                    is PendingProtectedIntent.AddTopic -> openPoint(RoyRoute.PointDetails(intent.pointId, offerAddTopic = true))
+                    is PendingProtectedIntent.OpenTopic -> openPoint(AppRoute.PointDetails(intent.pointId, intent.topicId))
+                    is PendingProtectedIntent.AddTopic -> openPoint(AppRoute.PointDetails(intent.pointId, offerAddTopic = true))
                 }
             }
         }
@@ -240,14 +240,14 @@ internal fun RoyRootScreen(
 
     fun request(intent: PendingProtectedIntent): Boolean {
         val current = navController.currentDestination
-        if (current?.hasRoute<RoyRoute.ProtectedTarget>() == true) return false
+        if (current?.hasRoute<AppRoute.ProtectedTarget>() == true) return false
         val effect = continuation.request(intent, session.state.value) ?: return false
         navigate(effect)
         return true
     }
 
     fun isCurrentTarget(expected: ProtectedNavigation.Continue): Boolean =
-        navController.currentDestination?.hasRoute<RoyRoute.ProtectedTarget>() == true &&
+        navController.currentDestination?.hasRoute<AppRoute.ProtectedTarget>() == true &&
             continuation.currentTarget === expected
 
     LaunchedEffect(sessionStatus, expiration) {
@@ -273,7 +273,7 @@ internal fun RoyRootScreen(
     }
     fun openNotification(target: NotificationTarget) {
         if (target.chatId == null) {
-            openPoint(RoyRoute.PointDetails(target.pointId))
+            openPoint(AppRoute.PointDetails(target.pointId))
             return
         }
         navigate(continuation.request(
@@ -288,13 +288,13 @@ internal fun RoyRootScreen(
             return@LaunchedEffect
         }
         val destination = navController.currentDestination ?: return@LaunchedEffect
-        if (destination.hasRoute<RoyRoute.ProtectedTarget>() || destination.hasRoute<RoyRoute.ProtectedAuth>()) return@LaunchedEffect
+        if (destination.hasRoute<AppRoute.ProtectedTarget>() || destination.hasRoute<AppRoute.ProtectedAuth>()) return@LaunchedEffect
         val result = notificationModel?.confirmNotification(target.notificationId)
         if (session.state.value != SessionStatus.Active(activeChatScope)) return@LaunchedEffect
         deferredNotification = null
         val confirmed = (result as? AuthResult.Success)?.value?.target
         if (confirmed == null) {
-            snackbar.show(RoySnackbarMessage(++snackbarMessageId, notificationUnavailable))
+            snackbar.show(AppSnackbarMessage(++snackbarMessageId, notificationUnavailable))
         } else {
             openNotification(confirmed)
         }
@@ -307,7 +307,7 @@ internal fun RoyRootScreen(
             return@LaunchedEffect
         }
         val destination = navController.currentDestination ?: return@LaunchedEffect
-        if (destination.hasRoute<RoyRoute.ProtectedTarget>() || destination.hasRoute<RoyRoute.ProtectedAuth>()) {
+        if (destination.hasRoute<AppRoute.ProtectedTarget>() || destination.hasRoute<AppRoute.ProtectedAuth>()) {
             return@LaunchedEffect
         }
         deferredMeeting = null
@@ -318,49 +318,49 @@ internal fun RoyRootScreen(
 
     LaunchedEffect(backStackEntry) {
         val destination = navController.currentDestination ?: return@LaunchedEffect
-        if (!destination.hasRoute<RoyRoute.ProtectedTarget>()) continuation.clearTarget()
+        if (!destination.hasRoute<AppRoute.ProtectedTarget>()) continuation.clearTarget()
     }
 
     CollectMviActions(viewModel.viewAction) { action ->
         when (action) {
-            is RoyRootViewAction.OpenTab -> {
+            is AppRootViewAction.OpenTab -> {
                 val current = navController.currentDestination
                 if (!isProfileAuthConfirmationVisible &&
-                    current?.hasRoute<RoyRoute.LegalDocument>() != true &&
-                    current?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
-                    current?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
-                    current?.hasRoute<RoyRoute.MapFilters>() != true &&
-                    current?.hasRoute<RoyRoute.PointDetails>() != true &&
-                    current?.hasRoute<RoyRoute.Notifications>() != true &&
-                    current?.hasRoute<RoyRoute.TopicChat>() != true
+                    current?.hasRoute<AppRoute.LegalDocument>() != true &&
+                    current?.hasRoute<AppRoute.ProtectedAuth>() != true &&
+                    current?.hasRoute<AppRoute.ProtectedTarget>() != true &&
+                    current?.hasRoute<AppRoute.MapFilters>() != true &&
+                    current?.hasRoute<AppRoute.PointDetails>() != true &&
+                    current?.hasRoute<AppRoute.Notifications>() != true &&
+                    current?.hasRoute<AppRoute.TopicChat>() != true
                 ) navController.openTab(action.tab)
             }
         }
     }
 
-    RoyShellLayout(
+    AppShellLayout(
         snackbar = snackbar,
         tabs = {
             val destination = backStackEntry?.destination
             val isGuestProfileVisible = sessionStatus == SessionStatus.Guest &&
-                destination?.hasRoute<RoyRoute.Profile>() == true
+                destination?.hasRoute<AppRoute.Profile>() == true
             if (!isProfileAuthConfirmationVisible && !isGuestProfileVisible &&
-                destination?.hasRoute<RoyRoute.LegalDocument>() != true &&
-                destination?.hasRoute<RoyRoute.ProtectedAuth>() != true &&
-                destination?.hasRoute<RoyRoute.ProtectedTarget>() != true &&
-                destination?.hasRoute<RoyRoute.MapFilters>() != true &&
-                destination?.hasRoute<RoyRoute.PointDetails>() != true &&
-                destination?.hasRoute<RoyRoute.Notifications>() != true &&
-                destination?.hasRoute<RoyRoute.TopicChat>() != true
+                destination?.hasRoute<AppRoute.LegalDocument>() != true &&
+                destination?.hasRoute<AppRoute.ProtectedAuth>() != true &&
+                destination?.hasRoute<AppRoute.ProtectedTarget>() != true &&
+                destination?.hasRoute<AppRoute.MapFilters>() != true &&
+                destination?.hasRoute<AppRoute.PointDetails>() != true &&
+                destination?.hasRoute<AppRoute.Notifications>() != true &&
+                destination?.hasRoute<AppRoute.TopicChat>() != true
             ) {
-                RoyRootView(
-                    viewState = RoyRootViewState(destination.mainTab()),
+                AppRootView(
+                    viewState = AppRootViewState(destination.mainTab()),
                     eventHandler = eventHandler,
                 )
             }
         },
         content = {
-            RoyNavHost(
+            AppNavHost(
                 legalDocuments = legalDocuments,
                 navController = navController,
                 profile = {
@@ -402,10 +402,10 @@ internal fun RoyRootScreen(
                         profileModel != null -> ProfileScreen(
                             profileModel,
                             onOpenPolicy = { url, version ->
-                                navController.navigate(RoyRoute.LegalDocument(url, version)) { launchSingleTop = true }
+                                navController.navigate(AppRoute.LegalDocument(url, version)) { launchSingleTop = true }
                             },
-                            onOpenNotifications = { navController.navigate(RoyRoute.Notifications()) },
-                            onOpenNotificationSettings = { navController.navigate(RoyRoute.Notifications(settings = true)) },
+                            onOpenNotifications = { navController.navigate(AppRoute.Notifications()) },
+                            onOpenNotificationSettings = { navController.navigate(AppRoute.Notifications(settings = true)) },
                         )
                         else -> ProfileSessionView(operations, eventHandler)
                     }
@@ -416,17 +416,17 @@ internal fun RoyRootScreen(
                         snackbar = snackbar,
                         nextMessageId = { ++snackbarMessageId },
                         onOpenDetails = { pointId ->
-                            if (navController.currentDestination?.hasRoute<RoyRoute.Map>() == true) {
-                                navController.navigate(RoyRoute.PointDetails(pointId)) { launchSingleTop = true }
+                            if (navController.currentDestination?.hasRoute<AppRoute.Map>() == true) {
+                                navController.navigate(AppRoute.PointDetails(pointId)) { launchSingleTop = true }
                             }
                         },
                         onOpenFilters = {
-                            if (navController.currentDestination?.hasRoute<RoyRoute.Map>() == true) {
-                                navController.navigate(RoyRoute.MapFilters) { launchSingleTop = true }
+                            if (navController.currentDestination?.hasRoute<AppRoute.Map>() == true) {
+                                navController.navigate(AppRoute.MapFilters) { launchSingleTop = true }
                             }
                         },
                         onCreatePoint = {
-                            navController.currentDestination?.hasRoute<RoyRoute.Map>() == true &&
+                            navController.currentDestination?.hasRoute<AppRoute.Map>() == true &&
                                 request(PendingProtectedIntent.CreatePoint(it))
                         },
                     )
@@ -438,12 +438,12 @@ internal fun RoyRootScreen(
                     MapFilterScreen(
                         viewModel = filters,
                         onBack = {
-                            if (navController.currentDestination?.hasRoute<RoyRoute.MapFilters>() == true) {
+                            if (navController.currentDestination?.hasRoute<AppRoute.MapFilters>() == true) {
                                 navController.popBackStack()
                             }
                         },
                         onApplied = {
-                            if (navController.currentDestination?.hasRoute<RoyRoute.MapFilters>() == true) {
+                            if (navController.currentDestination?.hasRoute<AppRoute.MapFilters>() == true) {
                                 mapModel.handleEvent(MapViewEvent.OnFilterChanged(it))
                                 navController.popBackStack()
                             }
@@ -457,8 +457,8 @@ internal fun RoyRootScreen(
                     }
                     fun isCurrentDetail(): Boolean {
                         val entry = navController.currentBackStackEntry
-                        return entry?.destination?.hasRoute<RoyRoute.PointDetails>() == true &&
-                            entry.toRoute<RoyRoute.PointDetails>() == route &&
+                        return entry?.destination?.hasRoute<AppRoute.PointDetails>() == true &&
+                            entry.toRoute<AppRoute.PointDetails>() == route &&
                             (session.state.value as? SessionStatus.Active)?.scopeId == scopeId
                     }
                     LaunchedEffect(backStackEntry, changedPoint, detailModel) {
@@ -481,9 +481,9 @@ internal fun RoyRootScreen(
                             mapModel.handleEvent(MapViewEvent.OnPointChanged(pointId, isGone))
                             if (isGone) {
                                 if (isCurrentDetail() && (route.topicId != null || route.offerAddTopic)) {
-                                    navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                    navController.popBackStack<AppRoute.Map>(inclusive = false)
                                 }
-                                snackbar.show(RoySnackbarMessage(++snackbarMessageId, goneMessage))
+                                snackbar.show(AppSnackbarMessage(++snackbarMessageId, goneMessage))
                             }
                         },
                     )
@@ -491,8 +491,8 @@ internal fun RoyRootScreen(
                 topicChat = { route ->
                     fun isCurrentChat(): Boolean {
                         val entry = navController.currentBackStackEntry
-                        return entry?.destination?.hasRoute<RoyRoute.TopicChat>() == true &&
-                            entry.toRoute<RoyRoute.TopicChat>() == route
+                        return entry?.destination?.hasRoute<AppRoute.TopicChat>() == true &&
+                            entry.toRoute<AppRoute.TopicChat>() == route
                     }
                     if (route.isMember && (sessionStatus as? SessionStatus.Active)?.scopeId == route.scopeId) {
                         val meetingModel = viewModel(key = "meetings/" + route.scopeId + "/" + route.chatId + "/" + route.proposalId) {
@@ -519,14 +519,14 @@ internal fun RoyRootScreen(
                             onBack = {
                                 if (isCurrentChat()) {
                                     if (changedPoint?.isPointGone == true && changedPoint?.chatId == route.chatId) {
-                                        navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                        navController.popBackStack<AppRoute.Map>(inclusive = false)
                                     } else navController.popBackStack()
                                 }
                             },
                             onLeft = { result ->
                                 onMembershipChanged(result)
                                 if (isCurrentChat() && session.state.value == SessionStatus.Active(route.scopeId)) {
-                                    if (result.isPointGone) navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                    if (result.isPointGone) navController.popBackStack<AppRoute.Map>(inclusive = false)
                                     else navController.popBackStack()
                                 }
                             },
@@ -544,7 +544,7 @@ internal fun RoyRootScreen(
                         )
                     } else {
                         LaunchedEffect(route) {
-                            if (isCurrentChat()) navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                            if (isCurrentChat()) navController.popBackStack<AppRoute.Map>(inclusive = false)
                         }
                     }
                 },
@@ -574,10 +574,10 @@ internal fun RoyRootScreen(
                     } else {
                         LaunchedEffect(flowId) {
                             val entry = navController.currentBackStackEntry
-                            if (entry?.destination?.hasRoute<RoyRoute.ProtectedAuth>() == true &&
-                                entry.toRoute<RoyRoute.ProtectedAuth>().flowId == flowId
+                            if (entry?.destination?.hasRoute<AppRoute.ProtectedAuth>() == true &&
+                                entry.toRoute<AppRoute.ProtectedAuth>().flowId == flowId
                             ) {
-                                navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                navController.popBackStack<AppRoute.Map>(inclusive = false)
                             }
                         }
                     }
@@ -612,7 +612,7 @@ internal fun RoyRootScreen(
                             if (detail != null && detail.id == meeting.chatId && detail.pointId == meeting.pointId) {
                                 openChat(detail.pointId, detail.topicId, detail.id, meeting.proposalId)
                             } else {
-                                snackbar.show(RoySnackbarMessage(++snackbarMessageId, goneMessage))
+                                snackbar.show(AppSnackbarMessage(++snackbarMessageId, goneMessage))
                             }
                         }
                     } else if (current != null && intent != null && (sessionStatus as? SessionStatus.Active)?.scopeId == current.scopeId) {
@@ -633,7 +633,7 @@ internal fun RoyRootScreen(
                                 ) {
                                     continuation.clearTarget()
                                     mapModel.handleEvent(MapViewEvent.OnPointChanged(destination.pointId, isGone = false))
-                                    navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                    navController.popBackStack<AppRoute.Map>(inclusive = false)
                                     openChat(destination.pointId, destination.topicId, destination.chatId)
                                 }
                             },
@@ -642,14 +642,14 @@ internal fun RoyRootScreen(
                                     isCurrentTarget(current)
                                 ) {
                                     continuation.clearTarget()
-                                    navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                                    navController.popBackStack<AppRoute.Map>(inclusive = false)
                                 }
                             },
                         )
                     } else {
                         LaunchedEffect(sessionStatus) {
-                            if (navController.currentDestination?.hasRoute<RoyRoute.ProtectedTarget>() == true) {
-                                navController.popBackStack<RoyRoute.Map>(inclusive = false)
+                            if (navController.currentDestination?.hasRoute<AppRoute.ProtectedTarget>() == true) {
+                                navController.popBackStack<AppRoute.Map>(inclusive = false)
                             }
                         }
                     }
@@ -657,8 +657,8 @@ internal fun RoyRootScreen(
                 chats = {
                     val active = sessionStatus as? SessionStatus.Active
                     val openMap = {
-                        if (navController.currentDestination?.hasRoute<RoyRoute.Chats>() == true) {
-                            eventHandler(RoyRootViewEvent.OnTabSelected(MainTab.Map))
+                        if (navController.currentDestination?.hasRoute<AppRoute.Chats>() == true) {
+                            eventHandler(AppRootViewEvent.OnTabSelected(MainTab.Map))
                         }
                     }
                     if (active == null || listModel == null) {
@@ -671,7 +671,7 @@ internal fun RoyRootScreen(
                             },
                             onOpenChat = { row ->
                                 if (session.state.value == active &&
-                                    navController.currentDestination?.hasRoute<RoyRoute.Chats>() == true
+                                    navController.currentDestination?.hasRoute<AppRoute.Chats>() == true
                                 ) openChat(row.pointId, row.topicId, row.chatId)
                             },
                             onOpenMap = openMap,

@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 
 @Composable
-internal fun RoyLoadingIndicator(color: Color, modifier: Modifier) {
+internal fun AppLoadingIndicator(color: Color, modifier: Modifier) {
     val transition = rememberInfiniteTransition(label = "Indeterminate progress")
     val angle by transition.animateFloat(
         initialValue = 0f,

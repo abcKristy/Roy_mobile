@@ -13,9 +13,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.fields.RoyTextField
+import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.core.CollectMviActions
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
@@ -49,8 +49,8 @@ internal fun ChatReportView(
     viewState: ChatReportState,
     eventHandler: (ChatReportEvent) -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val type = RoyTheme.typography
+    val colors = AppTheme.colors
+    val type = AppTheme.typography
     ChatDialogFrame(
         isSubmitting = viewState.isSubmitting,
         onDismiss = { eventHandler(ChatReportEvent.OnClose) },
@@ -70,7 +70,7 @@ internal fun ChatReportView(
                 text = stringResource(Res.string.chat_report_description),
                 style = type.bodySmall.copy(color = colors.textSecondary),
             )
-            RoyTextField(
+            AppTextField(
                 value = viewState.reason,
                 maxLength = 1000,
                 label = stringResource(Res.string.chat_report_reason),

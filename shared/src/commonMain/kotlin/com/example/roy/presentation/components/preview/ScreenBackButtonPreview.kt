@@ -8,25 +8,25 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.roy.presentation.components.ScreenBackButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Back aligned light")
 @Composable
 private fun ScreenBackLightPreview() {
-    RoyButtonPreviewSurface(darkTheme = false) { BackAndTitle() }
+    AppButtonPreviewSurface(darkTheme = false) { BackAndTitle() }
 }
 
 @Preview(name = "Back aligned dark", fontScale = 2f)
 @Composable
 private fun ScreenBackDarkPreview() {
-    RoyButtonPreviewSurface(darkTheme = true) { BackAndTitle() }
+    AppButtonPreviewSurface(darkTheme = true) { BackAndTitle() }
 }
 
 @Preview(name = "Back aligned RTL")
 @Composable
 private fun ScreenBackRtlPreview() {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        RoyButtonPreviewSurface(darkTheme = false) { BackAndTitle() }
+        AppButtonPreviewSurface(darkTheme = false) { BackAndTitle() }
     }
 }
 
@@ -34,6 +34,6 @@ private fun ScreenBackRtlPreview() {
 private fun BackAndTitle() {
     Column {
         ScreenBackButton(onClick = {}, contentDescription = "Back")
-        BasicText("Title", style = RoyTheme.typography.headingLarge.copy(color = RoyTheme.colors.textPrimary))
+        BasicText("Title", style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary))
     }
 }

@@ -26,7 +26,7 @@ import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_detail
@@ -112,7 +112,7 @@ private fun MeetingSheetFrame(
     dismissLabel: String = stringResource(Res.string.protected_back),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = { if (isDismissEnabled) onDismiss() },
         properties = DialogProperties(
@@ -125,7 +125,7 @@ private fun MeetingSheetFrame(
             Column(
                 modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()
                     .background(
-                        RoyTheme.colors.surfaceElevated,
+                        AppTheme.colors.surfaceElevated,
                         RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
                     )
                     .padding(dimensions.spacing.medium),
@@ -142,10 +142,10 @@ private fun MeetingSheetFrame(
 @Composable
 private fun MeetingHeading(text: String) {
     BasicText(text, modifier = Modifier.semantics { heading() },
-        style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary))
+        style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary))
 }
 
 @Composable
 private fun MeetingBody(text: String) {
-    BasicText(text, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary))
+    BasicText(text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary))
 }

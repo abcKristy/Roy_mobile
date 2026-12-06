@@ -3,7 +3,7 @@ package com.example.roy.presentation.filters
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.points.TopicPreset
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 
 @Preview(name = "Default light", widthDp = 412, heightDp = 740)
 @Composable
@@ -27,7 +27,7 @@ private fun MapFilterLargeTextPreview() = FilterPreview(dark = false)
 
 @Composable
 private fun FilterPreview(dark: Boolean, topic: String? = null, min: String = "0", max: String = "50") {
-    RoyTheme(darkTheme = dark) {
+    AppTheme(darkTheme = dark) {
         MapFilterView(
             MapFilterViewState(
                 topicKey = topic, customLabel = "", peopleMin = min, peopleMax = max,

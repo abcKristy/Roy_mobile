@@ -3,7 +3,7 @@ package com.example.roy.presentation.meetings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.meetings.MeetingProposal
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 
 @Preview(name = "Дата и время встречи — светлая тема", widthDp = 412, heightDp = 915)
@@ -16,7 +16,7 @@ private fun MeetingCreateDarkPreview() = MeetingCreatePreview(true)
 
 @Composable
 private fun MeetingCreatePreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingDialogs(
             MeetingViewState(
                 sheet = MeetingSheet.Create,
@@ -57,7 +57,7 @@ private fun MeetingClosePreview(darkTheme: Boolean) {
         createdAt = start,
         updatedAt = start,
     )
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         MeetingDialogs(
             MeetingViewState(
                 sheet = MeetingSheet.Close(proposal.id),

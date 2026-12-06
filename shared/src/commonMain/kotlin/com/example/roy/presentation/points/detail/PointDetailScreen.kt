@@ -11,7 +11,7 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.roy.presentation.map.MapLibreSurface
 import com.example.roy.presentation.map.MapStyleConfig
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.core.CollectMviActions
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -82,7 +82,7 @@ internal fun PointDetailScreen(
     val uriHandler = LocalUriHandler.current
     var hasMapLinkError by remember(viewState.point?.id) { mutableStateOf(false) }
     val mapLinkError = stringResource(Res.string.map_link_open_error)
-    val dark = RoyTheme.isDark
+    val dark = AppTheme.isDark
     val mapSurface = remember(dark, viewState.isOnline) {
         if (viewState.isOnline) MapLibreSurface(MapStyleConfig.url(dark)) else null
     }

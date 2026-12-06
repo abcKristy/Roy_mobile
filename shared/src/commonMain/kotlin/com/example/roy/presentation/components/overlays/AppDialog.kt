@@ -21,10 +21,10 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
-fun RoyDialog(
+fun AppDialog(
     title: String,
     body: String,
     confirmText: String,
@@ -35,9 +35,9 @@ fun RoyDialog(
     isDestructive: Boolean = false,
     dismissOnOutsideClick: Boolean = false,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = { if (!isSubmitting) onCancel() },
         properties = DialogProperties(

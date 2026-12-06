@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.chat.ChatListItem
 import com.example.roy.domain.chat.chatUnreadBadge
-import com.example.roy.presentation.components.RoyScreenHeader
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.feedback.FeedbackAnimation
 import com.example.roy.presentation.components.SecondaryButton
@@ -51,7 +51,7 @@ import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -74,11 +74,11 @@ internal fun ChatListView(
     viewState: ChatListViewState,
     eventHandler: (ChatListViewEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val isOffline = !viewState.isOnline || viewState.cachedFetchedAt != null || viewState.error == AuthErrorCode.Network
     if (viewState.rows.isEmpty() && !isOffline) {
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable, vertical = spacing.medium)) {
-            RoyScreenHeader(title = stringResource(Res.string.chat_list_title))
+            AppScreenHeader(title = stringResource(Res.string.chat_list_title))
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when {
                     viewState.isLoading -> ChatListSkeleton()
@@ -95,7 +95,7 @@ internal fun ChatListView(
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
         item {
-            RoyScreenHeader(
+            AppScreenHeader(
                 title = stringResource(Res.string.chat_list_title),
                 subtitle = stringResource(Res.string.chat_list_intro),
             )
@@ -113,7 +113,7 @@ internal fun ChatListView(
                 )
                 viewState.rows.isEmpty() -> BasicText(
                     stringResource(Res.string.empty_chats_title),
-                    style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary),
+                    style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary),
                 )
                 viewState.nextCursor != null && !isOffline -> SecondaryButton(
                     text = stringResource(Res.string.chat_list_load_more),
@@ -127,16 +127,16 @@ internal fun ChatListView(
 
 @Composable
 internal fun EmptyChatList(onOpenMap: () -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable, vertical = spacing.medium)) {
-        RoyScreenHeader(title = stringResource(Res.string.chat_list_title))
+        AppScreenHeader(title = stringResource(Res.string.chat_list_title))
         Box(Modifier.weight(1f).fillMaxWidth()) { ChatListEmptyContent(onOpenMap) }
     }
 }
 
 @Composable
 private fun ChatListEmptyContent(onOpenMap: () -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val viewport = maxHeight
@@ -161,7 +161,7 @@ private fun ChatListEmptyContent(onOpenMap: () -> Unit) {
 
 @Composable
 private fun ChatListFailure(message: String, onRetry: () -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val viewport = maxHeight
@@ -172,8 +172,8 @@ private fun ChatListFailure(message: String, onRetry: () -> Unit) {
             ) {
                 FeedbackAnimation(isError = true, isCompact = viewport < 400.dp)
                 Spacer(Modifier.height(spacing.space64))
-                BasicText(message, style = RoyTheme.typography.bodySmall.copy(
-                    color = RoyTheme.colors.textSecondary, textAlign = TextAlign.Center,
+                BasicText(message, style = AppTheme.typography.bodySmall.copy(
+                    color = AppTheme.colors.textSecondary, textAlign = TextAlign.Center,
                 ))
             }
         }
@@ -186,7 +186,7 @@ private fun ChatListFailure(message: String, onRetry: () -> Unit) {
 
 @Composable
 private fun ChatListSkeleton() {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val description = stringResource(Res.string.chat_list_loading)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -200,27 +200,27 @@ private fun ChatListSkeleton() {
         repeat(4) { index ->
             Row(
                 Modifier.fillMaxWidth().height(70.dp)
-                    .background(RoyTheme.colors.surface, RoundedCornerShape(dimensions.radii.card))
+                    .background(AppTheme.colors.surface, RoundedCornerShape(dimensions.radii.card))
                     .padding(dimensions.spacing.medium),
                 horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.large),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
                     Box(Modifier.fillMaxWidth(if (index % 2 == 0) 0.72f else 0.58f).height(12.dp)
-                        .background(RoyTheme.colors.outline, CircleShape))
+                        .background(AppTheme.colors.outline, CircleShape))
                     Box(Modifier.fillMaxWidth(0.82f).height(10.dp)
-                        .background(RoyTheme.colors.outline, CircleShape))
+                        .background(AppTheme.colors.outline, CircleShape))
                 }
-                Box(Modifier.size(40.dp, 10.dp).background(RoyTheme.colors.outline, CircleShape))
+                Box(Modifier.size(40.dp, 10.dp).background(AppTheme.colors.outline, CircleShape))
             }
         }
     }
 }
 @Composable
 private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
-    val type = RoyTheme.typography
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
+    val type = AppTheme.typography
     val shape = RoundedCornerShape(dimensions.radii.card)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)

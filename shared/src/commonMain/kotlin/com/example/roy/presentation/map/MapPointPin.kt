@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
@@ -58,7 +58,7 @@ internal fun MapPinBody(
     modifier: Modifier = Modifier,
     icon: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
-    val targetWidth = RoyTheme.dimensions.minimumTouchTarget
+    val targetWidth = AppTheme.dimensions.minimumTouchTarget
     // The exported assets include transparent pixels below their pin tips and shadows.
     val pinWidth = if (isSelected) 44.dp else 38.dp
     val pinHeight = if (isSelected) 55.4654.dp else 48.dp

@@ -28,7 +28,7 @@ import roy.shared.generated.resources.map_show_attribution
 import roy.shared.generated.resources.map_hide_attribution
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -47,8 +47,8 @@ internal fun MapAttribution(onOpenLink: (String) -> Unit, modifier: Modifier = M
             isExpanded = false
         }
     }
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.radii.small)
 
     FlowRow(
@@ -79,7 +79,7 @@ internal fun MapAttribution(onOpenLink: (String) -> Unit, modifier: Modifier = M
             ) {
                 BasicText(
                     text = stringResource(link.label),
-                    style = RoyTheme.typography.caption.copy(
+                    style = AppTheme.typography.caption.copy(
                         color = colors.textPrimary,
                         textDecoration = TextDecoration.Underline,
                     ),
@@ -98,11 +98,11 @@ private enum class AttributionLink(val label: StringResource, val url: String) {
 @Preview(name = "Map attribution light")
 @Composable
 private fun MapAttributionLightPreview() {
-    RoyTheme(darkTheme = false) { MapAttribution(onOpenLink = {}) }
+    AppTheme(darkTheme = false) { MapAttribution(onOpenLink = {}) }
 }
 
 @Preview(name = "Map attribution dark")
 @Composable
 private fun MapAttributionDarkPreview() {
-    RoyTheme(darkTheme = true) { MapAttribution(onOpenLink = {}) }
+    AppTheme(darkTheme = true) { MapAttribution(onOpenLink = {}) }
 }

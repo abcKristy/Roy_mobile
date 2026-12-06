@@ -12,14 +12,14 @@ import com.example.roy.presentation.components.DestructiveButton
 
 @Preview(name = "Destructive button light")
 @Composable
-fun RoyDestructiveButtonLightPreview() {
-    RoyButtonPreviewSurface(darkTheme = false) { DestructiveButtonPreviewContent() }
+fun AppDestructiveButtonLightPreview() {
+    AppButtonPreviewSurface(darkTheme = false) { DestructiveButtonPreviewContent() }
 }
 
 @Preview(name = "Destructive button dark")
 @Composable
-fun RoyDestructiveButtonDarkPreview() {
-    RoyButtonPreviewSurface(darkTheme = true) { DestructiveButtonPreviewContent() }
+fun AppDestructiveButtonDarkPreview() {
+    AppButtonPreviewSurface(darkTheme = true) { DestructiveButtonPreviewContent() }
 }
 
 @Composable

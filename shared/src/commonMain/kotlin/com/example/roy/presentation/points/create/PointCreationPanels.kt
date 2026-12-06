@@ -29,9 +29,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun EditCreatePointFieldDialog(
@@ -49,7 +49,7 @@ internal fun EditCreatePointFieldDialog(
     PointCreationPanelFrame(title, confirm, cancel, eventHandler) {
         if (body != null) PanelSupportingText(body)
         val focus = remember { FocusRequester() }
-        RoyTextField(
+        AppTextField(
             value = text,
             maxLength = maxLength,
             label = label,
@@ -62,7 +62,7 @@ internal fun EditCreatePointFieldDialog(
         )
         BasicText(
             text = count,
-            style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
         )
         LaunchedEffect(focus) { focus.requestFocus() }
     }
@@ -80,10 +80,10 @@ internal fun NearbyPointCreationPanel(
     PointCreationPanelFrame(title, confirm, cancel, eventHandler, hasFullWidthActions = true) {
         PanelSupportingText(body)
         for (point in points) {
-            RoyCard(modifier = Modifier.fillMaxWidth(), containerColor = RoyTheme.colors.surface) {
+            AppCard(modifier = Modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
                 BasicText(
                     text = point,
-                    style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary),
+                    style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
                 )
             }
         }
@@ -104,17 +104,17 @@ private fun PointCreationPanelFrame(
         onDismissRequest = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
         properties = DialogProperties(dismissOnClickOutside = false),
     ) {
-        val dimensions = RoyTheme.dimensions
+        val dimensions = AppTheme.dimensions
         Column(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         ) {
             BasicText(
                 text = title,
                 modifier = Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
             )
             content()
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -137,5 +137,5 @@ private fun PointCreationPanelFrame(
 
 @Composable
 private fun PanelSupportingText(text: String) {
-    BasicText(text, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary))
+    BasicText(text, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary))
 }

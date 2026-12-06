@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_dialog_close
@@ -31,11 +31,11 @@ internal fun ChatLeaveDialog(isLeaving: Boolean, eventHandler: (TopicChatViewEve
         )
         BasicText(
             text = stringResource(Res.string.chat_leave_body),
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
         ) {
             SecondaryButton(
                 text = stringResource(Res.string.chat_leave_stay),

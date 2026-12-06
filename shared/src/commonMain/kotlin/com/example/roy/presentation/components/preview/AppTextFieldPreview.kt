@@ -21,44 +21,44 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Text fields light")
 @Composable
-fun RoyTextFieldsLightPreview() {
-    RoyTheme(darkTheme = false) { RoyTextFieldPreviewContent() }
+fun AppTextFieldsLightPreview() {
+    AppTheme(darkTheme = false) { AppTextFieldPreviewContent() }
 }
 
 @Preview(name = "Text fields dark", fontScale = 2f)
 @Composable
-fun RoyTextFieldsDarkPreview() {
-    RoyTheme(darkTheme = true) { RoyTextFieldPreviewContent() }
+fun AppTextFieldsDarkPreview() {
+    AppTheme(darkTheme = true) { AppTextFieldPreviewContent() }
 }
 
 @Preview(name = "Text fields system theme")
 @Composable
-fun RoyTextFieldsSystemPreview() {
-    RoyTheme { RoyTextFieldPreviewContent() }
+fun AppTextFieldsSystemPreview() {
+    AppTheme { AppTextFieldPreviewContent() }
 }
 
 @Composable
-private fun RoyTextFieldPreviewContent() {
+private fun AppTextFieldPreviewContent() {
     var name by rememberSaveable { mutableStateOf("Анна") }
     var password by remember { mutableStateOf("пароль") }
     var age by rememberSaveable { mutableStateOf("11") }
     var isImeHandled by rememberSaveable { mutableStateOf(false) }
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(RoyTheme.colors.background)
+            .background(AppTheme.colors.background)
             .safeContentPadding()
             .verticalScroll(rememberScrollState())
             .padding(dimensions.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
     ) {
-        RoyTextField(
+        AppTextField(
             value = name,
             label = "Имя",
             onValueChange = { name = it },
@@ -66,23 +66,23 @@ private fun RoyTextFieldPreviewContent() {
             onImeAction = { isImeHandled = it == ImeAction.Next },
         )
         if (isImeHandled) {
-            BasicText("Действие обработано", style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textPrimary))
+            BasicText("Действие обработано", style = AppTheme.typography.caption.copy(color = AppTheme.colors.textPrimary))
         }
-        RoyTextField(
+        AppTextField(
             value = password,
             label = "Пароль",
             onValueChange = { password = it },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
         )
-        RoyTextField(
+        AppTextField(
             value = age,
             label = "Возраст",
             onValueChange = { age = it },
             errorText = "Укажите возраст от 12 лет. Проверьте, что в поле введено полное число.",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
-        RoyTextField(
+        AppTextField(
             value = "+7 999 123-45-67",
             label = "Телефон",
             onValueChange = {},

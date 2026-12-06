@@ -39,8 +39,8 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -53,8 +53,8 @@ internal fun MapFilterView(
     viewState: MapFilterViewState,
     eventHandler: (MapFilterEvent) -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
-    val colors = RoyTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val colors = AppTheme.colors
     val isEnabled = !viewState.isSubmitting
     val canApply = viewState.isRangeValid && viewState.isLabelValid && isEnabled
     val hasSelection = viewState.topicKey != null || viewState.peopleMin != "0" || viewState.peopleMax != "50"
@@ -66,17 +66,17 @@ internal fun MapFilterView(
             BasicText(
                 stringResource(Res.string.map_filter_title),
                 Modifier.weight(1f).semantics { heading() },
-                style = RoyTheme.typography.headingMedium.copy(color = colors.textPrimary),
+                style = AppTheme.typography.headingMedium.copy(color = colors.textPrimary),
             )
             Box(
-                Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
+                Modifier.size(AppTheme.dimensions.minimumTouchTarget)
                     .clickable(enabled = isEnabled, role = Role.Button) { eventHandler(MapFilterEvent.OnBack) },
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painterResource(Res.drawable.registration_close),
                     stringResource(Res.string.map_filter_close),
-                    Modifier.size(RoyTheme.dimensions.iconSize),
+                    Modifier.size(AppTheme.dimensions.iconSize),
                     colorFilter = ColorFilter.tint(colors.textPrimary),
                 )
             }
@@ -90,10 +90,10 @@ internal fun MapFilterView(
                 FilterSectionTitle(stringResource(Res.string.map_filter_topic))
                 BasicText(
                     stringResource(if (viewState.topicKey == null) Res.string.map_filter_any_topic else Res.string.map_filter_selected),
-                    Modifier.fillMaxWidth().heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+                    Modifier.fillMaxWidth().heightIn(min = AppTheme.dimensions.minimumTouchTarget)
                         .clickable(enabled = isEnabled, role = Role.Button) { eventHandler(MapFilterEvent.OnTopic(null)) }
                         .wrapContentHeight(Alignment.CenterVertically),
-                    style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary),
+                    style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary),
                 )
                 BoxWithConstraints(Modifier.selectableGroup()) {
                     val columns = if (maxWidth >= 320.dp && LocalDensity.current.fontScale < 1.3f) 2 else 1
@@ -127,7 +127,7 @@ internal fun MapFilterView(
                     )
                 }
                 if (viewState.topicKey == OTHER_TOPIC_KEY) {
-                    RoyTextField(
+                    AppTextField(
                         value = viewState.customLabel,
                         maxLength = MAX_CUSTOM_TOPIC_LENGTH,
                         label = stringResource(Res.string.map_filter_custom),
@@ -168,7 +168,7 @@ internal fun MapFilterView(
                 } else {
                     BasicText(
                         stringResource(Res.string.map_filter_range_error),
-                        style = RoyTheme.typography.bodySmall.copy(color = colors.error),
+                        style = AppTheme.typography.bodySmall.copy(color = colors.error),
                     )
                 }
             }
@@ -200,17 +200,17 @@ internal fun MapFilterView(
 private fun FilterSectionTitle(text: String) {
     BasicText(
         text, Modifier.semantics { heading() },
-        style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
+        style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
     )
 }
 
 @Composable
 private fun FilterTopicChoice(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
-    val shape = RoundedCornerShape(RoyTheme.dimensions.radii.pill)
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val shape = RoundedCornerShape(AppTheme.dimensions.radii.pill)
     Box(
-        modifier.fillMaxWidth().heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+        modifier.fillMaxWidth().heightIn(min = AppTheme.dimensions.minimumTouchTarget)
             .clip(shape).background(if (selected) colors.primaryActionBackground else colors.background)
             .border(1.dp, if (selected) colors.primaryActionBackground else colors.outline, shape)
             .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
@@ -219,7 +219,7 @@ private fun FilterTopicChoice(label: String, selected: Boolean, enabled: Boolean
     ) {
         BasicText(
             label,
-            style = RoyTheme.typography.bodySmall.copy(
+            style = AppTheme.typography.bodySmall.copy(
                 color = if (selected) colors.primaryActionContent else colors.textPrimary,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
             ),
@@ -240,13 +240,13 @@ private fun FilterPeopleInput(
     var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
     val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
     Row(
-        modifier.heightIn(min = RoyTheme.dimensions.minimumTouchTarget),
+        modifier.heightIn(min = AppTheme.dimensions.minimumTouchTarget),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (alignEnd) Arrangement.End else Arrangement.Start,
     ) {
         BasicText(
             label, Modifier.clearAndSetSemantics {},
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
         )
         BasicTextField(
             value = displayed,
@@ -257,24 +257,24 @@ private fun FilterPeopleInput(
                 }
             },
             enabled = enabled, singleLine = true,
-            modifier = Modifier.width(56.dp).heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+            modifier = Modifier.width(56.dp).heightIn(min = AppTheme.dimensions.minimumTouchTarget)
                 .semantics { contentDescription = description },
-            textStyle = RoyTheme.typography.bodySmall.copy(
-                color = RoyTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold,
+            textStyle = AppTheme.typography.bodySmall.copy(
+                color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold,
                 textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            cursorBrush = SolidColor(RoyTheme.colors.pin),
-            decorationBox = { inner -> Box(Modifier.padding(start = RoyTheme.dimensions.spacing.extraSmall), contentAlignment = Alignment.Center) { inner() } },
+            cursorBrush = SolidColor(AppTheme.colors.pin),
+            decorationBox = { inner -> Box(Modifier.padding(start = AppTheme.dimensions.spacing.extraSmall), contentAlignment = Alignment.Center) { inner() } },
         )
     }
 }
 
 @Composable
 private fun FilterPeopleRange(min: Int, max: Int, enabled: Boolean, onRangeChange: (Int, Int) -> Unit) {
-    val colors = RoyTheme.colors
-    val target = RoyTheme.dimensions.minimumTouchTarget
-    val labelHeight = RoyTheme.dimensions.spacing.large
+    val colors = AppTheme.colors
+    val target = AppTheme.dimensions.minimumTouchTarget
+    val labelHeight = AppTheme.dimensions.spacing.large
     BoxWithConstraints(Modifier.fillMaxWidth().height(target + labelHeight)) {
         val travel = (maxWidth - target).coerceAtLeast(1.dp)
         val travelPx = with(LocalDensity.current) { travel.toPx() }
@@ -310,13 +310,13 @@ private fun FilterRangeThumb(
     val latestValue by rememberUpdatedState(value)
     val latestBounds by rememberUpdatedState(bounds)
     val latestOnValueChange by rememberUpdatedState(onValueChange)
-    Column(modifier.width(RoyTheme.dimensions.minimumTouchTarget), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.width(AppTheme.dimensions.minimumTouchTarget), horizontalAlignment = Alignment.CenterHorizontally) {
         BasicText(
-            value.toString(), Modifier.height(RoyTheme.dimensions.spacing.large).clearAndSetSemantics {},
-            style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textPrimary),
+            value.toString(), Modifier.height(AppTheme.dimensions.spacing.large).clearAndSetSemantics {},
+            style = AppTheme.typography.caption.copy(color = AppTheme.colors.textPrimary),
         )
         Box(
-            Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
+            Modifier.size(AppTheme.dimensions.minimumTouchTarget)
                 .semantics {
                     contentDescription = label
                     progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), bounds.first.toFloat()..bounds.last.toFloat())
@@ -336,7 +336,7 @@ private fun FilterRangeThumb(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(RoyTheme.dimensions.spacing.large).background(RoyTheme.colors.pin, CircleShape))
+            Box(Modifier.size(AppTheme.dimensions.spacing.large).background(AppTheme.colors.pin, CircleShape))
         }
     }
 }

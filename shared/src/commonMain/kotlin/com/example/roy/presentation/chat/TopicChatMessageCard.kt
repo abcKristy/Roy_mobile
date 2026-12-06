@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.meetings.meetingCancelReasonResource
 import com.example.roy.presentation.core.formatLocalDateTime
 import org.jetbrains.compose.resources.StringResource
@@ -51,9 +51,9 @@ internal fun TopicChatMessageCard(
     eventHandler: (TopicChatViewEvent) -> Unit,
     onOpenMeeting: ((String) -> Unit)? = null,
 ) {
-    val typography = RoyTheme.typography
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
+    val typography = AppTheme.typography
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
     if (message.type != "text") {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
@@ -96,7 +96,7 @@ internal fun TopicChatMessageCard(
         .semantics {
             customActions = listOf(CustomAccessibilityAction(reportLabel) { report(); true })
         } else Modifier
-    val radii = RoyTheme.dimensions.radii
+    val radii = AppTheme.dimensions.radii
     val bubble = RoundedCornerShape(
         topStart = radii.button, topEnd = radii.button,
         bottomEnd = if (own) radii.small else radii.button,
@@ -129,7 +129,7 @@ internal fun TopicChatMessageCard(
 private fun MessageTime(message: ChatMessage) {
     BasicText(
         formatLocalDateTime(message.createdAt),
-        style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
     )
 }
 

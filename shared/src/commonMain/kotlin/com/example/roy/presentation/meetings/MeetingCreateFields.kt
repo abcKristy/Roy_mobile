@@ -52,9 +52,9 @@ import androidx.compose.ui.window.Dialog
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_choose
@@ -77,12 +77,12 @@ import roy.shared.generated.resources.point_detail_cancel
 @Composable
 internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (MeetingViewEvent) -> Unit) {
     val draft = state.draft
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
         MeetingDateTimeFields(draft, isEnabled = !state.isCreating, eventHandler = eventHandler)
         BasicText(
             text = stringResource(Res.string.meetings_duration),
-            style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary),
+            style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
@@ -104,7 +104,7 @@ internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (Meeting
             )
         }
         if (draft.durationMinutes == null) {
-            RoyTextField(
+            AppTextField(
                 value = draft.customMinutes,
                 // The draft parses positive Int minutes; there is no smaller duration maximum.
                 maxLength = 10,
@@ -129,8 +129,8 @@ internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (Meeting
 
 @Composable
 private fun MeetingDurationOption(label: String, isSelected: Boolean, isEnabled: Boolean, onSelect: () -> Unit) {
-    RoyCard(isSelected = isSelected, onClick = onSelect.takeIf { isEnabled }, containerColor = RoyTheme.colors.surface) {
-        BasicText(label, style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary))
+    AppCard(isSelected = isSelected, onClick = onSelect.takeIf { isEnabled }, containerColor = AppTheme.colors.surface) {
+        BasicText(label, style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary))
     }
 }
 
@@ -148,8 +148,8 @@ private fun MeetingDateTimeField(
     isChooseEnabled: Boolean,
     onChoose: () -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     val focusManager = LocalFocusManager.current
     var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
     val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
@@ -170,7 +170,7 @@ private fun MeetingDateTimeField(
             BasicText(
                 label,
                 Modifier.clearAndSetSemantics {},
-                RoyTheme.typography.caption.copy(color = colors.textSecondary),
+                AppTheme.typography.caption.copy(color = colors.textSecondary),
             )
             BasicTextField(
                 value = displayed,
@@ -187,7 +187,7 @@ private fun MeetingDateTimeField(
                 enabled = isEnabled,
                 singleLine = true,
                 interactionSource = interactions,
-                textStyle = RoyTheme.typography.body.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
+                textStyle = AppTheme.typography.body.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
                 cursorBrush = SolidColor(colors.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
@@ -207,7 +207,7 @@ private fun MeetingDateTimeField(
                             if (value.isEmpty()) BasicText(
                                 formatHint,
                                 Modifier.clearAndSetSemantics {},
-                                RoyTheme.typography.body.copy(color = colors.textSecondary),
+                                AppTheme.typography.body.copy(color = colors.textSecondary),
                             )
                             field()
                         }
@@ -216,7 +216,7 @@ private fun MeetingDateTimeField(
                 },
             )
             errorText?.let {
-                BasicText(it, style = RoyTheme.typography.bodySmall.copy(color = colors.error))
+                BasicText(it, style = AppTheme.typography.bodySmall.copy(color = colors.error))
             }
             if (stacked) chooseAction()
         }
@@ -309,18 +309,18 @@ private fun MeetingValueDialog(
     onConfirm: () -> Unit,
     fields: @Composable () -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
         ) {
             BasicText(
                 title,
                 modifier = Modifier.semantics { heading() },
-                style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
             )
             fields()
             PrimaryButton(stringResource(Res.string.meetings_choose), onConfirm, Modifier.fillMaxWidth())
@@ -336,10 +336,10 @@ private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
     ) {
         BasicText("$label $value", modifier = Modifier.weight(1f),
-            style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textPrimary))
+            style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary))
         TertiaryButton("−", { onStep(-1) }, Modifier.semantics { contentDescription = smaller })
         TertiaryButton("+", { onStep(1) }, Modifier.semantics { contentDescription = larger })
     }

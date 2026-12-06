@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -55,11 +55,11 @@ internal val MeetingIssue.resource: StringResource
 
 @Composable
 internal fun MeetingIssueText(issue: MeetingIssue) {
-    val colors = RoyTheme.colors
+    val colors = AppTheme.colors
     BasicText(
         text = stringResource(issue.resource),
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = RoyTheme.typography.bodySmall.copy(
+        style = AppTheme.typography.bodySmall.copy(
             color = if (issue == MeetingIssue.Cancelled) colors.textSecondary else colors.error,
         ),
     )

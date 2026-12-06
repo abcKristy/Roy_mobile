@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_consent_checked
@@ -30,7 +30,7 @@ internal fun ConsentCheckbox(
     val hasPolicy = !policyVersion.isNullOrBlank()
     val checked = isChecked && hasPolicy
     val enabled = isEnabled && hasPolicy
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Box(
         Modifier.size(dimensions.minimumTouchTarget)
             .toggleable(
@@ -52,7 +52,7 @@ internal fun ConsentCheckbox(
             Box(
                 Modifier.size(dimensions.iconSize).border(
                     1.dp,
-                    if (enabled) RoyTheme.colors.textSecondary else RoyTheme.colors.outline,
+                    if (enabled) AppTheme.colors.textSecondary else AppTheme.colors.outline,
                     RoundedCornerShape(7.dp),
                 ),
             )

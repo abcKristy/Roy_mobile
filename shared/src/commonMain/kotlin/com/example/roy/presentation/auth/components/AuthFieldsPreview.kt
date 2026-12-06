@@ -12,18 +12,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Auth fields light")
 @Composable
 internal fun AuthFieldsLightPreview() {
-    RoyTheme(darkTheme = false) { AuthFieldsPreviewContent() }
+    AppTheme(darkTheme = false) { AuthFieldsPreviewContent() }
 }
 
 @Preview(name = "Auth fields dark")
 @Composable
 internal fun AuthFieldsDarkPreview() {
-    RoyTheme(darkTheme = true) { AuthFieldsPreviewContent() }
+    AppTheme(darkTheme = true) { AuthFieldsPreviewContent() }
 }
 
 @Composable
@@ -34,10 +34,10 @@ private fun AuthFieldsPreviewContent() {
     var name by remember { mutableStateOf("Анна") }
     var age by remember { mutableStateOf("11") }
     var hasConsent by remember { mutableStateOf(false) }
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
 
     Column(
-        modifier = Modifier.background(RoyTheme.colors.background).padding(spacing.comfortable),
+        modifier = Modifier.background(AppTheme.colors.background).padding(spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
         DisplayNameField(

@@ -28,8 +28,8 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun AddTopicSheet(
@@ -58,11 +58,11 @@ internal fun AddTopicCatalogue(
     eventHandler: (PointDetailEvent) -> Unit,
 ) {
     val isSubmitting = state.operation == PointDetailOperation.Add
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val topicScroll = rememberScrollState()
     val visiblePresets = state.presets.filter { it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
     Column(
-        modifier = Modifier.fillMaxSize().background(RoyTheme.colors.background)
+        modifier = Modifier.fillMaxSize().background(AppTheme.colors.background)
             .safeDrawingPadding().imePadding().padding(horizontal = spacing.comfortable),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
@@ -84,7 +84,7 @@ internal fun AddTopicCatalogue(
                     )
                 },
             )
-            RoyTextField(
+            AppTextField(
                 value = state.topicQuery,
                 maxLength = 100,
                 label = strings.topicSearch,
@@ -101,7 +101,7 @@ internal fun AddTopicCatalogue(
         ) {
             if (state.isLoadingPresets) LoadingState(LoadingMode.Inline, strings.loading)
             if (!state.isLoadingPresets && state.presets.isNotEmpty() && visiblePresets.isEmpty()) {
-                BasicText(strings.noMatchingTopics, style = RoyTheme.typography.body.copy(color = RoyTheme.colors.textSecondary))
+                BasicText(strings.noMatchingTopics, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
             }
             for (preset in visiblePresets) {
                 PointTopicRow(
@@ -119,7 +119,7 @@ internal fun AddTopicCatalogue(
                 BasicText(
                     error,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = RoyTheme.typography.body.copy(color = RoyTheme.colors.error),
+                    style = AppTheme.typography.body.copy(color = AppTheme.colors.error),
                 )
             }
         }

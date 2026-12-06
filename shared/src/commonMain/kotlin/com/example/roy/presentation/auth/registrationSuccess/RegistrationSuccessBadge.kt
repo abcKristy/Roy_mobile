@@ -19,7 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import io.github.alexzhirkevich.compottie.DotLottie
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
 import io.github.alexzhirkevich.compottie.rememberLottieComposition
@@ -41,7 +41,7 @@ internal fun RegistrationSuccessBadge(modifier: Modifier = Modifier) {
         }
     }
     Box(
-        modifier.clip(CircleShape).background(RoyTheme.colors.pin.copy(alpha = 0.1f)),
+        modifier.clip(CircleShape).background(AppTheme.colors.pin.copy(alpha = 0.1f)),
         contentAlignment = Alignment.Center,
     ) {
         Image(

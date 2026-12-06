@@ -12,8 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.map.Point
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_location_title
@@ -25,10 +25,10 @@ internal fun PointPreviewCard(
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
-    RoyCard(modifier = modifier.fillMaxWidth()) {
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
+    AppCard(modifier = modifier.fillMaxWidth()) {
         BasicText(
             text = stringResource(Res.string.map_location_title),
             modifier = Modifier.semantics { heading() },
@@ -43,7 +43,7 @@ internal fun PointPreviewCard(
             for (topic in point.topics.take(6)) {
                 BasicText(
                     topic.label,
-                    modifier = Modifier.background(colors.surface, RoundedCornerShape(RoyTheme.dimensions.radii.pill))
+                    modifier = Modifier.background(colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.pill))
                         .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
                     style = typography.caption.copy(color = colors.textPrimary),
                 )

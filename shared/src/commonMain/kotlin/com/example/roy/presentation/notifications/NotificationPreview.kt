@@ -5,13 +5,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.notifications.NotificationEntry
 import com.example.roy.domain.notifications.NotificationSettings
 import com.example.roy.domain.notifications.PushPermission
-import com.example.roy.presentation.components.preview.RoyPreviewSurface as RoyTheme
+import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 import kotlin.time.Instant
 
 @Preview(name = "Настройки уведомлений — светлая тема")
 @Composable
 private fun NotificationSettingsPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         NotificationView(
             NotificationMode.Settings,
             NotificationViewState(NotificationSettings(true, true, false, true, 1), isOnline = true, isSettingsLoading = false),
@@ -28,7 +28,7 @@ private fun NotificationCenterPreview() {
         "preview", "reminder_1h", "Напоминание о встрече", "Бег в городском парке",
         null, Instant.parse("2026-11-15T11:00:00Z"), null,
     )
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         NotificationView(
             NotificationMode.Center, NotificationViewState(items = listOf(entry), isOnline = true, isCenterLoading = false),
             PushPermission.Allowed,
@@ -40,7 +40,7 @@ private fun NotificationCenterPreview() {
 @Preview(name = "Notification settings dark")
 @Composable
 private fun NotificationSettingsPreviewPaired() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         NotificationView(
             NotificationMode.Settings,
             NotificationViewState(NotificationSettings(true, true, false, true, 1), isOnline = true, isSettingsLoading = false),
@@ -57,7 +57,7 @@ private fun NotificationCenterPreviewPaired() {
         "preview", "reminder_1h", "Напоминание о встрече", "Бег в городском парке",
         null, Instant.parse("2026-11-15T11:00:00Z"), null,
     )
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         NotificationView(
             NotificationMode.Center, NotificationViewState(items = listOf(entry), isOnline = true, isCenterLoading = false),
             PushPermission.Allowed,
@@ -69,7 +69,7 @@ private fun NotificationCenterPreviewPaired() {
 @Preview(name = "Empty notifications light")
 @Composable
 private fun EmptyNotificationsLightPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         NotificationView(NotificationMode.Center,
             NotificationViewState(isCenterLoading = false), PushPermission.Allowed, {})
     }
@@ -78,7 +78,7 @@ private fun EmptyNotificationsLightPreview() {
 @Preview(name = "Empty notifications dark")
 @Composable
 private fun EmptyNotificationsDarkPreview() {
-    RoyTheme(darkTheme = true) {
+    AppTheme(darkTheme = true) {
         NotificationView(NotificationMode.Center,
             NotificationViewState(isCenterLoading = false), PushPermission.Allowed, {})
     }
@@ -98,7 +98,7 @@ private fun NotificationTargetUnavailableDarkPreview() {
 
 @Composable
 private fun NotificationTargetUnavailablePreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         NotificationView(
             mode = NotificationMode.Center,
             viewState = NotificationViewState(
@@ -129,7 +129,7 @@ private fun NotificationDesignDarkPreview() { NotificationDesignPreview(true) }
 @Preview(name = "Категория без уведомлений", widthDp = 320, heightDp = 640, fontScale = 2f)
 @Composable
 private fun NotificationCategoryEmptyPreview() {
-    RoyTheme(darkTheme = false) {
+    AppTheme(darkTheme = false) {
         NotificationCenterView(notificationDesignState().copy(filter = NotificationFilter.Personal,
             items = notificationDesignState().items.filter { it.kind != "chat_message" }), {})
     }
@@ -141,7 +141,7 @@ private fun NotificationDesignLargeTextPreview() { NotificationDesignPreview(fal
 
 @Composable
 private fun NotificationDesignPreview(darkTheme: Boolean) {
-    RoyTheme(darkTheme = darkTheme) { NotificationCenterView(notificationDesignState(), {}) }
+    AppTheme(darkTheme = darkTheme) { NotificationCenterView(notificationDesignState(), {}) }
 }
 
 private fun notificationDesignState(): NotificationViewState {
@@ -179,7 +179,7 @@ private fun NotificationSavedDarkPreview() { NotificationSettingsDesignPreview(t
 
 @Composable
 private fun NotificationSettingsDesignPreview(darkTheme: Boolean, saved: Boolean) {
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         NotificationView(
             NotificationMode.Settings,
             NotificationViewState(

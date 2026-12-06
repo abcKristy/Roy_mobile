@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Composable
 internal fun PolicyLink(
@@ -31,7 +31,7 @@ internal fun PolicyLink(
     }
     val canClick = isEnabled && !isLoading
     Box(
-        modifier.heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
+        modifier.heightIn(min = AppTheme.dimensions.minimumTouchTarget)
             .clickable(enabled = canClick, role = Role.Button) {
                 if (documentUrl != null) onOpen(documentUrl) else onRetry()
             },
@@ -39,8 +39,8 @@ internal fun PolicyLink(
     ) {
         BasicText(
             text = label,
-            style = RoyTheme.typography.bodySmall.copy(
-                color = if (canClick) RoyTheme.colors.textPrimary else RoyTheme.colors.textSecondary,
+            style = AppTheme.typography.bodySmall.copy(
+                color = if (canClick) AppTheme.colors.textPrimary else AppTheme.colors.textSecondary,
                 textDecoration = if (canClick) TextDecoration.Underline else TextDecoration.None,
             ),
         )

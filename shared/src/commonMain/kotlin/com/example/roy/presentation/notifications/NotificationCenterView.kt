@@ -25,22 +25,22 @@ import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationEntry
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.cards.RoyCard
+import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.EmptyState
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 import kotlin.time.Clock
 
 @Composable
 internal fun NotificationCenterView(state: NotificationViewState, eventHandler: (NotificationEvent) -> Unit) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val refresh = { eventHandler(NotificationEvent.OnRefresh(NotificationMode.Center)) }
-    BoxWithConstraints(Modifier.fillMaxSize().background(RoyTheme.colors.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         val errorMaxHeight = maxHeight / 2
         Column(Modifier.fillMaxSize()) {
             if (state.centerIssue == NotificationIssue.TargetUnavailable && !state.isCenterLoading && !state.isLoadingMore) {
@@ -96,8 +96,8 @@ internal fun NotificationCenterView(state: NotificationViewState, eventHandler: 
 
 @Composable
 private fun NotificationCenterHeader(state: NotificationViewState, eventHandler: (NotificationEvent) -> Unit) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     Column {
         ScreenBackButton(
             onClick = { eventHandler(NotificationEvent.OnBack) },
@@ -106,14 +106,14 @@ private fun NotificationCenterHeader(state: NotificationViewState, eventHandler:
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
             BasicText(stringResource(Res.string.notifications_center),
                 Modifier.weight(1f, fill = false).semantics { heading() },
-                style = RoyTheme.typography.headingLarge.copy(color = colors.textPrimary))
+                style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary))
             val unread = state.items.count { it.readAt == null }
             if (unread > 0) {
                 val label = stringResource(Res.string.notifications_loaded_unread, unread)
                 Box(Modifier.background(colors.primaryPressed, CircleShape)
                     .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.extraSmall)
                     .clearAndSetSemantics { contentDescription = label }) {
-                    BasicText(unread.toString(), style = RoyTheme.typography.caption.copy(color = colors.textOnPrimary, fontWeight = FontWeight.Bold))
+                    BasicText(unread.toString(), style = AppTheme.typography.caption.copy(color = colors.textOnPrimary, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -122,8 +122,8 @@ private fun NotificationCenterHeader(state: NotificationViewState, eventHandler:
 
 @Composable
 private fun NotificationFilters(selected: NotificationFilter, onSelect: (NotificationFilter) -> Unit) {
-    val dimensions = RoyTheme.dimensions
-    val colors = RoyTheme.colors
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
         NotificationFilter.entries.forEach { filter ->
@@ -133,7 +133,7 @@ private fun NotificationFilters(selected: NotificationFilter, onSelect: (Notific
                 BasicText(stringResource(filter.label()),
                     Modifier.clip(CircleShape).background(if (selected == filter) colors.primaryPressed else colors.surface)
                         .padding(dimensions.spacing.small),
-                    style = RoyTheme.typography.caption.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    style = AppTheme.typography.caption.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         color = if (selected == filter) colors.textOnPrimary else colors.textSecondary))
             }
         }
@@ -143,11 +143,11 @@ private fun NotificationFilters(selected: NotificationFilter, onSelect: (Notific
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NotificationCard(entry: NotificationEntry, enabled: Boolean, onOpen: () -> Unit) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     val unread = entry.readAt == null
     val status = stringResource(Res.string.notifications_unread)
-    RoyCard(
+    AppCard(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { if (unread) stateDescription = status },
         onClick = onOpen.takeIf { enabled && (entry.target != null || unread) },
         containerColor = colors.surface,
@@ -161,17 +161,17 @@ internal fun NotificationCard(entry: NotificationEntry, enabled: Boolean, onOpen
             BasicText(stringResource(entry.category().label()),
                 Modifier.border(1.dp, colors.outline, RoundedCornerShape(dimensions.radii.medium))
                     .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.extraSmall),
-                style = RoyTheme.typography.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.textSecondary))
+                style = AppTheme.typography.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.textSecondary))
             Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small), verticalAlignment = Alignment.CenterVertically) {
                 BasicText(notificationTime(entry), Modifier.weight(1f, fill = false),
-                    style = RoyTheme.typography.caption.copy(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = colors.textSecondary))
+                    style = AppTheme.typography.caption.copy(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = colors.textSecondary))
                 if (unread) Box(Modifier.size(dimensions.spacing.small).background(colors.primaryGradient.start, CircleShape))
             }
         }
-        BasicText(entry.title, style = RoyTheme.typography.body.copy(fontWeight = FontWeight.Bold,
+        BasicText(entry.title, style = AppTheme.typography.body.copy(fontWeight = FontWeight.Bold,
             lineHeight = 20.sp, color = if (unread) colors.textPrimary else colors.textSecondary))
         if (entry.body.isNotBlank()) {
-            BasicText(entry.body, style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary))
+            BasicText(entry.body, style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary))
         }
     }
 }

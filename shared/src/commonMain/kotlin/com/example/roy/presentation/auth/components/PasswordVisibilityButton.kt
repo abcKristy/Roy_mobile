@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.Role
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_eye
@@ -22,8 +22,8 @@ internal fun PasswordVisibilityButton(
     hideLabel: String,
     onToggle: () -> Unit,
 ) {
-    val colors = RoyTheme.colors
-    val dimensions = RoyTheme.dimensions
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
     Box(
         modifier = Modifier.size(dimensions.minimumTouchTarget).clickable(
             enabled = isEnabled,

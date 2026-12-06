@@ -103,7 +103,7 @@ On the guest map, choose a location and tap **Создать точку**, or op
 
 The protected destinations open the creation form and topic chat screens. Sign-in sends no create or join request. A pending action is held in memory, and a cold start with a restored protected route returns to the map. Terminal session expiry opens sign-in once and clears access to the protected destination.
 
-Map integration uses `PointRepository`, `RoyRoute.PointDetails(pointId)`, the map surface's `onMapTapped(Position)` callback, and `MapViewEvent.OnFilterChanged`. See the [map cards and acceptance evidence](../../spec/plans/tasks/M1/T4/README.md).
+Map integration uses `PointRepository`, `AppRoute.PointDetails(pointId)`, the map surface's `onMapTapped(Position)` callback, and `MapViewEvent.OnFilterChanged`. See the [map cards and acceptance evidence](../../spec/plans/tasks/M1/T4/README.md).
 
 ## Local Android candidate verification
 

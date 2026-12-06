@@ -2,7 +2,7 @@ package com.example.roy.presentation.legal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Privacy light")
 @Composable
@@ -30,7 +30,7 @@ internal fun LegalTermsDarkPreview() {
 
 @Composable
 private fun LegalPreviewContent(section: LegalSection, dark: Boolean) {
-    RoyTheme(darkTheme = dark) {
+    AppTheme(darkTheme = dark) {
         LegalView(
             viewState = LegalViewState(
                 section = section,

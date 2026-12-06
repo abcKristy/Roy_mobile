@@ -8,35 +8,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Content loading light", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyLoadingLightPreview() {
-    RoyTheme(darkTheme = false) { LoadingState(LoadingMode.Fullscreen, "Загрузка") }
+fun AppLoadingLightPreview() {
+    AppTheme(darkTheme = false) { LoadingState(LoadingMode.Fullscreen, "Загрузка") }
 }
 
 @Preview(name = "Content loading dark", widthDp = 412, heightDp = 915)
 @Composable
-fun RoyLoadingDarkPreview() {
-    RoyTheme(darkTheme = true) { LoadingState(LoadingMode.Fullscreen, "Загрузка") }
+fun AppLoadingDarkPreview() {
+    AppTheme(darkTheme = true) { LoadingState(LoadingMode.Fullscreen, "Загрузка") }
 }
 
 @Preview(name = "Inline loading light")
 @Composable
-fun RoyLoadingInlineLightPreview() {
-    RoyTheme(darkTheme = false) { InlineLoadingPreview() }
+fun AppLoadingInlineLightPreview() {
+    AppTheme(darkTheme = false) { InlineLoadingPreview() }
 }
 
 @Preview(name = "Inline loading dark")
 @Composable
-fun RoyLoadingInlineDarkPreview() {
-    RoyTheme(darkTheme = true) { InlineLoadingPreview() }
+fun AppLoadingInlineDarkPreview() {
+    AppTheme(darkTheme = true) { InlineLoadingPreview() }
 }
 
 @Composable
 private fun InlineLoadingPreview() {
-    Box(Modifier.background(RoyTheme.colors.background).padding(RoyTheme.dimensions.spacing.medium)) {
+    Box(Modifier.background(AppTheme.colors.background).padding(AppTheme.dimensions.spacing.medium)) {
         LoadingState(LoadingMode.Inline, "Загружаем встречи рядом")
     }
 }

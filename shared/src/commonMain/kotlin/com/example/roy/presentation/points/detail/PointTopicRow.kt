@@ -25,7 +25,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_back
@@ -40,9 +40,9 @@ internal fun PointTopicRow(
     isCatalogue: Boolean = false,
     metadata: String? = null,
 ) {
-    val colors = RoyTheme.colors
-    val spacing = RoyTheme.dimensions.spacing
-    val shape = RoundedCornerShape(RoyTheme.dimensions.radii.large)
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val shape = RoundedCornerShape(AppTheme.dimensions.radii.large)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .clip(shape).background(colors.surface)
@@ -59,10 +59,10 @@ internal fun PointTopicRow(
         BasicText(
             text = label,
             modifier = Modifier.weight(1f),
-            style = RoyTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
+            style = AppTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled),
         )
         if (isCatalogue) {
-            if (isSelected) Canvas(Modifier.size(RoyTheme.dimensions.iconSize)) {
+            if (isSelected) Canvas(Modifier.size(AppTheme.dimensions.iconSize)) {
                 val stroke = 2.dp.toPx()
                 drawLine(colors.primaryPressed, Offset(size.width * .2f, size.height * .5f), Offset(size.width * .4f, size.height * .7f), stroke)
                 drawLine(colors.primaryPressed, Offset(size.width * .4f, size.height * .7f), Offset(size.width * .8f, size.height * .3f), stroke)
@@ -72,7 +72,7 @@ internal fun PointTopicRow(
                 painter = painterResource(Res.drawable.auth_back),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(colors.textPrimary),
-                modifier = Modifier.size(RoyTheme.dimensions.iconSize).rotate(180f),
+                modifier = Modifier.size(AppTheme.dimensions.iconSize).rotate(180f),
             )
         }
     }

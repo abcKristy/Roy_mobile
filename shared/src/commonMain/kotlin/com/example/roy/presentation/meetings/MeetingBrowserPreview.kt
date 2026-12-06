@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.domain.meetings.MeetingVote
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 
 @Preview(name = "Встречи — светлая тема", widthDp = 412, heightDp = 915)
@@ -67,7 +67,7 @@ private fun MeetingBrowserPreview(darkTheme: Boolean, sheet: MeetingSheet) {
         ),
         hasMoreVoters = true,
     )
-    RoyTheme(darkTheme = darkTheme) {
+    AppTheme(darkTheme = darkTheme) {
         when (sheet) {
             MeetingSheet.List -> MeetingBrowserListPanel(state, {})
             is MeetingSheet.Detail -> MeetingBrowserDetailPanel(sheet.proposalId, state, {})

@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.domain.meetings.MeetingVoterAvatarLoader
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,7 +44,7 @@ internal fun MeetingVoterAvatar(voter: MeetingVote, loader: MeetingVoterAvatarLo
         ?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
     val shape = CircleShape
     val image = bitmap
-    val size = RoyTheme.dimensions.avatarSmall
+    val size = AppTheme.dimensions.avatarSmall
     if (image != null) {
         Image(
             bitmap = image,
@@ -54,10 +54,10 @@ internal fun MeetingVoterAvatar(voter: MeetingVote, loader: MeetingVoterAvatarLo
         )
     } else {
         Box(
-            modifier = Modifier.size(size).background(RoyTheme.colors.secondary, shape),
+            modifier = Modifier.size(size).background(AppTheme.colors.secondary, shape),
             contentAlignment = Alignment.Center,
         ) {
-            BasicText(initials, style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textPrimary))
+            BasicText(initials, style = AppTheme.typography.caption.copy(color = AppTheme.colors.textPrimary))
         }
     }
 }

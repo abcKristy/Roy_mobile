@@ -14,30 +14,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 
 @Preview(name = "Primary button light")
 @Composable
-fun RoyPrimaryButtonLightPreview() {
-    RoyButtonPreviewSurface(darkTheme = false) { PrimaryButtonPreviewContent() }
+fun AppPrimaryButtonLightPreview() {
+    AppButtonPreviewSurface(darkTheme = false) { PrimaryButtonPreviewContent() }
 }
 
 @Preview(name = "Primary button dark")
 @Composable
-fun RoyPrimaryButtonDarkPreview() {
-    RoyButtonPreviewSurface(darkTheme = true) { PrimaryButtonPreviewContent() }
+fun AppPrimaryButtonDarkPreview() {
+    AppButtonPreviewSurface(darkTheme = true) { PrimaryButtonPreviewContent() }
 }
 
 @Composable
-internal fun RoyButtonPreviewSurface(darkTheme: Boolean, content: @Composable () -> Unit) {
-    RoyTheme(darkTheme = darkTheme) {
+internal fun AppButtonPreviewSurface(darkTheme: Boolean, content: @Composable () -> Unit) {
+    AppTheme(darkTheme = darkTheme) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(RoyTheme.colors.background)
+                .background(AppTheme.colors.background)
                 .safeContentPadding()
-                .padding(RoyTheme.dimensions.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small),
+                .padding(AppTheme.dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
         ) {
             content()
         }

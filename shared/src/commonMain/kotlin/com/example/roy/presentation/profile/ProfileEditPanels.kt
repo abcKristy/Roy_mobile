@@ -39,8 +39,8 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.domain.auth.AuthInputLimits
-import com.example.roy.presentation.components.fields.RoyTextField
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.profile_cancel
@@ -62,7 +62,7 @@ internal fun ProfileEditPanelFrame(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -78,7 +78,7 @@ internal fun ProfileEditPanelFrame(
         ) {
             Column(
                 modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
-                    .background(RoyTheme.colors.background, RoundedCornerShape(dimensions.radii.dialog))
+                    .background(AppTheme.colors.background, RoundedCornerShape(dimensions.radii.dialog))
                     .verticalScroll(rememberScrollState()).padding(dimensions.spacing.comfortable),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
                 content = content,
@@ -89,15 +89,15 @@ internal fun ProfileEditPanelFrame(
 
 @Composable
 internal fun ProfileEditPanelHeading(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.small)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         BasicText(
             text = title,
             modifier = Modifier.semantics { heading() },
-            style = RoyTheme.typography.headingMedium.copy(color = RoyTheme.colors.textPrimary),
+            style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
         )
         BasicText(
             text = subtitle,
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
         )
     }
 }
@@ -106,15 +106,15 @@ internal fun ProfileEditPanelHeading(title: String, subtitle: String) {
 internal fun ProfileEditorIdentitySummary(viewState: ProfileViewState) {
     val user = viewState.user ?: return
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = RoyTheme.dimensions.spacing.compact),
-        horizontalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.medium),
+        modifier = Modifier.fillMaxWidth().padding(vertical = AppTheme.dimensions.spacing.compact),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProfileAvatarImage(user.displayName, viewState.avatar)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RoyTheme.dimensions.spacing.extraSmall)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.extraSmall)) {
             BasicText(
                 text = user.displayName,
-                style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
             )
         }
     }
@@ -124,7 +124,7 @@ internal fun ProfileEditorIdentitySummary(viewState: ProfileViewState) {
 internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    RoyTextField(
+    AppTextField(
         value = viewState.nameDraft,
         maxLength = AuthInputLimits.DisplayName,
         label = stringResource(Res.string.profile_name),
@@ -145,7 +145,7 @@ internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (
 @Composable
 internal fun ProfileEditorPhoneField(viewState: ProfileViewState) {
     val user = viewState.user ?: return
-    RoyTextField(
+    AppTextField(
         value = user.phone,
         label = stringResource(Res.string.profile_editor_phone_label),
         onValueChange = {},
@@ -155,7 +155,7 @@ internal fun ProfileEditorPhoneField(viewState: ProfileViewState) {
     )
     BasicText(
         text = stringResource(Res.string.profile_editor_phone_read_only),
-        style = RoyTheme.typography.caption.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
     )
 }
 
@@ -168,7 +168,7 @@ internal fun ProfileEditorPasswordFields(viewState: ProfileViewState, eventHandl
         focus.clearFocus(force = true)
         keyboard?.hide()
     }
-    RoyTextField(
+    AppTextField(
         value = viewState.currentPassword,
         maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_current_password),
@@ -186,7 +186,7 @@ internal fun ProfileEditorPasswordFields(viewState: ProfileViewState, eventHandl
             }
         },
     )
-    RoyTextField(
+    AppTextField(
         value = viewState.newPassword,
         maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_new_password),
@@ -236,7 +236,7 @@ private fun ProfileEditorStatus(text: String) {
     BasicText(
         text = text,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
     )
 }
 

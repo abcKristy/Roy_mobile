@@ -20,8 +20,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.cards.RoyCard
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.theme.AppTheme
 
 // Full-screen quota sources are adapted to the existing modal actions and policy.
 // This frame belongs only to LastSlot/Blocked; the accepted editor/nearby panels are unchanged.
@@ -38,8 +38,8 @@ internal fun PointCreationQuotaPanel(
         onDismissRequest = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
         properties = DialogProperties(dismissOnClickOutside = false),
     ) {
-        val dimensions = RoyTheme.dimensions
-        val colors = RoyTheme.colors
+        val dimensions = AppTheme.dimensions
+        val colors = AppTheme.colors
         Column(
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
                 .background(colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
@@ -50,17 +50,17 @@ internal fun PointCreationQuotaPanel(
                 BasicText(
                     text = title,
                     modifier = Modifier.semantics { heading() },
-                    style = RoyTheme.typography.headingMedium.copy(color = colors.textPrimary),
+                    style = AppTheme.typography.headingMedium.copy(color = colors.textPrimary),
                 )
                 BasicText(
                     text = supportingText,
-                    style = RoyTheme.typography.bodySmall.copy(color = colors.textSecondary),
+                    style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary),
                 )
             }
-            RoyCard(modifier = Modifier.fillMaxWidth(), containerColor = colors.surface) {
+            AppCard(modifier = Modifier.fillMaxWidth(), containerColor = colors.surface) {
                 BasicText(
                     text = detail,
-                    style = RoyTheme.typography.body.copy(color = colors.textPrimary),
+                    style = AppTheme.typography.body.copy(color = colors.textPrimary),
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {

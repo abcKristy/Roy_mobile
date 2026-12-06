@@ -18,7 +18,7 @@ import com.example.roy.domain.map.PointFilter
 import com.example.roy.domain.map.PointTopic
 import com.example.roy.domain.map.Position
 import com.example.roy.domain.map.ViewportQuery
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import kotlin.time.Instant
 
 @Preview
@@ -105,7 +105,7 @@ private val emptyMapState = previewMapState.copy(
 
 @Composable
 private fun MapViewPreview(dark: Boolean, state: MapViewState = previewMapState) {
-    RoyTheme(darkTheme = dark) {
+    AppTheme(darkTheme = dark) {
         CompositionLocalProvider(LocalMapSurface provides PreviewMapSurface) {
             MapView(
                 viewState = state,
@@ -126,7 +126,7 @@ private object PreviewMapSurface : MapSurface {
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier,
     ) {
-        Box(modifier.background(RoyTheme.colors.background), contentAlignment = Alignment.Center) {
+        Box(modifier.background(AppTheme.colors.background), contentAlignment = Alignment.Center) {
             Row(
                 Modifier.padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),

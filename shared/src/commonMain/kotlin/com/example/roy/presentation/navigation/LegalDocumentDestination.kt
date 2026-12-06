@@ -14,14 +14,14 @@ import com.example.roy.presentation.legal.LegalSection
 
 /** Floating destination keeps the registration form (including its in-memory password) composed. */
 internal fun NavGraphBuilder.legalDocumentDestination(nav: NavHostController, documents: LegalDocumentLoader) {
-    dialog<RoyRoute.LegalDocument>(
+    dialog<AppRoute.LegalDocument>(
         dialogProperties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
             dismissOnClickOutside = false,
         ),
     ) { entry ->
-        val route = entry.toRoute<RoyRoute.LegalDocument>()
+        val route = entry.toRoute<AppRoute.LegalDocument>()
         Box(Modifier.fillMaxSize()) {
             LegalScreen(
                 section = if (route.isTerms) LegalSection.Terms else LegalSection.Privacy,

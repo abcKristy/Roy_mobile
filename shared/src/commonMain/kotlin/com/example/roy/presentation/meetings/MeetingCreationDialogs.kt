@@ -37,7 +37,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_close_booked_confirm_body
@@ -77,7 +77,7 @@ internal fun MeetingCloseDialog(
     ) {
         BasicText(
             text = stringResource(Res.string.meetings_close_dialog_body),
-            style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textSecondary),
+            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
         )
         if (proposal.booking?.status == "active") {
             BasicText(
@@ -85,7 +85,7 @@ internal fun MeetingCloseDialog(
                     Res.string.meetings_close_booked_confirm_body,
                     meetingInterval(proposal.startsAt, proposal.endsAt),
                 ),
-                style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary),
+                style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
             )
         }
         viewState.issue?.let { MeetingIssueText(it) }
@@ -107,10 +107,10 @@ private fun MeetingCreationDialogLayout(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val dimensions = RoyTheme.dimensions
+    val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val dismissLabel = stringResource(Res.string.meetings_dialog_dismiss)
-    val iconColor = if (isBusy) RoyTheme.colors.textDisabled else RoyTheme.colors.textPrimary
+    val iconColor = if (isBusy) AppTheme.colors.textDisabled else AppTheme.colors.textPrimary
     Dialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         properties = DialogProperties(
@@ -122,7 +122,7 @@ private fun MeetingCreationDialogLayout(
         Column(
             modifier = Modifier.imePadding().padding(spacing.comfortable)
                 .widthIn(max = maxWidth).fillMaxWidth()
-                .background(RoyTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
+                .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.compact),
         ) {
@@ -130,7 +130,7 @@ private fun MeetingCreationDialogLayout(
                 BasicText(
                     text = title,
                     modifier = Modifier.padding(top = spacing.extraSmall, end = spacing.large).semantics { heading() },
-                    style = RoyTheme.typography.headingSmall.copy(color = RoyTheme.colors.textPrimary),
+                    style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
                 )
                 Box(
                     modifier = Modifier.align(Alignment.TopEnd).offset(x = spacing.medium, y = -spacing.medium)
@@ -158,17 +158,17 @@ private fun MeetingCloseActions(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val spacing = RoyTheme.dimensions.spacing
+    val spacing = AppTheme.dimensions.spacing
     val cancel = stringResource(Res.string.point_detail_cancel)
     val confirm = stringResource(Res.string.meetings_close_dialog_confirm)
     val measurer = rememberTextMeasurer()
-    val style = RoyTheme.typography.button
+    val style = AppTheme.typography.button
     val labelWidthPx = maxOf(
         measurer.measure(AnnotatedString(cancel), style, softWrap = false).size.width,
         measurer.measure(AnnotatedString(confirm), style, softWrap = false).size.width,
     )
     val buttonWidth = maxOf(
-        RoyTheme.dimensions.minimumTouchTarget,
+        AppTheme.dimensions.minimumTouchTarget,
         with(LocalDensity.current) { labelWidthPx.toDp() } + spacing.medium * 2,
     )
     BoxWithConstraints(Modifier.fillMaxWidth()) {

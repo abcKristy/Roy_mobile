@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.theme.RoyTheme
+import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.feedback_error_title
@@ -47,9 +47,9 @@ fun ErrorState(
         FullscreenError(safeMessage, isRetryEnabled, onRetry, modifier)
         return
     }
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = spacing.comfortable),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -85,9 +85,9 @@ private fun FullscreenError(
     onRetry: () -> Unit,
     modifier: Modifier,
 ) {
-    val colors = RoyTheme.colors
-    val typography = RoyTheme.typography
-    val spacing = RoyTheme.dimensions.spacing
+    val colors = AppTheme.colors
+    val typography = AppTheme.typography
+    val spacing = AppTheme.dimensions.spacing
     Column(modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val viewportHeight = maxHeight
