@@ -1,5 +1,6 @@
 package com.example.roy.presentation.points.detail
 
+import com.example.roy.domain.auth.canReplaceInput
 import androidx.lifecycle.viewModelScope
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthResult
@@ -252,7 +253,9 @@ internal class PointDetailViewModel(
 
     private fun onTopicQueryChanged(query: String) {
         val state = viewState.value
-        if (state.isAddSheetOpen && !state.isBusy) updateState { it.copy(topicQuery = query) }
+        if (state.isAddSheetOpen && !state.isBusy && query.canReplaceInput(state.topicQuery, 100)) {
+            updateState { it.copy(topicQuery = query) }
+        }
     }
 
     private fun onCustomTopicRequested() {

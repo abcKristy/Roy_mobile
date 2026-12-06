@@ -1,5 +1,11 @@
 package com.example.roy.presentation.points.create
 
+import com.example.roy.domain.auth.canReplaceInput
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -326,11 +332,18 @@ private fun TopicOptions(
 /** A single-line search slot, local to this preset picker; query is owned by MVI state. */
 @Composable
 private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Boolean, onQuery: (String) -> Unit) {
+    var editorValue by remember { mutableStateOf(TextFieldValue(query)) }
+    val displayed = if (editorValue.text == query) editorValue else editorValue.copy(text = query)
     val colors = RoyTheme.colors
     val spacing = RoyTheme.dimensions.spacing
     BasicTextField(
-        value = query,
-        onValueChange = onQuery,
+        value = displayed,
+        onValueChange = { updated ->
+            if (updated.text.canReplaceInput(query, 100)) {
+                editorValue = updated
+                if (updated.text != query) onQuery(updated.text)
+            }
+        },
         enabled = isEnabled,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         singleLine = true,

@@ -1,5 +1,7 @@
 package com.example.roy.presentation.filters
 
+import com.example.roy.domain.auth.canReplaceInput
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -126,6 +129,7 @@ internal fun MapFilterView(
                 if (viewState.topicKey == OTHER_TOPIC_KEY) {
                     RoyTextField(
                         value = viewState.customLabel,
+                        maxLength = MAX_CUSTOM_TOPIC_LENGTH,
                         label = stringResource(Res.string.map_filter_custom),
                         onValueChange = { eventHandler(MapFilterEvent.OnCustomLabel(it)) },
                         isEnabled = isEnabled,
@@ -233,6 +237,8 @@ private fun FilterPeopleInput(
     alignEnd: Boolean = false,
     onValueChange: (String) -> Unit,
 ) {
+    var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
+    val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
     Row(
         modifier.heightIn(min = RoyTheme.dimensions.minimumTouchTarget),
         verticalAlignment = Alignment.CenterVertically,
@@ -243,7 +249,14 @@ private fun FilterPeopleInput(
             style = RoyTheme.typography.bodySmall.copy(color = RoyTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
         )
         BasicTextField(
-            value = value, onValueChange = onValueChange, enabled = enabled, singleLine = true,
+            value = displayed,
+            onValueChange = { updated ->
+                if (updated.text.canReplaceInput(value, 2)) {
+                    editorValue = updated
+                    if (updated.text != value) onValueChange(updated.text)
+                }
+            },
+            enabled = enabled, singleLine = true,
             modifier = Modifier.width(56.dp).heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
                 .semantics { contentDescription = description },
             textStyle = RoyTheme.typography.bodySmall.copy(

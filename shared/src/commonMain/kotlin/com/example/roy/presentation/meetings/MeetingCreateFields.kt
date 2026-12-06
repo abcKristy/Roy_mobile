@@ -1,5 +1,7 @@
 package com.example.roy.presentation.meetings
 
+import com.example.roy.domain.auth.canReplaceInput
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -104,6 +106,8 @@ internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (Meeting
         if (draft.durationMinutes == null) {
             RoyTextField(
                 value = draft.customMinutes,
+                // The draft parses positive Int minutes; there is no smaller duration maximum.
+                maxLength = 10,
                 label = stringResource(Res.string.meetings_duration_minutes),
                 onValueChange = { eventHandler(MeetingViewEvent.OnCustomDurationChanged(it)) },
                 errorText = draft.durationIssue?.let { stringResource(it.resource) },
@@ -140,12 +144,15 @@ private fun MeetingDateTimeField(
     chooseLabel: String,
     inputLabel: String,
     formatHint: String,
+    maxLength: Int,
     isChooseEnabled: Boolean,
     onChoose: () -> Unit,
 ) {
     val dimensions = RoyTheme.dimensions
     val colors = RoyTheme.colors
     val focusManager = LocalFocusManager.current
+    var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
+    val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
     val shape = RoundedCornerShape(dimensions.radii.textField)
@@ -166,8 +173,13 @@ private fun MeetingDateTimeField(
                 RoyTheme.typography.caption.copy(color = colors.textSecondary),
             )
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                value = displayed,
+                onValueChange = { updated ->
+                    if (updated.text.canReplaceInput(value, maxLength)) {
+                        editorValue = updated
+                        if (updated.text != value) onValueChange(updated.text)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().semantics {
                     contentDescription = inputLabel
                     errorText?.let { error(it) }
@@ -227,6 +239,7 @@ private fun MeetingDateTimeFields(
     val timeValue = draft.time.asClockValue() ?: initialTime
     MeetingDateTimeField(
         value = draft.date,
+        maxLength = 10,
         label = stringResource(Res.string.meetings_create_date_label),
         onValueChange = { eventHandler(MeetingViewEvent.OnDateChanged(it)) },
         errorText = draft.dateIssue?.let { stringResource(it.resource) },
@@ -239,6 +252,7 @@ private fun MeetingDateTimeFields(
     )
     MeetingDateTimeField(
         value = draft.time,
+        maxLength = 5,
         label = stringResource(Res.string.meetings_create_time_label),
         onValueChange = { eventHandler(MeetingViewEvent.OnTimeChanged(it)) },
         errorText = draft.timeIssue?.let { stringResource(it.resource) },

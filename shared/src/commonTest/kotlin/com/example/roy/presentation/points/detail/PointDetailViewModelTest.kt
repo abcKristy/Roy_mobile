@@ -226,6 +226,29 @@ class PointDetailViewModelTest {
         }
     }
 
+    @Test
+    fun topicSearchAcceptsUnicodeBoundaryAndPreservesQueryAfterOversizedPaste() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val model = PointDetailViewModel(POINT_ID, null, 1L, false, Gateway(), MutableStateFlow(true))
+            runCurrent()
+            model.handleEvent(PointDetailEvent.OnAddRequested)
+            runCurrent()
+            assertTrue(model.viewState.value.isAddSheetOpen)
+            val boundary = "\uD83D\uDE00".repeat(100)
+            model.handleEvent(PointDetailEvent.OnTopicQueryChanged(boundary))
+            assertEquals(boundary, model.viewState.value.topicQuery)
+            model.handleEvent(PointDetailEvent.OnTopicQueryChanged(boundary + "x"))
+            assertEquals(boundary, model.viewState.value.topicQuery)
+            model.handleEvent(PointDetailEvent.OnTopicQueryChanged("shorter"))
+            assertEquals("shorter", model.viewState.value.topicQuery)
+            model.handleEvent(PointDetailEvent.OnTopicQueryChanged(""))
+            assertEquals("", model.viewState.value.topicQuery)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private class Gateway : PointDetailGateway {
         var point: PointResult<Point> = PointResult.Success(sample(Original))
         val adds = mutableListOf<PointTopicInput>()

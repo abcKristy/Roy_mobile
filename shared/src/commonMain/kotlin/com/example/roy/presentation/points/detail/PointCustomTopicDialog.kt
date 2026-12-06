@@ -1,5 +1,10 @@
 package com.example.roy.presentation.points.detail
 
+import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
+import com.example.roy.domain.auth.canReplaceInput
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,9 +63,16 @@ internal fun PointCustomTopicContent(
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
+    var editorValue by remember { mutableStateOf(TextFieldValue(state.customLabel)) }
+    val displayed = if (editorValue.text == state.customLabel) editorValue else editorValue.copy(text = state.customLabel)
     BasicTextField(
-        value = state.customLabel,
-        onValueChange = { eventHandler(PointDetailEvent.OnCustomLabelChanged(it)) },
+        value = displayed,
+        onValueChange = { updated ->
+            if (updated.text.canReplaceInput(state.customLabel, MAX_CUSTOM_TOPIC_LENGTH)) {
+                editorValue = updated
+                if (updated.text != state.customLabel) eventHandler(PointDetailEvent.OnCustomLabelChanged(updated.text))
+            }
+        },
         modifier = Modifier.fillMaxWidth().semantics {
             contentDescription = strings.customName
             strings.sheetError?.let { error(it) }

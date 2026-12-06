@@ -1,5 +1,11 @@
 package com.example.roy.presentation.chat
 
+import com.example.roy.domain.auth.canReplaceInput
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -66,6 +72,8 @@ internal fun TopicChatComposer(
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val label = stringResource(Res.string.chat_composer)
     val placeholder = stringResource(if (isReadOnly) Res.string.chat_read_only else Res.string.chat_composer)
+    var editorValue by remember { mutableStateOf(TextFieldValue(state.text)) }
+    val displayed = if (editorValue.text == state.text) editorValue else editorValue.copy(text = state.text)
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -98,8 +106,13 @@ internal fun TopicChatComposer(
             verticalAlignment = Alignment.Bottom,
         ) {
             BasicTextField(
-                value = state.text,
-                onValueChange = { eventHandler(TopicChatViewEvent.OnComposerEdited(it)) },
+                value = displayed,
+                onValueChange = { updated ->
+                    if (updated.text.canReplaceInput(state.text, 4096)) {
+                        editorValue = updated
+                        if (updated.text != state.text) eventHandler(TopicChatViewEvent.OnComposerEdited(updated.text))
+                    }
+                },
                 modifier = Modifier.weight(1f).heightIn(min = dimensions.minimumTouchTarget)
                     .padding(horizontal = spacing.medium, vertical = spacing.compact)
                     .semantics { contentDescription = label },

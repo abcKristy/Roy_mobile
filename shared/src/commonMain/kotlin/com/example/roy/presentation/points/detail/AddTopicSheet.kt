@@ -86,6 +86,7 @@ internal fun AddTopicCatalogue(
             )
             RoyTextField(
                 value = state.topicQuery,
+                maxLength = 100,
                 label = strings.topicSearch,
                 onValueChange = { eventHandler(PointDetailEvent.OnTopicQueryChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
