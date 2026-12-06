@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import com.example.roy.domain.auth.fitsCodePointLimit
+import com.example.roy.domain.auth.canReplaceInput
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -112,7 +112,7 @@ fun RoyTextField(
         BasicTextField(
             value = value,
             onValueChange = { updated ->
-                if (maxLength == null || updated.text.fitsCodePointLimit(maxLength)) onValueChange(updated)
+                if (maxLength == null || updated.text.canReplaceInput(value.text, maxLength)) onValueChange(updated)
             },
             modifier = Modifier
                 .fillMaxWidth()
