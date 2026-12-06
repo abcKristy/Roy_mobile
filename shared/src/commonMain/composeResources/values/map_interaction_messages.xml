@@ -1,0 +1,6 @@
+<resources>
+    <string name="map_create_question">Создать точку здесь?</string>
+    <string name="map_create_question_body">Продолжите, чтобы выбрать тему встречи в этом месте.</string>
+    <string name="map_create_confirm">Продолжить</string>
+    <string name="map_create_cancel">Отмена</string>
+</resources>

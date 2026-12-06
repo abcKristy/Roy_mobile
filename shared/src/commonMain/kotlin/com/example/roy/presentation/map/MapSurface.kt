@@ -26,7 +26,6 @@ data class MapSurfaceState(
     val devicePosition: Position? = null,
     val onCameraApplied: (Long) -> Unit = {},
     val onCameraSettled: (MapCamera) -> Unit = {},
-    val createPosition: Position? = null,
 )
 
 data class MapCamera(
@@ -38,6 +37,7 @@ data class MapCamera(
 data class MapCameraCommand(
     val requestId: Long,
     val camera: MapCamera,
+    val isZoomOnly: Boolean = false,
 )
 
 enum class MapRenderStatus {

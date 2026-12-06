@@ -53,6 +53,18 @@ private fun MapEmptyLightPreview() = MapViewPreview(false, emptyMapState)
 @Composable
 private fun MapEmptyDarkPreview() = MapViewPreview(true, emptyMapState)
 
+@Preview(name = "Empty map light")
+@Composable
+private fun MapUnfilteredEmptyLightPreview() = MapViewPreview(false, previewMapState.copy(points = emptyList()))
+
+@Preview(name = "Empty map dark")
+@Composable
+private fun MapUnfilteredEmptyDarkPreview() = MapViewPreview(true, previewMapState.copy(points = emptyList()))
+
+@Preview(name = "Locating")
+@Composable
+private fun MapLocatingPreview() = MapViewPreview(false, previewMapState.copy(isLocating = true))
+
 @Preview(name = "Location disabled light")
 @Composable
 private fun MapLocationLightPreview() = MapViewPreview(false, previewMapState.copy(locationProblem = DeviceLocationResult.Disabled))

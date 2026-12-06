@@ -254,26 +254,157 @@ class MapViewModelTest {
     }
 
     @Test
-    fun rapidCreateRequestsQueueOneNavigationUntilTheMapResumes() = mapTest {
+    fun backgroundTapAsksBeforeCreatingAndKeepsFirstPositionUntilAnswered() = mapTest {
         val model = model(ControlledPoints())
         val actions = mutableListOf<MapViewAction>()
         backgroundScope.launch { model.viewAction.collect { actions += it } }
-
+        model.handleEvent(MapViewEvent.OnMapTapped(pointA.position))
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
+        runCurrent()
+        assertEquals(pointA.position, model.viewState.value.createPosition)
+        assertTrue(actions.isEmpty())
         model.handleEvent(MapViewEvent.OnCreateRequested)
         model.handleEvent(MapViewEvent.OnCreateRequested)
         runCurrent()
-        assertEquals(listOf<MapViewAction>(MapViewAction.OpenCreate(MoscowCamera.center)), actions)
+        assertNull(model.viewState.value.createPosition)
+        assertEquals(listOf<MapViewAction>(MapViewAction.OpenCreate(pointA.position)), actions)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
+        assertNull(model.viewState.value.createPosition)
+        model.handleEvent(MapViewEvent.OnCreateNavigationDeclined)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
+        assertEquals(pointB.position, model.viewState.value.createPosition)
+        model.handleEvent(MapViewEvent.OnCreateCancelled)
+        model.handleEvent(MapViewEvent.OnCreateRequested)
+        runCurrent()
+        assertNull(model.viewState.value.createPosition)
+        assertEquals(1, actions.size)
+    }
 
+    @Test
+    fun goingOfflineDismissesCreationQuestionAndRejectsConfirmation() = mapTest {
+        val connectivity = MutableStateFlow(true)
+        val source = ControlledPoints()
+        val model = MapViewModel(LoadViewport(source), LoadPoint(source),
+            DeviceLocation { DeviceLocationResult.Unavailable }, connectivity = connectivity)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnMapTapped(pointA.position))
+        connectivity.value = false
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnCreateRequested)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
+        runCurrent()
+        assertNull(model.viewState.value.createPosition)
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
+    fun failedViewportDismissesCreationQuestionAndRejectsCachedCreation() = mapTest {
+        val source = ControlledPoints()
+        val model = model(source)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnMapTapped(pointA.position))
+        source.pages.last().reply.resume(PointResult.Failure(PointError.Network))
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnCreateRequested)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
+        runCurrent()
+        assertTrue(model.viewState.value.isUsingCache)
+        assertNull(model.viewState.value.createPosition)
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
+    fun pinSelectionCancelsQuestionAndScreenReturnAllowsAnotherCreation() = mapTest {
+        val model = model(ControlledPoints())
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnMapTapped(pointA.position))
+        model.handleEvent(MapViewEvent.OnPinSelected(pointB.id))
+        assertNull(model.viewState.value.createPosition)
+        assertEquals(pointB.id, model.viewState.value.selectedPointId)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointA.position))
+        assertNull(model.viewState.value.selectedPointId)
+        model.handleEvent(MapViewEvent.OnCreateRequested)
+        runCurrent()
         model.handleEvent(MapViewEvent.OnScreenLeft)
         model.handleEvent(MapViewEvent.OnScreenResumed)
+        model.handleEvent(MapViewEvent.OnMapTapped(pointB.position))
         model.handleEvent(MapViewEvent.OnCreateRequested)
         runCurrent()
-        assertEquals(List<MapViewAction>(2) { MapViewAction.OpenCreate(MoscowCamera.center) }, actions)
+        assertEquals(listOf<MapViewAction>(MapViewAction.OpenCreate(pointA.position),
+            MapViewAction.OpenCreate(pointB.position)), actions)
+    }
 
-        model.handleEvent(MapViewEvent.OnCreateNavigationDeclined)
-        model.handleEvent(MapViewEvent.OnCreateRequested)
+    @Test
+    fun emptyNoticeWaitsForMapAndDoesNotRepeatWhilePanningEmptyAreas() = mapTest {
+        val source = ControlledPoints()
+        val model = model(source)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
         runCurrent()
-        assertEquals(List<MapViewAction>(3) { MapViewAction.OpenCreate(MoscowCamera.center) }, actions)
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertTrue(actions.isEmpty())
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
+        runCurrent()
+        assertEquals(listOf<MapViewAction>(MapViewAction.ShowEmptyViewportSnackbar), actions)
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsB))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
+        runCurrent()
+        assertEquals(1, actions.size)
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
+        source.pages.last().reply.resume(page(pointA))
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsB))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertEquals(2, actions.size)
+    }
+
+    @Test
+    fun filteredAndFailedMapsDoNotEmitEmptyNotice() = mapTest {
+        val source = ControlledPoints()
+        val model = model(source)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Failed))
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertTrue(actions.isEmpty())
+        model.handleEvent(MapViewEvent.OnFilterChanged(PointFilter(topicKey = "football")))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
+        runCurrent()
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
+    fun zoomAccumulatesPendingCommandsAndClampsWithoutMovingCenter() = mapTest {
+        val model = model(ControlledPoints())
+        model.handleEvent(MapViewEvent.OnCameraSettled(MapCamera(pointA.position, 12.0)))
+        model.handleEvent(MapViewEvent.OnZoomIn)
+        assertTrue(assertNotNull(model.viewState.value.cameraCommand).isZoomOnly)
+        val oldCommand = assertNotNull(model.viewState.value.cameraCommand)
+        model.handleEvent(MapViewEvent.OnZoomIn)
+        model.handleEvent(MapViewEvent.OnCameraApplied(oldCommand.requestId))
+        assertEquals(14.0, model.viewState.value.cameraCommand?.camera?.zoom)
+        repeat(30) { model.handleEvent(MapViewEvent.OnZoomIn) }
+        assertEquals(MapCamera(pointA.position, 20.0), model.viewState.value.cameraCommand?.camera)
+        repeat(30) { model.handleEvent(MapViewEvent.OnZoomOut) }
+        assertEquals(MapCamera(pointA.position, 0.0), model.viewState.value.cameraCommand?.camera)
     }
 
     @Test

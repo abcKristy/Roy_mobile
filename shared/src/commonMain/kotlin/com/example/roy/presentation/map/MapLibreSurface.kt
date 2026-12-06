@@ -1,7 +1,5 @@
 package com.example.roy.presentation.map
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,10 +7,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.semantics.contentDescription
+import com.example.roy.presentation.theme.RoyTheme
+import org.jetbrains.compose.resources.stringResource
+import roy.shared.generated.resources.map_overflow
+import roy.shared.generated.resources.map_device_position
 import com.example.roy.domain.map.BoundingBox
 import com.example.roy.domain.map.Position
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,11 +50,25 @@ import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.DelicateMaplibreComposeApi
 import org.maplibre.compose.util.VisibleBounds
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.map_create_location
 import roy.shared.generated.resources.map_selected
-import com.example.roy.presentation.theme.RoyTheme
+import roy.shared.generated.resources.map_single
+import roy.shared.generated.resources.map_two
+import roy.shared.generated.resources.map_two_selected
+import roy.shared.generated.resources.map_three
+import roy.shared.generated.resources.map_three_selected
+import roy.shared.generated.resources.map_four
+import roy.shared.generated.resources.map_four_selected
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import org.maplibre.compose.layers.SymbolLayer
+import org.maplibre.compose.sources.rememberGeoJsonSource
+import org.maplibre.compose.sources.GeoJsonData
+import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.value.SymbolAnchor
+import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position as LibrePosition
 
 internal class MapLibreSurface(
@@ -55,10 +84,79 @@ internal class MapLibreSurface(
         modifier: Modifier,
     ) {
         var useEmptyStyle by remember(styleUrl) { mutableStateOf(false) }
+        val colors = RoyTheme.colors
+        val deviceSize = RoyTheme.dimensions.spacing.medium
+        val deviceLabel = stringResource(Res.string.map_device_position)
         val map = rememberMapState(
             baseStyle = if (useEmptyStyle || styleUrl == null) BaseStyle.Empty else BaseStyle.Uri(styleUrl),
             initialCameraPosition = state.initialCamera.toLibreCamera(),
-        )
+        ) {
+            state.devicePosition?.let { position ->
+                val source = rememberGeoJsonSource(GeoJsonData.Features(Point(position.toLibrePosition())))
+                val painter = remember(colors.geo, colors.surfaceElevated) {
+                    object : Painter() {
+                        override val intrinsicSize = Size(16f, 16f)
+                        override fun DrawScope.onDraw() {
+                            drawCircle(colors.surfaceElevated)
+                            drawCircle(colors.geo, radius = (size.minDimension / 2 - 2.dp.toPx()).coerceAtLeast(0f))
+                        }
+                    }
+                }
+                SymbolLayer(
+                    id = "device-position",
+                    source = source,
+                    iconImage = image(painter, size = DpSize(deviceSize, deviceSize)),
+                    iconAllowOverlap = const(true),
+                    iconIgnorePlacement = const(true),
+                )
+            }
+            state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
+                key(marker.pointId) {
+                    val selected = marker.pointId == state.selectedPointId
+                    val resource = when (marker.topicKeys.size) {
+                        2 -> if (selected) Res.drawable.map_two_selected else Res.drawable.map_two
+                        3 -> if (selected) Res.drawable.map_three_selected else Res.drawable.map_three
+                        in 4..Int.MAX_VALUE -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four
+                        else -> if (selected) Res.drawable.map_selected else Res.drawable.map_single
+                    }
+                    val source = rememberGeoJsonSource(GeoJsonData.Features(
+                        Point(marker.position.toLibrePosition())
+                    ))
+                    val basePainter = painterResource(resource)
+                    val overflowPainter = painterResource(Res.drawable.map_overflow)
+                    val pinPainter = if (marker.topicKeys.size <= 4) basePainter else {
+                        remember(basePainter, overflowPainter, selected, colors.surfaceElevated, colors.textPrimary) {
+                            object : Painter() {
+                                override val intrinsicSize = basePainter.intrinsicSize
+                                override fun DrawScope.onDraw() {
+                                    with(basePainter) { draw(size) }
+                                    val badgeSize = 24.dp.toPx()
+                                    val x = (size.width - badgeSize) / 2
+                                    val y = size.height - badgeSize - (if (selected) 24.dp else 19.dp).toPx()
+                                    translate(x, y) {
+                                        drawCircle(colors.surfaceElevated, radius = badgeSize / 2,
+                                            center = Offset(badgeSize / 2, badgeSize / 2))
+                                        with(overflowPainter) {
+                                            draw(Size(badgeSize, badgeSize), colorFilter = ColorFilter.tint(colors.textPrimary))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SymbolLayer(
+                        id = "point-${marker.pointId}",
+                        source = source,
+                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, 55.4654.dp) else DpSize(38.dp, 48.dp)),
+                        iconAnchor = const(SymbolAnchor.Bottom),
+                        iconAllowOverlap = const(true),
+                        iconIgnorePlacement = const(true),
+                        hitPadding = 8.dp,
+                        onClick = { onPinSelected(marker.pointId); ClickResult.Consume },
+                    )
+                }
+            }
+        }
         val viewportChanged by rememberUpdatedState(onViewportChanged)
         val cameraSettled by rememberUpdatedState(state.onCameraSettled)
         val mapTapped by rememberUpdatedState(onMapTapped)
@@ -67,10 +165,10 @@ internal class MapLibreSurface(
             MapInteractions {
                 callbacks {
                     click {
-                        onEvent { event ->
+                        onUnhandled { event ->
                             val position = event.position
                             position?.let { mapTapped(Position(latitude = it.latitude, longitude = it.longitude)) }
-                            ClickResult.Pass
+                            ClickResult.Consume
                         }
                     }
                 }
@@ -117,33 +215,28 @@ internal class MapLibreSurface(
         }
         LaunchedEffect(map, state.cameraCommand?.requestId) {
             state.cameraCommand?.let {
-                map.setCameraPosition(it.camera.toLibreCamera())
+                val camera = if (it.isZoomOnly) map.cameraPosition.copy(zoom = it.camera.zoom)
+                    else it.camera.toLibreCamera()
+                map.setCameraPosition(camera)
                 state.onCameraApplied(it.requestId)
             }
         }
 
-        MaplibreMap(modifier = modifier, state = map, interactions = interactions) {
-            state.devicePosition?.let {
-                MapDeviceMarker(Modifier.placedAt(it.toLibrePosition()))
-            }
-            state.createPosition?.let {
-                Image(
-                    painter = painterResource(Res.drawable.map_selected),
-                    contentDescription = stringResource(Res.string.map_create_location),
-                    modifier = Modifier.placedAt(it.toLibrePosition(), Alignment.BottomCenter)
-                        .size(RoyTheme.dimensions.minimumTouchTarget),
-                )
-            }
-            state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
+        // Native symbols draw and hit-test in the basemap frame. These non-drawing nodes
+        // only expose each point to accessibility; they do not intercept physical gestures.
+        MaplibreMap(modifier = modifier.semantics {
+            if (state.devicePosition != null) contentDescription = deviceLabel
+        }, state = map, interactions = interactions) {
+            state.markers.forEach { marker ->
                 key(marker.pointId) {
-                    val selected = marker.pointId == state.selectedPointId
-                    val pinModifier = Modifier.placedAt(marker.position.toLibrePosition(), Alignment.BottomCenter)
-                    val onClick = { onPinSelected(marker.pointId) }
-                    if (marker.topicKeys.size > 1) {
-                        MapMultiTopicPin(marker.topicKeys.size, selected, marker.label, onClick, pinModifier)
-                    } else {
-                        MapPointPin(marker.topicKeys.firstOrNull(), selected, marker.label, onClick, pinModifier)
-                    }
+                    Box(Modifier.placedAt(marker.position.toLibrePosition(), Alignment.BottomCenter)
+                        .size(RoyTheme.dimensions.minimumTouchTarget)
+                        .semantics {
+                            contentDescription = marker.label
+                            role = Role.Button
+                            selected = marker.pointId == state.selectedPointId
+                            onClick { onPinSelected(marker.pointId); true }
+                        })
                 }
             }
         }
