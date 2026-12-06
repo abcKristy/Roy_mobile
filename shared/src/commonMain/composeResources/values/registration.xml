@@ -16,5 +16,5 @@
     <string name="registration_year">Год</string>
     <string name="registration_months">Янв,Фев,Мар,Апр,Май,Июн,Июл,Авг,Сен,Окт,Ноя,Дек</string>
     <string name="registration_name_error">Укажите имя длиной от 1 до 80 символов</string>
-    <string name="registration_password_error">От 8 до 128 символов</string>
+    <string name="registration_password_error">От 8 символов</string>
 </resources>

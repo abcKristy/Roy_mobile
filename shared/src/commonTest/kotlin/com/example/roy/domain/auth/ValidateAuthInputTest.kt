@@ -8,6 +8,21 @@ class ValidateAuthInputTest {
     private val validate = ValidateAuthInput()
 
     @Test
+    fun passwordMaximumAppliesToLoginAndRegistrationWithoutTruncation() {
+        for (mode in AuthMode.entries) {
+            val exact = "🔐".repeat(16)
+            val accepted = assertIs<AuthValidationResult.Valid>(validate(
+                AuthFormInput(mode, "+79000000000", exact, "Name", "18", "policy"),
+            ))
+            assertEquals(exact, accepted.credentials.password)
+            val rejected = assertIs<AuthValidationResult.Invalid>(validate(
+                AuthFormInput(mode, "+79000000000", exact + "x", "Name", "18", "policy"),
+            ))
+            assertEquals(AuthFieldError.PasswordLength, rejected.errors[AuthField.Password])
+        }
+    }
+
+    @Test
     fun loginUsesOnlyPhoneAndPasswordWithoutRegistrationPasswordMinimum() {
         val result = assertIs<AuthValidationResult.Valid>(
             validate(AuthFormInput(AuthMode.Login, " +79991234567 ", "short", ageInput = "11"))

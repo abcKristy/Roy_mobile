@@ -31,7 +31,7 @@
     <string name="auth_policy_open_error">Не удалось открыть политику</string>
     <string name="auth_invalid_phone">Введите международный номер, начиная с +</string>
     <string name="auth_password_required">Введите пароль</string>
-    <string name="auth_password_length">Введите от 8 до 128 символов</string>
+    <string name="auth_password_length">Введите от 8 символов</string>
     <string name="auth_name_length">Введите имя длиной от 1 до 80 символов</string>
     <string name="auth_invalid_age">Укажите возраст целым числом от 12 лет</string>
     <string name="auth_duplicate_phone">Этот номер уже используется</string>

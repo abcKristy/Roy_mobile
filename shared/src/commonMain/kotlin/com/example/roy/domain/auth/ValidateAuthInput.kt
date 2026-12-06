@@ -58,16 +58,19 @@ internal class ValidateAuthInput {
         if (!E164.matches(phone)) errors[AuthField.Phone] = AuthFieldError.InvalidPhone
         if (input.password.isEmpty()) errors[AuthField.Password] = AuthFieldError.PasswordRequired
 
+        if (!input.password.fitsCodePointLimit(AuthInputLimits.Password)) {
+            errors[AuthField.Password] = AuthFieldError.PasswordLength
+        }
         if (input.mode == AuthMode.Login) {
             return if (errors.isEmpty()) AuthValidationResult.Valid(AuthCredentials.Login(phone, input.password))
             else AuthValidationResult.Invalid(errors)
         }
 
-        if (input.password.isNotEmpty() && input.password.unicodeLength() !in 8..128) {
+        if (input.password.isNotEmpty() && input.password.unicodeLength() !in 8..AuthInputLimits.Password) {
             errors[AuthField.Password] = AuthFieldError.PasswordLength
         }
         val name = input.displayName.trim()
-        if (name.unicodeLength(rejectInvalidNameCharacters = true) !in 1..80) {
+        if (name.unicodeLength(rejectInvalidNameCharacters = true) !in 1..AuthInputLimits.DisplayName) {
             errors[AuthField.DisplayName] = AuthFieldError.DisplayNameLength
         }
         val age = input.ageInput.trim().toIntOrNull()

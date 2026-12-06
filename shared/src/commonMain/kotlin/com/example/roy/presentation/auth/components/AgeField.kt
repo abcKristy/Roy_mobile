@@ -20,6 +20,7 @@ internal fun AgeField(
 ) {
     RoyTextField(
         value = ageText,
+        maxLength = 5,
         label = label,
         onValueChange = onValueChange,
         modifier = modifier,

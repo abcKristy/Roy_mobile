@@ -1,14 +1,11 @@
 package com.example.roy.presentation.auth
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -19,10 +16,11 @@ import com.example.roy.presentation.auth.components.BirthDateDialog
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthFieldError
+import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.domain.auth.fitsCodePointLimit
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.domain.auth.SessionCoordinator
 import com.example.roy.domain.auth.ValidateAuthInput
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.core.CollectMviActions
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -42,7 +40,6 @@ import roy.shared.generated.resources.auth_policy_changed
 import roy.shared.generated.resources.auth_rate_limited
 import roy.shared.generated.resources.auth_storage_failed
 import roy.shared.generated.resources.auth_unavailable
-import roy.shared.generated.resources.protected_cancel
 
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
@@ -74,7 +71,10 @@ internal fun AuthScreen(
             // The outgoing destination can still receive taps while its navigation action is queued.
             modeSwitchRequested = true
         }
-        if (event is AuthViewEvent.OnPasswordChanged && !model.viewState.value.isSubmitting) password = event.value
+        if (event is AuthViewEvent.OnPasswordChanged) {
+            if (!event.value.fitsCodePointLimit(AuthInputLimits.Password)) return@handleEvent
+            if (!model.viewState.value.isSubmitting) password = event.value
+        }
         if (event is AuthViewEvent.OnSubmit && mode == AuthMode.Register && !model.viewState.value.isSubmitting) {
             // Capture the confirmed form date before Active session removes the outgoing registration form.
             onRegistrationSubmitted(model.viewState.value.birthDate)
@@ -120,18 +120,7 @@ internal fun AuthScreen(
         viewState.remoteFieldError != null -> null
         else -> viewState.formError?.let { stringResource(it.resource()) }
     }
-    if (mode == AuthMode.Login || onCancel == null) {
-        AuthView(viewState, errors, formError, password, canGoBack = onCancel != null, eventHandler = eventHandler)
-    } else {
-        Column(Modifier.fillMaxSize()) {
-            TertiaryButton(
-                label = stringResource(Res.string.protected_cancel),
-                onClick = onCancel,
-                isEnabled = !viewState.isSubmitting,
-            )
-            AuthView(viewState, errors, formError, password, eventHandler = eventHandler)
-        }
-    }
+    AuthView(viewState, errors, formError, password, canGoBack = onCancel != null, eventHandler = eventHandler)
     if (viewState.isBirthDatePickerVisible) BirthDateDialog(
         date = viewState.birthDateDraft,
         onChange = { eventHandler(AuthViewEvent.OnBirthDateDraftChanged(it)) },
