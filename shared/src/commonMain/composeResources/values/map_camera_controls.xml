@@ -1,0 +1,6 @@
+<resources>
+    <string name="map_zoom_in">Приблизить карту</string>
+    <string name="map_zoom_out">Отдалить карту</string>
+    <string name="map_show_attribution">Источники карты и лицензии</string>
+    <string name="map_hide_attribution">Свернуть сведения о карте</string>
+</resources>

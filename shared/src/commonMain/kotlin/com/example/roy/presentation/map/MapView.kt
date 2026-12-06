@@ -35,13 +35,11 @@ import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_close
-import roy.shared.generated.resources.map_create_here
 import roy.shared.generated.resources.map_detail_loading
 import roy.shared.generated.resources.map_filter_empty_short
 import roy.shared.generated.resources.map_people
 import roy.shared.generated.resources.map_places_nearby
 import roy.shared.generated.resources.map_reset_filter
-import roy.shared.generated.resources.protected_create
 
 @Composable
 internal fun MapView(
@@ -56,7 +54,7 @@ internal fun MapView(
         viewState.renderStatus != MapRenderStatus.Failed && !isOffline
     val isFilteredEmpty = isEmpty && viewState.query?.filter?.isActive == true
     BoxWithConstraints(Modifier.fillMaxSize().background(RoyTheme.colors.background)) {
-        val previewHeight = minOf(280.dp, maxHeight * 0.4f)
+        val previewHeight = minOf(280.dp, maxHeight * 0.25f)
         val isStackedHeader = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
         key(surface, viewState.surfaceRevision) {
             surface.Content(
@@ -64,7 +62,6 @@ internal fun MapView(
                     initialCamera = viewState.camera,
                     cameraCommand = viewState.cameraCommand,
                     devicePosition = viewState.devicePosition,
-                    createPosition = viewState.createPosition,
                     selectedPointId = viewState.selectedPointId,
                     markers = markers,
                     onCameraApplied = { eventHandler(MapViewEvent.OnCameraApplied(it)) },
@@ -135,7 +132,7 @@ internal fun MapView(
             MapFeedback(viewState, eventHandler)
         }
 
-        if (isEmpty) {
+        if (isFilteredEmpty) {
             Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).padding(spacing.comfortable)) {
                 MapEmptyFeedback(isFilteredEmpty, eventHandler)
             }
@@ -147,7 +144,13 @@ internal fun MapView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            FlowRow(
+            MapCameraControls(
+                camera = viewState.cameraCommand?.camera ?: viewState.camera,
+                isLocating = viewState.isLocating,
+                eventHandler = eventHandler,
+                modifier = Modifier.align(Alignment.End),
+            )
+            if (viewState.preview != null) FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.small, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -159,21 +162,7 @@ internal fun MapView(
                         MapOverlayAction(stringResource(Res.string.map_close), { eventHandler(MapViewEvent.OnPreviewClosed) })
                     }
                 }
-                Box(Modifier.clip(RoundedCornerShape(RoyTheme.dimensions.radii.pill))
-                    .background(RoyTheme.colors.surfaceElevated)) {
-                    MapOverlayAction(
-                        label = stringResource(if (viewState.createPosition == null) Res.string.protected_create else Res.string.map_create_here),
-                        onClick = { eventHandler(MapViewEvent.OnCreateRequested) },
-                        isEnabled = !isOffline,
-                    )
-                }
-                Box {
-                    MapLocationButton(
-                        isLocating = viewState.isLocating,
-                        isEnabled = !viewState.isLocating,
-                        onClick = { eventHandler(MapViewEvent.OnLocateRequested) },
-                    )
-                }
+
             }
             Column(Modifier.fillMaxWidth().heightIn(max = previewHeight).verticalScroll(rememberScrollState())) {
                 when (val preview = viewState.preview) {
@@ -193,7 +182,10 @@ internal fun MapView(
                     null -> if (!isEmpty) MapSummaryCard(viewState)
                 }
             }
-            if (!isOffline) MapAttribution(onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) })
+            if (!isOffline) MapAttribution(
+                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
+                modifier = Modifier.align(Alignment.Start),
+            )
         }
     }
 }

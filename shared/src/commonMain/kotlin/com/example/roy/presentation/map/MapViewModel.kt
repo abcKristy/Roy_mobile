@@ -55,6 +55,7 @@ internal class MapViewModel(
     private var navigationJob: Job? = null
 
     private var createNavigationRequested = false
+    private var hasAnnouncedEmptyViewport = false
 
     init {
         viewModelScope.launch {
@@ -83,11 +84,14 @@ internal class MapViewModel(
             is MapViewEvent.OnPointChanged -> onPointChanged(event.pointId, event.isGone)
             is MapViewEvent.OnPinSelected -> onPinSelected(event)
             is MapViewEvent.OnMapTapped -> onMapTapped(event.position)
+            MapViewEvent.OnCreateCancelled -> onCreateCancelled()
             MapViewEvent.OnCreateRequested -> onCreateRequested()
             MapViewEvent.OnCreateNavigationDeclined -> onCreateNavigationDeclined()
             is MapViewEvent.OnRenderingChanged -> onRenderingChanged(event)
             is MapViewEvent.OnCameraApplied -> onCameraApplied(event.requestId)
             is MapViewEvent.OnCameraSettled -> onCameraSettled(event)
+            MapViewEvent.OnZoomIn -> onZoomIn()
+            MapViewEvent.OnZoomOut -> onZoomOut()
             MapViewEvent.OnLocateRequested -> onLocateRequested()
             MapViewEvent.OnScreenResumed -> onScreenResumed()
             MapViewEvent.OnScreenLeft -> onScreenLeft()
@@ -114,11 +118,12 @@ internal class MapViewModel(
 
     private fun onRenderingChanged(event: MapViewEvent.OnRenderingChanged) {
         updateState { it.copy(renderStatus = event.status) }
+        announceEmptyViewport()
     }
 
     private fun onCameraSettled(event: MapViewEvent.OnCameraSettled) {
         if (viewState.value.camera != event.camera) {
-            updateState { it.copy(camera = event.camera, createPosition = null) }
+            updateState { it.copy(camera = event.camera) }
             if (viewState.value.isOnline) onSettledPosition(event.camera.center)
         }
     }
@@ -153,9 +158,10 @@ internal class MapViewModel(
 
     private fun onFilterChanged(newFilter: PointFilter) {
         if (viewState.value.appliedFilter == newFilter) return
+        hasAnnouncedEmptyViewport = false
         filterStore?.save(newFilter)
         onPreviewClosed()
-        updateState { it.copy(appliedFilter = newFilter, points = emptyList()) }
+        updateState { it.copy(appliedFilter = newFilter, points = emptyList(), createPosition = null) }
         viewState.value.query?.let { requestViewport(it.copy(filter = newFilter)) }
     }
 
@@ -179,11 +185,27 @@ internal class MapViewModel(
                         isUsingCache = false, fetchedAt = null)
                     is PointResult.Failure -> if (result.error == PointError.Network) {
                         state.copy(points = cached?.points.orEmpty(), isUsingCache = true, fetchedAt = cached?.fetchedAt,
+                            createPosition = null,
                             viewport = if (cached == null) ViewportContent.Failed(result.error) else ViewportContent.Ready)
                     } else state.copy(viewport = ViewportContent.Failed(result.error), isUsingCache = false, fetchedAt = null)
                 }
             }
+            if (result is PointResult.Success && result.value.isNotEmpty()) {
+                hasAnnouncedEmptyViewport = false
+            }
+            announceEmptyViewport()
         }
+    }
+
+    private fun announceEmptyViewport() {
+        val state = viewState.value
+        if (hasAnnouncedEmptyViewport || !state.isOnline || state.isUsingCache ||
+            state.renderStatus != MapRenderStatus.Ready || state.viewport != ViewportContent.Ready ||
+            state.points.isNotEmpty() || state.appliedFilter.isActive
+        ) return
+        // Loading and camera changes do not reset this latch: one notice per empty episode.
+        hasAnnouncedEmptyViewport = true
+        viewModelScope.launch { sendAction(MapViewAction.ShowEmptyViewportSnackbar) }
     }
 
     private fun onPointChanged(pointId: String, isGone: Boolean) {
@@ -240,15 +262,35 @@ internal class MapViewModel(
     }
 
     private fun onMapTapped(position: Position) {
+        val state = viewState.value
+        if (createNavigationRequested || state.createPosition != null || !state.isOnline || state.isUsingCache) return
         onPreviewClosed()
         updateState { it.copy(createPosition = position) }
     }
 
+    private fun onCreateCancelled() {
+        updateState { it.copy(createPosition = null) }
+    }
+
     private fun onCreateRequested() {
-        if (createNavigationRequested || !viewState.value.isOnline || viewState.value.isUsingCache) return
-        createNavigationRequested = true
         val state = viewState.value
-        viewModelScope.launch { sendAction(MapViewAction.OpenCreate(state.createPosition ?: state.camera.center)) }
+        if (createNavigationRequested || !state.isOnline || state.isUsingCache) return
+        val position = state.createPosition ?: return
+        createNavigationRequested = true
+        updateState { it.copy(createPosition = null) }
+        viewModelScope.launch { sendAction(MapViewAction.OpenCreate(position)) }
+    }
+
+    private fun onZoomIn() = changeZoom(1.0)
+
+    private fun onZoomOut() = changeZoom(-1.0)
+
+    private fun changeZoom(delta: Double) {
+        val state = viewState.value
+        val current = state.cameraCommand?.camera ?: state.camera
+        val camera = current.copy(zoom = (current.zoom + delta).coerceIn(0.0, 20.0))
+        if (camera == current) return
+        updateState { it.copy(cameraCommand = MapCameraCommand(++cameraGeneration, camera, isZoomOnly = true)) }
     }
 
     private fun onDetailsRequested() {
@@ -291,7 +333,7 @@ internal class MapViewModel(
     private fun onScreenLeft() {
         locationJob?.cancel()
         onPreviewClosed()
-        updateState { it.copy(isLocating = false, cameraCommand = null) }
+        updateState { it.copy(isLocating = false, cameraCommand = null, createPosition = null) }
     }
 
     private fun onCameraApplied(requestId: Long) {

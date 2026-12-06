@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
@@ -181,14 +181,12 @@ internal fun MapFilterView(
                     isEnabled = isEnabled,
                 )
             }
-            RoyActionButton(
+            PrimaryButton(
                 text = stringResource(Res.string.map_filter_apply),
                 onClick = { eventHandler(MapFilterEvent.OnApply) },
                 modifier = Modifier.fillMaxWidth(),
                 isEnabled = canApply,
                 isSubmitting = viewState.isSubmitting,
-                background = SolidColor(if (canApply) colors.pin else colors.secondary),
-                textColor = if (canApply) colors.primaryActionContent else colors.textDisabled,
             )
         }
     }
@@ -209,8 +207,8 @@ private fun FilterTopicChoice(label: String, selected: Boolean, enabled: Boolean
     val shape = RoundedCornerShape(RoyTheme.dimensions.radii.pill)
     Box(
         modifier.fillMaxWidth().heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
-            .clip(shape).background(if (selected) colors.pin else colors.background)
-            .border(1.dp, if (selected) colors.pin else colors.outline, shape)
+            .clip(shape).background(if (selected) colors.primaryActionBackground else colors.background)
+            .border(1.dp, if (selected) colors.primaryActionBackground else colors.outline, shape)
             .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = spacing.medium, vertical = spacing.small),
         contentAlignment = Alignment.Center,
