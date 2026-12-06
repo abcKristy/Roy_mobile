@@ -3,7 +3,6 @@ package com.example.roy.presentation.components.overlays
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -60,28 +59,28 @@ fun AppDialog(
                 style = typography.headingSmall.copy(color = colors.textPrimary),
             )
             BasicText(text = body, style = typography.body.copy(color = colors.textSecondary))
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SecondaryButton(
                     text = cancelText,
                     onClick = onCancel,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     isEnabled = !isSubmitting,
                 )
                 if (isDestructive) {
                     DestructiveButton(
                         label = confirmText,
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         isSubmitting = isSubmitting,
                     )
                 } else {
                     PrimaryButton(
                         text = confirmText,
                         onClick = onConfirm,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         isSubmitting = isSubmitting,
                     )
                 }

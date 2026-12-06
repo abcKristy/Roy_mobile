@@ -66,3 +66,27 @@ private fun DialogPreviewContent(isDestructive: Boolean) {
         )
     }
 }
+
+@Preview(name = "Long dialog actions light", widthDp = 360)
+@Composable
+private fun LongDialogActionsLightPreview() {
+    AppTheme(darkTheme = false) { LongDialogActionsContent() }
+}
+
+@Preview(name = "Long dialog actions dark", widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun LongDialogActionsDarkPreview() {
+    AppTheme(darkTheme = true) { LongDialogActionsContent() }
+}
+
+@Composable
+private fun LongDialogActionsContent() {
+    AppDialog(
+        title = "Confirm action",
+        body = "Action labels keep the full available dialog width.",
+        confirmText = "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c",
+        cancelText = "\u0412\u0435\u0440\u043d\u0443\u0442\u044c\u0441\u044f \u043d\u0430\u0437\u0430\u0434",
+        onConfirm = {},
+        onCancel = {},
+    )
+}
