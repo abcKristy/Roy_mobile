@@ -253,7 +253,7 @@ private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
                 val description = stringResource(Res.string.chat_list_unread, badge)
                 BasicText(
                     badge,
-                    Modifier.background(colors.pin, CircleShape)
+                    Modifier.background(colors.primaryActionBackground, CircleShape)
                         .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.extraSmall)
                         .clearAndSetSemantics { contentDescription = description },
                     style = type.caption.copy(color = colors.primaryActionContent),

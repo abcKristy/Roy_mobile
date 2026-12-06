@@ -23,7 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.roy.domain.chat.ChatMessage
-import com.example.roy.presentation.components.TertiaryButton
+import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -106,8 +106,8 @@ internal fun ChatHistoryList(
                             isRetryEnabled = viewState.canInteract,
                             onRetry = { eventHandler(TopicChatViewEvent.OnLoadOlder) },
                         )
-                        else -> TertiaryButton(
-                            label = stringResource(Res.string.chat_history_more),
+                        else -> SecondaryButton(
+                            text = stringResource(Res.string.chat_history_more),
                             onClick = { eventHandler(TopicChatViewEvent.OnLoadOlder) },
                             isEnabled = viewState.canInteract,
                         )

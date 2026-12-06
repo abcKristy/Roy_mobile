@@ -12,6 +12,9 @@ data class RoyPrimaryGradient(
 @Immutable
 data class RoyColors(
     val primaryGradient: RoyPrimaryGradient,
+    val primaryActionBackground: Color,
+    val secondaryActionBackground: Color,
+    val disabledActionBackground: Color,
     val primaryActionContent: Color,
     val destructiveActionBackground: Color,
     val destructiveActionContent: Color,
@@ -37,7 +40,6 @@ data class RoyColors(
     val surfaceBeige: Color,
 )
 
-private val Ink900 = Color(0xFF121212)
 private val Red600 = Color(0xFFFF1744)
 
 internal val RoyLightColors = RoyColors(
@@ -45,9 +47,12 @@ internal val RoyLightColors = RoyColors(
         start = Color(0xFFFF3D00),
         end = Red600,
     ),
-    primaryActionContent = Ink900,
-    destructiveActionBackground = Red600,
-    destructiveActionContent = Ink900,
+    primaryActionBackground = Color(0xFFDD2C00),
+    secondaryActionBackground = Color(0xFF55524D),
+    disabledActionBackground = Color(0xFF76736D),
+    primaryActionContent = Color.White,
+    destructiveActionBackground = Color(0xFFC62828),
+    destructiveActionContent = Color.White,
     primaryHover = Color(0xFFFF6E40),
     primaryPressed = Color(0xFFDD2C00),
     secondary = Color(0xFFEEEDEA),
@@ -75,9 +80,12 @@ internal val RoyDarkColors = RoyColors(
         start = Color(0xFFFF3D00),
         end = Red600,
     ),
-    primaryActionContent = Ink900,
-    destructiveActionBackground = Red600,
-    destructiveActionContent = Ink900,
+    primaryActionBackground = Color(0xFFDD2C00),
+    secondaryActionBackground = Color(0xFF55524D),
+    disabledActionBackground = Color(0xFF76736D),
+    primaryActionContent = Color.White,
+    destructiveActionBackground = Color(0xFFC62828),
+    destructiveActionContent = Color.White,
     primaryHover = Color(0xFFFF6E40),
     primaryPressed = Color(0xFFDD2C00),
     secondary = Color(0xFF2A2A2A),

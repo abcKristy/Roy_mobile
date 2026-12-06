@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.chat.ChatMessage
+import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
@@ -118,8 +119,8 @@ internal fun ChatSearchSheet(
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 style = typography.body.copy(color = colors.textSecondary),
                             )
-                            state.nextCursor != null -> TertiaryButton(
-                                label = stringResource(Res.string.chat_search_more),
+                            state.nextCursor != null -> SecondaryButton(
+                                text = stringResource(Res.string.chat_search_more),
                                 onClick = { eventHandler(TopicChatViewEvent.OnSearchMore) },
                             )
                         }

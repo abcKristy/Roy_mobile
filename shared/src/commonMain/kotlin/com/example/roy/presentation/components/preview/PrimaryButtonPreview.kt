@@ -59,4 +59,11 @@ private fun PrimaryButtonPreviewContent() {
         modifier = Modifier.fillMaxWidth(),
         isEnabled = false,
     )
+    PrimaryButton(
+        text = "Saving",
+        onClick = {},
+        modifier = Modifier.fillMaxWidth(),
+        isEnabled = false,
+        isSubmitting = true,
+    )
 }

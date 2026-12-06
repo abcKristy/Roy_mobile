@@ -19,8 +19,7 @@ fun SecondaryButton(
         modifier = modifier,
         isEnabled = isEnabled,
         isSubmitting = false,
-        background = SolidColor(if (isEnabled) colors.glass else colors.secondary),
-        textColor = if (isEnabled) colors.textPrimary else colors.textDisabled,
-        outlineColor = if (isEnabled) colors.outline else null,
+        background = SolidColor(if (isEnabled) colors.secondaryActionBackground else colors.disabledActionBackground),
+        textColor = colors.primaryActionContent,
     )
 }

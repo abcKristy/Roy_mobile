@@ -118,7 +118,7 @@ internal fun TopicChatComposer(
             val canSend = isEnabled && isOnline && state.canSend && !state.isSending
             Box(
                 modifier = Modifier.size(dimensions.minimumTouchTarget).clip(CircleShape)
-                    .background(if (canSend || state.isSending) colors.pin else colors.secondary)
+                    .background(if (canSend || state.isSending) colors.primaryActionBackground else colors.disabledActionBackground)
                     .clickable(enabled = canSend, role = Role.Button) { eventHandler(TopicChatViewEvent.OnSend) }
                     .semantics {
                         contentDescription = sendLabel
@@ -131,7 +131,7 @@ internal fun TopicChatComposer(
                     painter = painterResource(Res.drawable.chat_send_glyph),
                     contentDescription = null,
                     modifier = Modifier.size(spacing.comfortable),
-                    colorFilter = ColorFilter.tint(if (canSend) colors.primaryActionContent else colors.textDisabled),
+                    colorFilter = ColorFilter.tint(colors.primaryActionContent),
                 )
             }
         }

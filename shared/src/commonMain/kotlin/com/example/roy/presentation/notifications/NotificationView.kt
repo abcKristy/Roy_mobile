@@ -16,8 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,7 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationChannel
 import com.example.roy.domain.notifications.PushPermission
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.RoyCard
@@ -141,9 +140,11 @@ internal fun NotificationView(
                 )
             }
         }
-        NotificationSettingsBack(Modifier.padding(start = spacing.comfortable)) {
-            eventHandler(NotificationEvent.OnBack)
-        }
+        ScreenBackButton(
+            onClick = { eventHandler(NotificationEvent.OnBack) },
+            contentDescription = stringResource(Res.string.notifications_back),
+            modifier = Modifier.padding(start = spacing.comfortable),
+        )
     }
 }
 
@@ -191,12 +192,10 @@ private fun ColumnScope.NotificationPermissionExplanation(
     }
     NotificationSettingsAction(stringResource(Res.string.notifications_permission_allow),
         { eventHandler(NotificationEvent.OnRequestPermission) })
-    RoyActionButton(
+    SecondaryButton(
         text = stringResource(Res.string.notifications_permission_later),
         onClick = { eventHandler(NotificationEvent.OnDismissPermission(true)) },
         modifier = Modifier.fillMaxWidth().padding(bottom = spacing.small),
-        isEnabled = true, isSubmitting = false,
-        background = SolidColor(RoyTheme.colors.surface), textColor = RoyTheme.colors.textPrimary,
     )
 }
 
@@ -229,27 +228,15 @@ private fun NotificationPermissionExample(
 }
 
 @Composable
-private fun NotificationSettingsBack(modifier: Modifier, onBack: () -> Unit) {
-    Box(modifier.size(RoyTheme.dimensions.minimumTouchTarget).clickable(role = Role.Button, onClick = onBack),
-        contentAlignment = Alignment.Center) {
-        Image(painterResource(Res.drawable.auth_back), stringResource(Res.string.notifications_back),
-            Modifier.size(RoyTheme.dimensions.iconSize), colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary))
-    }
-}
-
-@Composable
 private fun NotificationSettingsAction(
     text: String,
     onClick: () -> Unit,
     isEnabled: Boolean = true,
     isSubmitting: Boolean = false,
 ) {
-    val colors = RoyTheme.colors
-    RoyActionButton(text = text, onClick = onClick,
+    PrimaryButton(text = text, onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(vertical = RoyTheme.dimensions.spacing.small),
         isEnabled = isEnabled, isSubmitting = isSubmitting,
-        background = SolidColor(if (isEnabled) colors.pin else colors.secondary),
-        textColor = if (isEnabled) colors.primaryActionContent else colors.textDisabled,
     )
 }
 

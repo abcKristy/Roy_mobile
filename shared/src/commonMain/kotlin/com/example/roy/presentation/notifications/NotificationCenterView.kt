@@ -1,6 +1,5 @@
 package com.example.roy.presentation.notifications
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationEntry
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.components.feedback.EmptyState
@@ -33,7 +32,6 @@ import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
 import com.example.roy.presentation.theme.RoyTheme
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 import kotlin.time.Clock
@@ -101,13 +99,10 @@ private fun NotificationCenterHeader(state: NotificationViewState, eventHandler:
     val dimensions = RoyTheme.dimensions
     val colors = RoyTheme.colors
     Column {
-        Box(
-            Modifier.size(dimensions.minimumTouchTarget).clickable(role = Role.Button) { eventHandler(NotificationEvent.OnBack) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(painterResource(Res.drawable.auth_back), stringResource(Res.string.notifications_back),
-                Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
-        }
+        ScreenBackButton(
+            onClick = { eventHandler(NotificationEvent.OnBack) },
+            contentDescription = stringResource(Res.string.notifications_back),
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
             BasicText(stringResource(Res.string.notifications_center),
                 Modifier.weight(1f, fill = false).semantics { heading() },

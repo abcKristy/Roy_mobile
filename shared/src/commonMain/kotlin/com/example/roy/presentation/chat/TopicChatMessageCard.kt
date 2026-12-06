@@ -109,7 +109,7 @@ internal fun TopicChatMessageCard(
     ) {
         Column(
             modifier = Modifier.widthIn(max = maxWidth * MessageMaxWidthFraction)
-                .background(if (own) colors.pin else colors.surfaceElevated, bubble)
+                .background(if (own) colors.primaryActionBackground else colors.surfaceElevated, bubble)
                 .then(if (own) Modifier else Modifier.border(Dp.Hairline, colors.outline, bubble))
                 .then(interaction)
                 .padding(horizontal = spacing.compact, vertical = spacing.small),

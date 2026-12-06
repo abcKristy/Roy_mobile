@@ -1,6 +1,5 @@
 package com.example.roy.presentation.legal
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -26,7 +24,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -37,11 +34,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
-import com.example.roy.presentation.components.TertiaryButton
+import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.theme.RoyTheme
-import org.jetbrains.compose.resources.painterResource
-import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.auth_back
 
 internal data class LegalCopy(
     val title: String,
@@ -74,18 +69,11 @@ internal fun LegalView(
         Modifier.fillMaxSize().background(RoyTheme.colors.background).safeDrawingPadding()
             .padding(top = spacing.small, bottom = spacing.medium),
     ) {
-        Box(
-            Modifier.padding(start = spacing.comfortable).size(dimensions.minimumTouchTarget)
-                .clickable(role = Role.Button) { eventHandler(LegalViewEvent.OnBack) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painterResource(Res.drawable.auth_back),
-                contentDescription = copy.backLabel,
-                modifier = Modifier.size(dimensions.iconSize),
-                colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
-            )
-        }
+        ScreenBackButton(
+            onClick = { eventHandler(LegalViewEvent.OnBack) },
+            contentDescription = copy.backLabel,
+            modifier = Modifier.padding(start = spacing.comfortable),
+        )
         Box(
             Modifier.fillMaxWidth().weight(1f).legalScrollbar(
                 scroll = scroll,
@@ -110,7 +98,7 @@ internal fun LegalView(
                     viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
                     viewState.hasLoadError -> {
                         LegalNotice(copy.loadError, bodyStyle)
-                        TertiaryButton(copy.retry, { eventHandler(LegalViewEvent.OnRetry) })
+                        PrimaryButton(copy.retry, { eventHandler(LegalViewEvent.OnRetry) })
                     }
                     else -> LegalMarkdown(
                         document = viewState.document,

@@ -21,7 +21,7 @@ fun DestructiveButton(
         modifier = modifier,
         isEnabled = isEnabled,
         isSubmitting = isSubmitting,
-        background = SolidColor(if (showActiveStyle) colors.destructiveActionBackground else colors.secondary),
-        textColor = if (showActiveStyle) colors.destructiveActionContent else colors.textDisabled,
+        background = SolidColor(if (showActiveStyle) colors.destructiveActionBackground else colors.disabledActionBackground),
+        textColor = colors.destructiveActionContent,
     )
 }

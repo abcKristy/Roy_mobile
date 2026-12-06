@@ -13,14 +13,13 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.roy.presentation.components.RoyActionButton
+import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.cards.RoyCard
 import com.example.roy.presentation.theme.RoyTheme
 import org.jetbrains.compose.resources.painterResource
@@ -42,14 +41,10 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (viewState.step > 0) {
-                        Box(
-                            Modifier.size(RoyTheme.dimensions.minimumTouchTarget)
-                                .clickable(role = Role.Button) { eventHandler(OnboardingViewEvent.OnBack) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Image(painterResource(Res.drawable.auth_back), stringResource(Res.string.onboarding_back),
-                                Modifier.size(RoyTheme.dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
-                        }
+                        ScreenBackButton(
+                            onClick = { eventHandler(OnboardingViewEvent.OnBack) },
+                            contentDescription = stringResource(Res.string.onboarding_back),
+                        )
                     } else Spacer(Modifier.size(RoyTheme.dimensions.minimumTouchTarget))
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.heightIn(min = RoyTheme.dimensions.minimumTouchTarget)
@@ -100,12 +95,10 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
             }
         }
         Spacer(Modifier.height(spacing.comfortable))
-        RoyActionButton(
+        PrimaryButton(
             text = stringResource(if (viewState.step == 2) Res.string.onboarding_start else Res.string.onboarding_next),
             onClick = { eventHandler(OnboardingViewEvent.OnNext) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            // The darker brand token preserves readable white labels at normal text sizes.
-            isEnabled = true, isSubmitting = false, background = SolidColor(colors.primaryPressed), textColor = colors.textOnPrimary,
         )
         Spacer(Modifier.height(spacing.space48))
     }

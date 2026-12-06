@@ -1,27 +1,18 @@
 package com.example.roy.presentation.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.roy.presentation.theme.RoyTheme
-import org.jetbrains.compose.resources.painterResource
-import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.auth_back
 
 /** A wrapping title and a back target that remain usable with enlarged text. */
 @Composable
@@ -41,18 +32,10 @@ internal fun RoyScreenHeader(
         horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
     ) {
         if (onBack != null) {
-            Box(
-                Modifier.size(dimensions.minimumTouchTarget)
-                    .clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painterResource(Res.drawable.auth_back),
-                    contentDescription = requireNotNull(backLabel),
-                    modifier = Modifier.size(dimensions.iconSize),
-                    colorFilter = ColorFilter.tint(RoyTheme.colors.textPrimary),
-                )
-            }
+            ScreenBackButton(
+                onClick = onBack,
+                contentDescription = requireNotNull(backLabel),
+            )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
             BasicText(
