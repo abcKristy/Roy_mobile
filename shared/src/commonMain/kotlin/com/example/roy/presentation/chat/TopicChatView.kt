@@ -29,14 +29,11 @@ import androidx.compose.ui.semantics.semantics
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.feedback.ErrorMode
 import com.example.roy.presentation.components.feedback.ErrorState
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.offline.OfflineStatus
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.chat_empty
-import roy.shared.generated.resources.chat_history_loading
 import roy.shared.generated.resources.protected_back
 import roy.shared.generated.resources.chat_title
 import roy.shared.generated.resources.offline_no_cache
@@ -53,7 +50,9 @@ internal fun TopicChatView(
     val colors = AppTheme.colors
     val typography = AppTheme.typography
     val spacing = AppTheme.dimensions.spacing
+    // Keep the history anchor while the search results replace its composition.
     val listState = rememberLazyListState()
+    val search = viewState.search
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val visibleDetail = viewState.detail.takeUnless { viewState.isAccessUncertain }
@@ -65,7 +64,9 @@ internal fun TopicChatView(
     ) {
         val secondaryMaxHeight = maxHeight * 0.30f
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth()) {
+            if (search != null) {
+                InlineChatSearchHeader(state = search, eventHandler = eventHandler)
+            } else Column(Modifier.fillMaxWidth()) {
                 AppScreenHeader(
                     title = visibleDetail?.topicLabel ?: stringResource(Res.string.chat_title),
                     subtitle = visibleDetail?.address,
@@ -94,9 +95,6 @@ internal fun TopicChatView(
                 ) {
                     if (isOffline) OfflineStatus(viewState.cachedFetchedAt)
                     if (!isKeyboardVisible && !viewState.isActionsExpanded) pinnedMeeting?.invoke()
-                    if (viewState.isLoading && visibleDetail != null) {
-                        LoadingState(LoadingMode.Inline, stringResource(Res.string.chat_history_loading))
-                    }
                     viewState.historyIssue?.takeIf { !viewState.isAccessUncertain && viewState.messages.isNotEmpty() }?.let { issue ->
                         ErrorState(stringResource(issue.stringResource), true, { eventHandler(TopicChatViewEvent.OnRetry) })
                     }
@@ -104,6 +102,11 @@ internal fun TopicChatView(
             }
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
                 when {
+                    search != null -> InlineChatSearchResults(
+                        state = search,
+                        currentUserId = visibleDetail?.userId,
+                        eventHandler = eventHandler,
+                    )
                     !viewState.isAccessUncertain && viewState.messages.isNotEmpty() -> ChatHistoryList(
                         viewState = viewState,
                         listState = listState,
@@ -111,7 +114,7 @@ internal fun TopicChatView(
                         isHistoryBehindMeetingSheet = isHistoryBehindMeetingSheet,
                         onOpenMeeting = onOpenMeeting,
                     )
-                    viewState.isLoading -> LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.chat_history_loading))
+                    viewState.isLoading -> Unit
                     viewState.historyIssue != null -> {
                         val issue = viewState.historyIssue
                         val mayRetry = issue == TopicChatIssue.Network || issue == TopicChatIssue.Unavailable
@@ -127,11 +130,11 @@ internal fun TopicChatView(
                             )
                         }
                     }
-                    viewState.isAccessUncertain -> LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.chat_history_loading))
+                    viewState.isAccessUncertain -> Unit
                     else -> BasicText(stringResource(Res.string.chat_empty), style = typography.body.copy(color = colors.textSecondary))
                 }
             }
-            if (visibleDetail != null) {
+            if (search == null && visibleDetail != null) {
                 TopicChatComposer(
                     state = viewState.composer,
                     isEnabled = viewState.canInteract && !viewState.isLeaveDialogOpen && viewState.reportTarget == null,

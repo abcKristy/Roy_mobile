@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import com.example.roy.presentation.components.indicators.AppLoadingIndicator
 import com.example.roy.presentation.core.formatLocalDateTime
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -139,8 +138,7 @@ internal fun TopicChatComposer(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (state.isSending) AppLoadingIndicator(colors.primaryActionContent, Modifier.size(dimensions.iconSize))
-                else Image(
+                Image(
                     painter = painterResource(Res.drawable.chat_send_glyph),
                     contentDescription = null,
                     modifier = Modifier.size(spacing.comfortable),

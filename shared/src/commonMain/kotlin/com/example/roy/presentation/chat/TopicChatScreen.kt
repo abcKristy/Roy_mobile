@@ -98,7 +98,7 @@ internal fun TopicChatScreen(
         }
     }
     BackHandler(
-        enabled = !isMeetingOverlayOpen && viewState.search == null && !viewState.isLeaveDialogOpen && viewState.reportTarget == null,
+        enabled = !isMeetingOverlayOpen && !viewState.isLeaveDialogOpen && viewState.reportTarget == null,
     ) {
         eventHandler(TopicChatViewEvent.OnBack)
     }
@@ -139,7 +139,6 @@ internal fun TopicChatScreen(
     if (viewState.isLeaveDialogOpen) {
         ChatLeaveDialog(isLeaving = viewState.isLeaving, eventHandler = eventHandler)
     }
-    viewState.search?.let { ChatSearchSheet(it, viewState.detail?.userId, eventHandler) }
     viewState.reportTarget?.let { target ->
         reportContent(target) { eventHandler(TopicChatViewEvent.OnReportDismissed) }
     }
