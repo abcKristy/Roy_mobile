@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -26,6 +25,8 @@ import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.auth.components.PasswordField
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -161,11 +162,7 @@ private fun ProfileSessionConfirmationDialog(
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.large),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium)) {
-                BasicText(
-                    text = title,
-                    modifier = Modifier.semantics { heading() },
-                    style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
-                )
+                AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
                 ProfileSessionMessage(body)
             }
             content()

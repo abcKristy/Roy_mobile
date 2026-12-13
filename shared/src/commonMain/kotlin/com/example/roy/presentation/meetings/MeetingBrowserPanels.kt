@@ -43,6 +43,8 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -289,30 +291,25 @@ private fun MeetingBrowserPanelFrame(
                     .padding(dimensions.spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-                ) {
-                    BasicText(
-                        text = title,
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = AppTheme.typography.headingSmall.copy(color = colors.textPrimary),
-                    )
-                    Box(
-                        modifier = Modifier.size(dimensions.minimumTouchTarget)
-                            .clickable(enabled = !isBusy, role = Role.Button, onClick = onDismiss)
-                            .semantics { contentDescription = closeLabel },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val iconColor = if (isBusy) colors.textDisabled else colors.textPrimary
-                        Canvas(Modifier.size(dimensions.iconSize)) {
-                            val inset = size.width / 4
-                            drawLine(iconColor, Offset(inset, inset), Offset(size.width - inset, size.height - inset), 2.dp.toPx())
-                            drawLine(iconColor, Offset(size.width - inset, inset), Offset(inset, size.height - inset), 2.dp.toPx())
+                AppScreenHeader(
+                    title = title,
+                    format = AppHeaderFormat.Sheet,
+                    actions = {
+                        Box(
+                            modifier = Modifier.size(dimensions.minimumTouchTarget)
+                                .clickable(enabled = !isBusy, role = Role.Button, onClick = onDismiss)
+                                .semantics { contentDescription = closeLabel },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val iconColor = if (isBusy) colors.textDisabled else colors.textPrimary
+                            Canvas(Modifier.size(dimensions.iconSize)) {
+                                val inset = size.width / 4
+                                drawLine(iconColor, Offset(inset, inset), Offset(size.width - inset, size.height - inset), 2.dp.toPx())
+                                drawLine(iconColor, Offset(size.width - inset, inset), Offset(inset, size.height - inset), 2.dp.toPx())
+                            }
                         }
-                    }
-                }
+                    },
+                )
                 content()
             }
         }

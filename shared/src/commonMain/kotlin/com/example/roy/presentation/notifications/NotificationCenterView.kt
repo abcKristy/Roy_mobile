@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationEntry
-import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.EmptyState
@@ -56,7 +56,7 @@ internal fun NotificationCenterView(state: NotificationViewState, eventHandler: 
             }
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = spacing.comfortable, end = spacing.comfortable, bottom = spacing.medium),
+                contentPadding = PaddingValues(start = spacing.comfortable, top = spacing.medium, end = spacing.comfortable, bottom = spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
                 item(key = "header") { NotificationCenterHeader(state, eventHandler) }
@@ -98,15 +98,11 @@ internal fun NotificationCenterView(state: NotificationViewState, eventHandler: 
 private fun NotificationCenterHeader(state: NotificationViewState, eventHandler: (NotificationEvent) -> Unit) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
-    Column {
-        ScreenBackButton(
-            onClick = { eventHandler(NotificationEvent.OnBack) },
-            contentDescription = stringResource(Res.string.notifications_back),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
-            BasicText(stringResource(Res.string.notifications_center),
-                Modifier.weight(1f, fill = false).semantics { heading() },
-                style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary))
+    AppScreenHeader(
+        title = stringResource(Res.string.notifications_center),
+        onBack = { eventHandler(NotificationEvent.OnBack) },
+        backLabel = stringResource(Res.string.notifications_back),
+        actions = {
             val unread = state.unreadCount
             if (unread != null && unread > 0L) {
                 val label = stringResource(Res.string.notifications_unread_count, unread.toString())
@@ -116,8 +112,8 @@ private fun NotificationCenterHeader(state: NotificationViewState, eventHandler:
                     BasicText(if (unread > 99L) "99+" else unread.toString(), style = AppTheme.typography.caption.copy(color = colors.textOnPrimary, fontWeight = FontWeight.Bold))
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

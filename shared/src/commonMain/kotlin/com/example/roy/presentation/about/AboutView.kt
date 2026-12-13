@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
@@ -48,16 +48,20 @@ internal fun AboutView(state: AboutViewState, copy: AboutCopy, eventHandler: (Ab
     val spacing = AppTheme.dimensions.spacing
     Column(
         Modifier.fillMaxSize().background(AppTheme.colors.background)
-            .verticalScroll(rememberScrollState()).padding(spacing.comfortable),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.comfortable)
+            .padding(top = spacing.medium, bottom = spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
-        ScreenBackButton({ eventHandler(AboutViewEvent.OnBack) }, copy.back)
+        AppScreenHeader(
+            title = copy.title,
+            onBack = { eventHandler(AboutViewEvent.OnBack) },
+            backLabel = copy.back,
+        )
         Image(
             painterResource(Res.drawable.startup_logo), null,
             Modifier.size(112.dp).align(Alignment.CenterHorizontally),
         )
-        BasicText(copy.title, Modifier.semantics { heading() },
-            style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary))
         AboutInformationRow(copy.version, state.version ?: copy.versionUnavailable)
         AboutLinkRow(copy.contact, "loluta2005@mail.ru", AboutLink.Contact, eventHandler)
         AboutLinkRow(copy.privacy, null, AboutLink.Privacy, eventHandler, state.isPolicyAvailable)

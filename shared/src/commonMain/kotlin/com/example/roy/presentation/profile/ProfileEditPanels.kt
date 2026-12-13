@@ -25,7 +25,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -39,6 +38,8 @@ import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -88,17 +89,7 @@ internal fun ProfileEditPanelFrame(
 
 @Composable
 internal fun ProfileEditPanelHeading(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        BasicText(
-            text = title,
-            modifier = Modifier.semantics { heading() },
-            style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
-        )
-        BasicText(
-            text = subtitle,
-            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
-        )
-    }
+    AppScreenHeader(title = title, subtitle = subtitle, format = AppHeaderFormat.Dialog)
 }
 
 @Composable

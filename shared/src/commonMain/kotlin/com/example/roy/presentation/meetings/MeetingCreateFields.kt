@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -54,6 +53,8 @@ import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -317,11 +318,7 @@ private fun MeetingValueDialog(
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
         ) {
-            BasicText(
-                title,
-                modifier = Modifier.semantics { heading() },
-                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-            )
+            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             fields()
             PrimaryButton(stringResource(Res.string.meetings_choose), onConfirm, Modifier.fillMaxWidth())
             SecondaryButton(stringResource(Res.string.point_detail_cancel), onDismiss, Modifier.fillMaxWidth())
