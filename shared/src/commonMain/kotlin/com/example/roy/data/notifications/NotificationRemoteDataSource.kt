@@ -40,6 +40,11 @@ internal class NotificationRemoteDataSource(baseUrl: String, private val transpo
             },
         ) { NotificationSettingsWrite.Saved(decodeSettings(it)) }
 
+    override suspend fun unreadCount(token: String): AuthResult<Long> =
+        request("notifications/unread-count", token) { body ->
+            AuthJson.decodeFromString<UnreadCountDto>(body).unreadCount.also { require(it >= 0) }
+        }
+
     override suspend fun list(cursor: String?, token: String): AuthResult<NotificationPage> =
         request("notifications?limit=30" + cursor?.let { "&cursor=${it.encodeQueryValue()}" }.orEmpty(), token) { body ->
             val page = AuthJson.decodeFromString<PageDto>(body)
@@ -127,6 +132,8 @@ private data class SettingsDto(
         )
     }
 }
+
+@Serializable private data class UnreadCountDto(val unreadCount: Long)
 
 @Serializable private data class PageDto(val items: List<EntryDto>, val nextCursor: String?)
 

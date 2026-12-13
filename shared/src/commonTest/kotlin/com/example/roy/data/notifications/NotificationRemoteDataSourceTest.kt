@@ -70,6 +70,34 @@ class NotificationRemoteDataSourceTest {
         assertEquals(NOTICE, reminder.notificationId)
     }
 
+    @Test
+    fun unreadCountUsesAuthenticatedReadAndPreservesLongValues() = runTest {
+        for (count in listOf(0L, 1L, 99L, 100L, Long.MAX_VALUE)) {
+            val repository = NotificationRemoteDataSource("https://roy.test", AuthHttpTransport {
+                assertEquals(AuthHttpMethod.Get, it.method)
+                assertEquals("https://roy.test/api/v1/me/notifications/unread-count", it.url)
+                assertEquals("access", it.accessToken)
+                assertNull(it.body)
+                AuthHttpResponse(200, """{"unreadCount":$count}""")
+            })
+            assertEquals(count, assertIs<AuthResult.Success<Long>>(repository.unreadCount("access")).value)
+        }
+    }
+
+    @Test
+    fun invalidOrUnavailableCountNeverBecomesZero() = runTest {
+        for (body in listOf("{}", """{"unreadCount":-1}""", """{"unreadCount":9223372036854775808}""")) {
+            val repository = NotificationRemoteDataSource("https://roy.test", AuthHttpTransport { AuthHttpResponse(200, body) })
+            assertIs<AuthResult.Failure>(repository.unreadCount("access"))
+        }
+        for (status in listOf(401, 503)) {
+            val repository = NotificationRemoteDataSource("https://roy.test", AuthHttpTransport {
+                AuthHttpResponse(status, """{"error":{"code":"SERVICE_UNAVAILABLE"}}""")
+            })
+            assertIs<AuthResult.Failure>(repository.unreadCount("access"))
+        }
+    }
+
     private companion object {
         const val NOTICE = "f1746fb6-6d93-402e-b3f6-291723e70801"
         const val POINT = "a5fd114d-21cb-44aa-9818-278aaf4a02af"

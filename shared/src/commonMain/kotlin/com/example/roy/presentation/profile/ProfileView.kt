@@ -51,7 +51,6 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.profile_settings_about
-import roy.shared.generated.resources.profile_settings_notification_feed
 import roy.shared.generated.resources.profile_settings_logout
 import roy.shared.generated.resources.profile_settings_edit_hint
 import roy.shared.generated.resources.profile_settings_notifications_hint
@@ -103,9 +102,10 @@ internal fun ProfileView(
     eventHandler: (ProfileViewEvent) -> Unit,
     policyOpenError: String? = null,
     page: ProfilePage = ProfilePage.Overview,
+    unreadNotificationCount: Long? = null,
 ) {
     if (page == ProfilePage.Overview) {
-        ProfileOverviewContent(viewState, eventHandler)
+        ProfileOverviewContent(viewState, eventHandler, unreadNotificationCount)
         return
     }
     val spacing = AppTheme.dimensions.spacing
@@ -162,9 +162,6 @@ internal fun ProfileView(
             }
             ProfilePage.Security -> ProfileEditorContent(viewState, ProfileEditor.Password, eventHandler)
             ProfilePage.Notifications -> {
-                ProfileSettingsRow(stringResource(Res.string.profile_settings_notification_feed)) {
-                    eventHandler(ProfileViewEvent.OnNotificationsRequested)
-                }
                 ProfileSettingsRow(stringResource(Res.string.profile_notification_settings)) {
                     eventHandler(ProfileViewEvent.OnNotificationSettingsRequested)
                 }

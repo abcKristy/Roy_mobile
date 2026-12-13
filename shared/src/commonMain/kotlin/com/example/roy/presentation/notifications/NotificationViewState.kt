@@ -6,6 +6,7 @@ import com.example.roy.domain.notifications.NotificationSettings
 
 internal data class NotificationViewState(
     val settings: NotificationSettings? = null,
+    val unreadCount: Long? = null,
     val items: List<NotificationEntry> = emptyList(),
     val filter: NotificationFilter = NotificationFilter.All,
     val nextCursor: String? = null,

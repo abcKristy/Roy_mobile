@@ -25,6 +25,7 @@ internal fun ProfileScreen(
     onOpenSection: (ProfileSettingsSection) -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onBack: () -> Unit = {},
+    unreadNotificationCount: Long? = null,
 ) {
     val viewState by model.viewState.collectAsStateWithLifecycle()
     val eventHandler = remember(model) { model::handleEvent }
@@ -63,7 +64,7 @@ internal fun ProfileScreen(
             model.viewAction.collect { actionHandler(it) }
         }
     }
-    ProfileView(viewState, eventHandler, page = page)
+    ProfileView(viewState, eventHandler, page = page, unreadNotificationCount = unreadNotificationCount)
     viewState.dialog?.let { ProfileConfirmation(viewState, it, eventHandler) }
     if (viewState.isFavoritesEditorOpen && viewState.dialog == null) ProfileFavoritesDialog(viewState, eventHandler)
 }

@@ -45,4 +45,8 @@
     <string name="auth_restore">Восстанавливаем сессию</string>
     <string name="auth_logout">Выйти из аккаунта</string>
     <string name="auth_logout_failed">Не удалось выйти из аккаунта. Повторите попытку.</string>
+    <string name="profile_notification_bell">Уведомления</string>
+    <string name="notifications_unread_count">Непрочитанных уведомлений: %1$s</string>
+    <string name="profile_notification_unread_empty">Нет непрочитанных уведомлений</string>
+    <string name="profile_notification_unread_unknown">Количество непрочитанных уведомлений пока неизвестно</string>
 </resources>
