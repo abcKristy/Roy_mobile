@@ -7,17 +7,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -25,18 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.example.roy.domain.map.PointFilter
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_close
-import roy.shared.generated.resources.map_filter_empty_short
 import roy.shared.generated.resources.map_people
-import roy.shared.generated.resources.map_places_nearby
-import roy.shared.generated.resources.map_reset_filter
 
 @Composable
 internal fun MapView(
@@ -52,7 +43,6 @@ internal fun MapView(
     val isFilteredEmpty = isEmpty && viewState.query?.filter?.isActive == true
     BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         val previewHeight = minOf(280.dp, maxHeight * 0.25f)
-        val isStackedHeader = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
         key(surface, viewState.surfaceRevision) {
             surface.Content(
                 state = MapSurfaceState(
@@ -77,59 +67,17 @@ internal fun MapView(
                 .padding(horizontal = spacing.comfortable, vertical = spacing.medium),
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
-            MapAttribution(
-                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
-                modifier = Modifier.align(Alignment.Start),
-                isPlain = true,
-            )
-            if (isStackedHeader) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
-                        .background(AppTheme.colors.surfaceElevated).padding(spacing.medium),
-                    verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (isFilteredEmpty) {
-                            Box(Modifier.width(2.dp).height(24.dp).background(AppTheme.colors.accent))
-                            Spacer(Modifier.width(spacing.small))
-                        }
-                        BasicText(
-                            text = stringResource(if (isFilteredEmpty) Res.string.map_filter_empty_short else Res.string.map_places_nearby),
-                            modifier = Modifier.fillMaxWidth(),
-                            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
-                        )
-                    }
-                    if (isFilteredEmpty) {
-                        MapOverlayAction(stringResource(Res.string.map_reset_filter), {
-                            eventHandler(MapViewEvent.OnFilterChanged(PointFilter()))
-                        })
-                    } else {
-                        MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
-                        .background(AppTheme.colors.surfaceElevated).padding(start = spacing.medium),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (isFilteredEmpty) {
-                        Box(Modifier.width(2.dp).height(24.dp).background(AppTheme.colors.accent))
-                        Spacer(Modifier.width(spacing.small))
-                    }
-                    BasicText(
-                        text = stringResource(if (isFilteredEmpty) Res.string.map_filter_empty_short else Res.string.map_places_nearby),
-                        modifier = Modifier.weight(1f),
-                        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary),
-                    )
-                    if (isFilteredEmpty) {
-                        MapOverlayAction(stringResource(Res.string.map_reset_filter), {
-                            eventHandler(MapViewEvent.OnFilterChanged(PointFilter()))
-                        })
-                    } else {
-                        MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
-                    }
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.small),
+                verticalAlignment = Alignment.Top,
+            ) {
+                MapAttribution(
+                    onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
+                    modifier = Modifier.weight(1f),
+                    isPlain = true,
+                )
+                MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
             }
             MapFeedback(viewState, eventHandler)
         }

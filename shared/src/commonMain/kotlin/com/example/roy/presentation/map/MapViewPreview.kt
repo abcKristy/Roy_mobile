@@ -109,6 +109,14 @@ private fun MapPendingSelectedDarkPreview() = MapViewPreview(true, pendingSelect
 @Composable
 private fun MapPendingSelectedCompactPreview() = MapViewPreview(false, pendingSelectedState)
 
+@Preview(name = "Active filter light")
+@Composable
+private fun MapActiveFilterLightPreview() = MapViewPreview(false, previewMapState.copy(appliedFilter = PointFilter(topicKey = "football")))
+
+@Preview(name = "Active filter dark")
+@Composable
+private fun MapActiveFilterDarkPreview() = MapViewPreview(true, previewMapState.copy(appliedFilter = PointFilter(topicKey = "football")))
+
 private val previewMapPoint = Point(
     id = "preview-point",
     position = Position(55.75, 37.61),
