@@ -8,5 +8,6 @@ internal sealed class MapViewAction {
     data class OpenDetails(val pointId: String) : MapViewAction()
     data class OpenCreate(val position: Position) : MapViewAction()
     data object ShowEmptyViewportSnackbar : MapViewAction()
+    data object ShowFilteredEmptyViewportSnackbar : MapViewAction()
     data object PointGone : MapViewAction()
 }

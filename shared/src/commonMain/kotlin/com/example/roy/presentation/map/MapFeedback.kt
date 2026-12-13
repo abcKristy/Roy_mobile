@@ -18,10 +18,6 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_api_failed
 import roy.shared.generated.resources.map_basemap_failed
 import roy.shared.generated.resources.map_cached_title
-import roy.shared.generated.resources.map_change_filters
-import roy.shared.generated.resources.map_empty
-import roy.shared.generated.resources.map_filter_empty_hint
-import roy.shared.generated.resources.map_filter_empty_title
 import roy.shared.generated.resources.map_location_area
 import roy.shared.generated.resources.map_location_denied
 import roy.shared.generated.resources.map_location_disabled
@@ -88,17 +84,6 @@ internal fun MapSummaryCard(state: MapViewState) {
                 MapSummaryTitle(stringResource(Res.string.map_summary_title))
                 MapSummaryCount(state.points.size)
             }
-        }
-    }
-}
-
-@Composable
-internal fun MapEmptyFeedback(isFiltered: Boolean, eventHandler: (MapViewEvent) -> Unit) {
-    AppCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        MapSummaryTitle(stringResource(if (isFiltered) Res.string.map_filter_empty_title else Res.string.map_empty))
-        if (isFiltered) {
-            MapSummaryText(stringResource(Res.string.map_filter_empty_hint))
-            MapOverlayAction(stringResource(Res.string.map_change_filters), { eventHandler(MapViewEvent.OnOpenFilters) })
         }
     }
 }

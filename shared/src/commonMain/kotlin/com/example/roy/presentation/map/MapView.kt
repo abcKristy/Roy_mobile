@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.cards.AppCard
@@ -40,7 +39,6 @@ internal fun MapView(
     val isOffline = !viewState.isOnline || viewState.isUsingCache
     val isEmpty = viewState.viewport == ViewportContent.Ready && viewState.points.isEmpty() &&
         viewState.renderStatus != MapRenderStatus.Failed && !isOffline
-    val isFilteredEmpty = isEmpty && viewState.query?.filter?.isActive == true
     BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         val previewHeight = minOf(280.dp, maxHeight * 0.25f)
         key(surface, viewState.surfaceRevision) {
@@ -58,7 +56,7 @@ internal fun MapView(
                 onPinSelected = { eventHandler(MapViewEvent.OnPinSelected(it)) },
                 onMapTapped = { eventHandler(MapViewEvent.OnMapTapped(it)) },
                 onRenderStatusChanged = { eventHandler(MapViewEvent.OnRenderingChanged(it)) },
-                modifier = if (isFilteredEmpty) Modifier.fillMaxSize().blur(10.dp) else Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
             )
         }
 
@@ -80,12 +78,6 @@ internal fun MapView(
                 MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
             }
             MapFeedback(viewState, eventHandler)
-        }
-
-        if (isFilteredEmpty) {
-            Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).padding(spacing.comfortable)) {
-                MapEmptyFeedback(isFilteredEmpty, eventHandler)
-            }
         }
 
         Column(

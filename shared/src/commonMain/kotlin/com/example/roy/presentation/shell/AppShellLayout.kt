@@ -21,6 +21,7 @@ import com.example.roy.presentation.theme.AppTheme
 @Composable
 internal fun AppShellLayout(
     snackbar: AppSnackbarHostState,
+    isSnackbarAtTop: Boolean = false,
     tabs: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -32,7 +33,7 @@ internal fun AppShellLayout(
         .windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Bottom))) {
         Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(horizontalInsets)) {
             content()
-            AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(spacing.medium))
+            AppSnackbarHost(snackbar, Modifier.align(if (isSnackbarAtTop) Alignment.TopCenter else Alignment.BottomCenter).padding(spacing.medium))
         }
         tabs()
     }

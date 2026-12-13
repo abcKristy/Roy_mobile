@@ -372,7 +372,7 @@ class MapViewModelTest {
     }
 
     @Test
-    fun filteredAndFailedMapsDoNotEmitEmptyNotice() = mapTest {
+    fun filteredEmptyNoticeWaitsForSuccessfulRender() = mapTest {
         val source = ControlledPoints()
         val model = model(source)
         val actions = mutableListOf<MapViewAction>()
@@ -388,7 +388,67 @@ class MapViewModelTest {
         source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
         model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
         runCurrent()
+        assertEquals(listOf<MapViewAction>(MapViewAction.ShowFilteredEmptyViewportSnackbar), actions)
+    }
+
+    @Test
+    fun filteredEmptyNoticeDeduplicatesPanAndResetsAfterFilterChangeOrNonemptyReply() = mapTest {
+        val source = ControlledPoints()
+        val model = model(source)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnFilterChanged(PointFilter(topicKey = "football")))
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
         assertTrue(actions.isEmpty())
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertEquals(listOf<MapViewAction>(MapViewAction.ShowFilteredEmptyViewportSnackbar), actions)
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsB))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertEquals(1, actions.size)
+        model.handleEvent(MapViewEvent.OnFilterChanged(PointFilter(topicKey = "running")))
+        runCurrent()
+        assertEquals(1, actions.size)
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertEquals(2, actions.size)
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
+        source.pages.last().reply.resume(page(pointA))
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsB))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Success(PointPage(emptyList(), null)))
+        runCurrent()
+        assertEquals(List<MapViewAction>(3) { MapViewAction.ShowFilteredEmptyViewportSnackbar }, actions)
+    }
+
+    @Test
+    fun filteredViewportFailureAndOfflineDoNotEmitEmptyNotice() = mapTest {
+        val source = ControlledPoints()
+        val connectivity = MutableStateFlow(true)
+        val model = MapViewModel(LoadViewport(source), LoadPoint(source),
+            DeviceLocation { DeviceLocationResult.Unavailable }, connectivity = connectivity)
+        val actions = mutableListOf<MapViewAction>()
+        backgroundScope.launch { model.viewAction.collect { actions += it } }
+        model.handleEvent(MapViewEvent.OnFilterChanged(PointFilter(topicKey = "football")))
+        model.handleEvent(MapViewEvent.OnRenderingChanged(MapRenderStatus.Ready))
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsA))
+        runCurrent()
+        source.pages.last().reply.resume(PointResult.Failure(PointError.Network))
+        runCurrent()
+        assertTrue(actions.isEmpty())
+        connectivity.value = false
+        runCurrent()
+        model.handleEvent(MapViewEvent.OnViewportChanged(boundsB))
+        runCurrent()
+        assertTrue(actions.isEmpty())
+        assertTrue(model.viewState.value.points.isEmpty())
+        assertEquals(ViewportContent.Failed(PointError.Network), model.viewState.value.viewport)
     }
 
     @Test

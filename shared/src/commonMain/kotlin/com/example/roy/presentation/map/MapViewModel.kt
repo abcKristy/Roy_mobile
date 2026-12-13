@@ -201,11 +201,16 @@ internal class MapViewModel(
         val state = viewState.value
         if (hasAnnouncedEmptyViewport || !state.isOnline || state.isUsingCache ||
             state.renderStatus != MapRenderStatus.Ready || state.viewport != ViewportContent.Ready ||
-            state.points.isNotEmpty() || state.appliedFilter.isActive
+            state.points.isNotEmpty()
         ) return
         // Loading and camera changes do not reset this latch: one notice per empty episode.
         hasAnnouncedEmptyViewport = true
-        viewModelScope.launch { sendAction(MapViewAction.ShowEmptyViewportSnackbar) }
+        val action = if (state.appliedFilter.isActive) {
+            MapViewAction.ShowFilteredEmptyViewportSnackbar
+        } else {
+            MapViewAction.ShowEmptyViewportSnackbar
+        }
+        viewModelScope.launch { sendAction(action) }
     }
 
     private fun onPointChanged(pointId: String, isGone: Boolean) {

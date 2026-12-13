@@ -373,6 +373,7 @@ internal fun AppRootScreen(
     }
     AppShellLayout(
         snackbar = snackbar,
+        isSnackbarAtTop = backStackEntry?.destination?.hasRoute<AppRoute.Map>() == true,
         tabs = {
             val destination = backStackEntry?.destination
             val isGuestProfileVisible = sessionStatus == SessionStatus.Guest &&
