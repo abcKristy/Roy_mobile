@@ -13,9 +13,12 @@ class PushRuntime(
     initiallyRegistered: Boolean = false,
     private val persistRegistration: (Boolean) -> Unit = {},
     private val onAccountChanged: (String?) -> Unit = {},
+    private val openAuthorizationSettings: () -> Unit = {},
     private val requestAuthorization: () -> Unit,
 ) {
     private val authorizationState = MutableStateFlow(PushAuthorization.NotAsked)
+    private val requestingPermissionState = MutableStateFlow(false)
+    val isRequestingPermission: StateFlow<Boolean> = requestingPermissionState.asStateFlow()
     private val tokenState = MutableStateFlow<String?>(null)
     val authorization: StateFlow<PushAuthorization> = authorizationState.asStateFlow()
     internal val token = tokenState.asStateFlow()
@@ -27,7 +30,24 @@ class PushRuntime(
         persistRegistration(registered)
     }
 
-    fun requestPermission(): Unit = requestAuthorization()
+    fun requestPermission() {
+        if (authorization.value != PushAuthorization.NotAsked ||
+            !requestingPermissionState.compareAndSet(expect = false, update = true)) return
+        try {
+            requestAuthorization()
+        } catch (_: IllegalStateException) {
+            completePermissionRequest()
+        }
+    }
+
+    /** Called only by the platform result or a failed launch, never by a lifecycle refresh. */
+    fun completePermissionRequest() {
+        requestingPermissionState.value = false
+    }
+
+    fun openSettings() {
+        if (!isRequestingPermission.value) openAuthorizationSettings()
+    }
 
     internal fun updateAccount(userId: String?) = onAccountChanged(userId)
 
