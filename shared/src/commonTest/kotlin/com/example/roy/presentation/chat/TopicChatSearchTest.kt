@@ -58,7 +58,7 @@ class TopicChatSearchTest {
         assertTrue(fixture.searchRequests.isEmpty())
         advanceTimeBy(1)
         runCurrent()
-        assertEquals(listOf("parks" to null), fixture.searchRequests)
+        assertEquals(listOf<Pair<String, String?>>("parks" to null), fixture.searchRequests)
         assertTrue(model.viewState.value.search!!.hasSearched)
         assertFalse(model.viewState.value.search!!.isLoading)
     }
@@ -107,7 +107,7 @@ class TopicChatSearchTest {
         model.handleEvent(TopicChatViewEvent.OnBack)
         model.handleEvent(TopicChatViewEvent.OnBack)
         runCurrent()
-        assertEquals(listOf(TopicChatViewAction.CloseScreen), actions)
+        assertEquals(listOf<TopicChatViewAction>(TopicChatViewAction.CloseScreen), actions)
     }
 
     @Test
