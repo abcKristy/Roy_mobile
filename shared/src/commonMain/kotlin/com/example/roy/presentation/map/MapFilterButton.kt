@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +33,9 @@ internal fun MapFilterButton(isActive: Boolean, onClick: () -> Unit) {
     val description = stringResource(if (isActive) Res.string.map_filter_active else Res.string.map_filter_inactive)
     Box(
         modifier = Modifier.size(AppTheme.dimensions.minimumTouchTarget)
+            // Explicit map design: white circular surface and black glyph in both themes.
+            .clip(CircleShape)
+            .background(Color.White, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label
@@ -42,11 +47,11 @@ internal fun MapFilterButton(isActive: Boolean, onClick: () -> Unit) {
             painter = painterResource(Res.drawable.map_filter),
             contentDescription = null,
             modifier = Modifier.size(AppTheme.dimensions.iconSize),
-            colorFilter = ColorFilter.tint(AppTheme.colors.textPrimary),
+            colorFilter = ColorFilter.tint(Color.Black),
         )
         if (isActive) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(AppTheme.dimensions.spacing.extraSmall)
+                Modifier.align(Alignment.TopEnd).padding(AppTheme.dimensions.spacing.small)
                     .size(8.dp).background(AppTheme.colors.accent, CircleShape),
             )
         }
