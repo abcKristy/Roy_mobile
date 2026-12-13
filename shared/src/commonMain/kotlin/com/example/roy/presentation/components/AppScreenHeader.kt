@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +15,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.roy.presentation.theme.AppTheme
+
+internal enum class AppHeaderFormat { Screen, Sheet, Dialog }
 
 /** A wrapping title and a back target that remain usable with enlarged text. */
 @Composable
@@ -24,10 +28,15 @@ internal fun AppScreenHeader(
     modifier: Modifier = Modifier,
     isCompact: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
+    format: AppHeaderFormat = AppHeaderFormat.Screen,
+    isBackEnabled: Boolean = true,
 ) {
     val dimensions = AppTheme.dimensions
-    Row(
-        modifier.fillMaxWidth(),
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
+      Row(
+        Modifier.fillMaxWidth().then(
+            if (format != AppHeaderFormat.Dialog) Modifier.heightIn(min = dimensions.minimumTouchTarget) else Modifier,
+        ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
     ) {
@@ -35,24 +44,27 @@ internal fun AppScreenHeader(
             ScreenBackButton(
                 onClick = onBack,
                 contentDescription = requireNotNull(backLabel),
+                isEnabled = isBackEnabled,
             )
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
             BasicText(
                 title,
-                Modifier.semantics { heading() },
-                style = (if (isCompact) AppTheme.typography.headingSmall else AppTheme.typography.headingLarge)
+                Modifier.weight(1f).semantics { heading() },
+                style = (if (isCompact || format == AppHeaderFormat.Dialog) AppTheme.typography.headingSmall
+                    else if (format == AppHeaderFormat.Sheet) AppTheme.typography.headingMedium
+                    else AppTheme.typography.headingLarge)
                     .copy(color = AppTheme.colors.textPrimary),
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (subtitle != null) BasicText(
+        actions()
+      }
+      if (subtitle != null) BasicText(
                 subtitle,
+                modifier = if (onBack != null) Modifier.padding(start = dimensions.minimumTouchTarget + dimensions.spacing.small) else Modifier,
                 style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        actions()
     }
 }
