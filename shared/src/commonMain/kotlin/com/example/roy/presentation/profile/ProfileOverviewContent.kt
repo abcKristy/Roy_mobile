@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -175,16 +176,18 @@ internal fun ProfileOverviewContent(
                 ProfileSummarySection(stringResource(Res.string.profile_favorite_sports)) {
                     if (overview.favoriteSports.isEmpty()) {
                         ProfileOverviewText(stringResource(Res.string.profile_favorite_sports_empty))
+                        val sportsActionColor = if (AppTheme.isDark) AppTheme.colors.primaryHover
+                            else AppTheme.colors.primaryActionBackground
                         AppActionButton(
                             text = stringResource(Res.string.profile_choose_sports),
                             onClick = { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) },
                             modifier = Modifier.fillMaxWidth(),
                             isEnabled = state.canEditFavorites,
                             isSubmitting = false,
-                            background = null,
-                            textColor = if (state.canEditFavorites) AppTheme.colors.primaryActionBackground
+                            background = if (AppTheme.isDark) null else SolidColor(AppTheme.colors.surfaceElevated),
+                            textColor = if (state.canEditFavorites) sportsActionColor
                                 else AppTheme.colors.textSecondary,
-                            outlineColor = if (state.canEditFavorites) AppTheme.colors.primaryActionBackground
+                            outlineColor = if (state.canEditFavorites) sportsActionColor
                                 else AppTheme.colors.outline,
                         )
                     } else ProfileSportLabels(overview.favoriteSports)
