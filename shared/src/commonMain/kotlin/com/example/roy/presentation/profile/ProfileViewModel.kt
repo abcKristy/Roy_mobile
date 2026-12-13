@@ -36,7 +36,6 @@ internal class ProfileViewModel(
 ) : BaseViewModel<ProfileViewState, ProfileViewEvent, ProfileViewAction>(ProfileViewState()) {
     private val isCurrent get() = session.state.value == SessionStatus.Active(scopeId)
     private var reloadAfterReconnect = false
-    private var isPolicyRefreshing = false
     private var overviewPosition: Position? = null
 
     init {
@@ -62,7 +61,9 @@ internal class ProfileViewModel(
     override fun handleEvent(event: ProfileViewEvent) {
         if (!isCurrent) return
         when (event) {
-            is ProfileViewEvent.OnSettingsSectionToggled -> onSettingsSectionToggled(event.section)
+            is ProfileViewEvent.OnSettingsSectionOpened -> onSettingsSectionOpened(event.section)
+            is ProfileViewEvent.OnPageEntered -> onPageEntered(event.page)
+            ProfileViewEvent.OnAboutRequested -> onAboutRequested()
             ProfileViewEvent.OnSettingsOpened -> onSettingsOpened()
             ProfileViewEvent.OnSettingsDismissed -> onSettingsDismissed()
             ProfileViewEvent.OnOverviewRetry -> loadOverview()
@@ -97,13 +98,35 @@ internal class ProfileViewModel(
         }
     }
 
-    private fun onSettingsSectionToggled(section: ProfileSettingsSection) {
-        if (!viewState.value.isSettingsOpen) return
-        updateState { it.copy(expandedSettingsSection = section.takeUnless { selected -> selected == it.expandedSettingsSection }) }
+    private fun canNavigate(): Boolean {
+        val state = viewState.value
+        return state.operation == null && !state.isPickerPending && state.dialog == null &&
+            !state.isFavoritesSaving && !state.isFavoritesEditorOpen
+    }
+
+    private fun onSettingsSectionOpened(section: ProfileSettingsSection) {
+        if (!canNavigate()) return
+        if (section in setOf(ProfileSettingsSection.Identity, ProfileSettingsSection.Security) && !viewState.value.canEdit) return
+        viewModelScope.launch { sendAction(ProfileViewAction.OpenSection(section)) }
     }
 
     private fun onSettingsOpened() {
-        updateState { it.copy(isSettingsOpen = true, expandedSettingsSection = null) }
+        if (!canNavigate()) return
+        viewModelScope.launch { sendAction(ProfileViewAction.OpenSettings) }
+    }
+
+    private fun onAboutRequested() {
+        if (!canNavigate()) return
+        viewModelScope.launch { sendAction(ProfileViewAction.OpenAbout) }
+    }
+
+    private fun onPageEntered(page: ProfilePage) {
+        val editor = when (page) {
+            ProfilePage.Identity -> ProfileEditor.Identity
+            ProfilePage.Security -> ProfileEditor.Password
+            else -> null
+        }
+        updateState { it.copy(editor = editor) }
     }
 
     private fun onResumed() {
@@ -112,10 +135,9 @@ internal class ProfileViewModel(
     }
 
     private fun onSettingsDismissed() {
-        val state = viewState.value
-        if (state.operation != null || state.isPickerPending || state.editor != null ||
-            state.dialog != null || state.isFavoritesSaving || state.isFavoritesEditorOpen) return
-        updateState { it.copy(isSettingsOpen = false, expandedSettingsSection = null) }
+        if (!canNavigate()) return
+        clearEditorDrafts()
+        viewModelScope.launch { sendAction(ProfileViewAction.GoBack) }
     }
 
     private fun onFavoritesEditorOpened() {
@@ -215,13 +237,18 @@ internal class ProfileViewModel(
     private fun onEditorOpened(editor: ProfileEditor) {
         if (!viewState.value.canEdit) return
         updateState { it.copy(editor = editor, error = null, failedOperation = null, notice = null) }
+        onSettingsSectionOpened(if (editor == ProfileEditor.Identity) ProfileSettingsSection.Identity else ProfileSettingsSection.Security)
     }
 
     private fun onEditorDismissed() {
-        val state = viewState.value
-        if (state.operation != null || state.isPickerPending) return
+        if (!canNavigate()) return
+        clearEditorDrafts()
+        viewModelScope.launch { sendAction(ProfileViewAction.GoBack) }
+    }
+
+    private fun clearEditorDrafts() {
         updateState {
-            it.copy(editor = null, currentPassword = "", newPassword = "",
+            it.copy(editor = null, currentPassword = "", newPassword = "", deletionPassword = "",
                 nameDraft = it.user?.displayName.orEmpty(), error = null, failedOperation = null)
         }
     }
@@ -237,7 +264,7 @@ internal class ProfileViewModel(
     private fun onScreenClosed() {
         updateState {
             it.copy(editor = null, currentPassword = "", newPassword = "", deletionPassword = "", isPickerPending = false,
-                isSettingsOpen = false, isFavoritesEditorOpen = false, favoriteSportKeysDraft = emptySet())
+                isFavoritesEditorOpen = false, favoriteSportKeysDraft = emptySet())
         }
     }
 
@@ -300,14 +327,14 @@ internal class ProfileViewModel(
     }
 
     private fun onRefreshPolicy() {
-        if (!isCurrent || isPolicyRefreshing) return
-        isPolicyRefreshing = true
+        if (!isCurrent || viewState.value.isPolicyRefreshing) return
+        updateState { it.copy(isPolicyRefreshing = true) }
         viewModelScope.launch {
             try {
                 val policy = (session.policy() as? AuthResult.Success)?.value
                 if (isCurrent && policy != null) updateState { it.copy(policy = policy) }
             } finally {
-                isPolicyRefreshing = false
+                if (isCurrent) updateState { it.copy(isPolicyRefreshing = false) }
             }
         }
     }

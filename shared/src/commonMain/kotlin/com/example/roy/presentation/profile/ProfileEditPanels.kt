@@ -30,8 +30,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -39,6 +37,7 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -168,34 +167,24 @@ internal fun ProfileEditorPasswordFields(viewState: ProfileViewState, eventHandl
         focus.clearFocus(force = true)
         keyboard?.hide()
     }
-    AppTextField(
+    PasswordField(
         value = viewState.currentPassword,
-        maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_current_password),
         onValueChange = { eventHandler(ProfileViewEvent.OnCurrentPasswordChanged(it)) },
         modifier = Modifier.fillMaxWidth(),
         errorText = viewState.editorError(ProfileOperation.Password, ProfileProblem.InvalidCurrentPassword),
         isEnabled = viewState.canSubmit,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-        visualTransformation = PasswordVisualTransformation(),
-        onImeAction = { action ->
-            when (action) {
-                ImeAction.Next -> newPasswordFocus.requestFocus()
-                ImeAction.Done -> finishInput()
-                else -> Unit
-            }
-        },
+        imeAction = ImeAction.Next,
+        onImeAction = { newPasswordFocus.requestFocus() },
     )
-    AppTextField(
+    PasswordField(
         value = viewState.newPassword,
-        maxLength = AuthInputLimits.Password,
         label = stringResource(Res.string.profile_new_password),
         onValueChange = { eventHandler(ProfileViewEvent.OnNewPasswordChanged(it)) },
         modifier = Modifier.fillMaxWidth().focusRequester(newPasswordFocus),
         errorText = viewState.editorError(ProfileOperation.Password, ProfileProblem.InvalidNewPassword),
         isEnabled = viewState.canSubmit,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        visualTransformation = PasswordVisualTransformation(),
+        imeAction = ImeAction.Done,
         onImeAction = { finishInput() },
     )
 }

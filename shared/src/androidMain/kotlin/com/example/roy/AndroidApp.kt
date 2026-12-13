@@ -1,6 +1,8 @@
 package com.example.roy.shared
 
 import android.content.Context
+import androidx.compose.runtime.remember
+import com.example.roy.presentation.about.packageVersionMetadata
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -76,11 +78,13 @@ fun AndroidApp(
             ),
         )
     }
+    val appVersion = remember(context.applicationContext) { packageVersionMetadata(context.applicationContext) }
     App(
         model.session, model.points, rememberAndroidDeviceLocation(context), model.continuation,
         model.createPoints, model.pointDetails, model.filterStore, model.origin, model.transport, model.connectivity,
         meetingTargets, notificationTargets, pushRuntime, model.offlineCache,
         firstLaunchStore = model.firstLaunchStore,
+        appVersion = appVersion,
     )
 }
 

@@ -19,6 +19,7 @@ import com.example.roy.presentation.navigation.AuthReturnCoordinator
 import com.example.roy.presentation.startup.FirstLaunchStore
 import com.example.roy.data.offline.iosOfflineCache
 import com.example.roy.push.IosPush
+import com.example.roy.presentation.about.bundleVersionMetadata
 import androidx.compose.runtime.remember
 
 fun MainViewController(apiOrigin: String?): UIViewController = ComposeUIViewController {
@@ -58,9 +59,11 @@ fun MainViewController(apiOrigin: String?): UIViewController = ComposeUIViewCont
             }
         }
     }
+    val appVersion = remember { bundleVersionMetadata() }
     App(
         session, points, location, continuation, createPoints, pointDetails, filterStore, origin, transport, connectivity,
         notificationTargets = IosPush.notificationTargets, pushRuntime = IosPush.runtime, offlineCache = cache,
         firstLaunchStore = firstLaunchStore,
+        appVersion = appVersion,
     )
 }

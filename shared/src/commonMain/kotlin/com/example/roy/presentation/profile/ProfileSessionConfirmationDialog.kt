@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,8 +17,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -27,8 +25,7 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.domain.auth.AuthInputLimits
-import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -103,16 +100,15 @@ internal fun ProfileDeletionConfirmationDialog(
             val passwordError = viewState.error?.takeIf {
                 viewState.failedOperation == ProfileOperation.Deletion && it == ProfileProblem.InvalidCurrentPassword
             }
-            AppTextField(
+            PasswordField(
                 value = viewState.deletionPassword,
-                maxLength = AuthInputLimits.Password,
                 label = stringResource(Res.string.profile_current_password),
                 onValueChange = { eventHandler(ProfileViewEvent.OnDeletionPasswordChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 errorText = passwordError?.let { stringResource(it.resource) },
                 isEnabled = !busy,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = PasswordVisualTransformation(),
+                imeAction = ImeAction.Done,
+                onImeAction = {},
             )
         }
         if (!viewState.isOnline) ProfileSessionMessage(stringResource(Res.string.profile_offline), isLive = true)

@@ -20,6 +20,12 @@ internal sealed interface AppRoute {
     @SerialName("com.example.roy.presentation.navigation.RoyRoute.Profile")
     data object Profile : AppRoute
     @Serializable
+    data object Settings : AppRoute
+    @Serializable
+    data class SettingsSection(val section: String) : AppRoute
+    @Serializable
+    data object About : AppRoute
+    @Serializable
     @SerialName("com.example.roy.presentation.navigation.RoyRoute.Map")
     data object Map : AppRoute
     @Serializable

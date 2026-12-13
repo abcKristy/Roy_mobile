@@ -3,7 +3,9 @@ package com.example.roy.presentation.profile
 import com.example.roy.domain.profile.PickImageResult
 
 internal sealed class ProfileViewEvent {
-    data class OnSettingsSectionToggled(val section: ProfileSettingsSection) : ProfileViewEvent()
+    data class OnSettingsSectionOpened(val section: ProfileSettingsSection) : ProfileViewEvent()
+    data class OnPageEntered(val page: ProfilePage) : ProfileViewEvent()
+    data object OnAboutRequested : ProfileViewEvent()
     data object OnSettingsOpened : ProfileViewEvent()
     data object OnSettingsDismissed : ProfileViewEvent()
     data object OnOverviewRetry : ProfileViewEvent()

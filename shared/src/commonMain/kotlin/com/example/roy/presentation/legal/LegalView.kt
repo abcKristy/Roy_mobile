@@ -1,12 +1,14 @@
 package com.example.roy.presentation.legal
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,11 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -32,8 +29,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.Dp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.theme.AppTheme
@@ -74,19 +71,10 @@ internal fun LegalView(
             contentDescription = copy.backLabel,
             modifier = Modifier.padding(start = spacing.comfortable),
         )
-        Box(
-            Modifier.fillMaxWidth().weight(1f).legalScrollbar(
-                scroll = scroll,
-                trackColor = AppTheme.colors.outline,
-                thumbColor = AppTheme.colors.textSecondary,
-                thickness = spacing.extraSmall,
-                edgeGap = spacing.extraSmall,
-                minimumThumbHeight = spacing.large,
-            ),
-        ) {
+        Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(scroll)
-                    .padding(horizontal = spacing.comfortable).padding(top = spacing.compact),
+                Modifier.weight(1f).verticalScroll(scroll)
+                    .padding(start = spacing.comfortable, end = spacing.small).padding(top = spacing.compact),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
                 BasicText(
@@ -95,7 +83,7 @@ internal fun LegalView(
                     style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
                 )
                 when {
-                    viewState.isLoading -> LegalNotice(copy.loading, bodyStyle)
+                    viewState.isLoading -> Unit
                     viewState.hasLoadError -> {
                         LegalNotice(copy.loadError, bodyStyle)
                         PrimaryButton(copy.retry, { eventHandler(LegalViewEvent.OnRetry) })
@@ -115,31 +103,13 @@ internal fun LegalView(
                     LegalLink(copy.draftLink, bodyStyle) { eventHandler(LegalViewEvent.OnOpenTerms) }
                 }
             }
+            LegalScrollbar(
+                scroll = scroll,
+                label = copy.title,
+                modifier = Modifier.width(48.dp).fillMaxHeight(),
+            )
         }
     }
-}
-
-/** A persistent position indicator in the right gutter, outside the text and its touch area. */
-private fun Modifier.legalScrollbar(
-    scroll: ScrollState,
-    trackColor: Color,
-    thumbColor: Color,
-    thickness: Dp,
-    edgeGap: Dp,
-    minimumThumbHeight: Dp,
-): Modifier = drawWithContent {
-    drawContent()
-    val maximum = scroll.maxValue
-    val viewport = size.height
-    if (maximum <= 0 || maximum == Int.MAX_VALUE || viewport <= 0f) return@drawWithContent
-    val width = thickness.toPx().coerceAtMost(size.width)
-    val x = (size.width - edgeGap.toPx() - width).coerceAtLeast(0f)
-    val thumbHeight = (viewport * viewport / (viewport + maximum))
-        .coerceIn(minimumThumbHeight.toPx().coerceAtMost(viewport), viewport)
-    val y = (viewport - thumbHeight) * (scroll.value.toFloat() / maximum).coerceIn(0f, 1f)
-    val radius = CornerRadius(width / 2f, width / 2f)
-    drawRoundRect(trackColor, Offset(x, 0f), Size(width, viewport), radius)
-    drawRoundRect(thumbColor, Offset(x, y), Size(width, thumbHeight), radius)
 }
 
 @Composable
