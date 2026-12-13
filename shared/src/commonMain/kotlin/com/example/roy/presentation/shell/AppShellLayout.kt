@@ -33,7 +33,12 @@ internal fun AppShellLayout(
         .windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Bottom))) {
         Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(horizontalInsets)) {
             content()
-            AppSnackbarHost(snackbar, Modifier.align(if (isSnackbarAtTop) Alignment.TopCenter else Alignment.BottomCenter).padding(spacing.medium))
+            AppSnackbarHost(
+                state = snackbar,
+                modifier = Modifier.align(if (isSnackbarAtTop) Alignment.TopCenter else Alignment.BottomCenter)
+                    .padding(spacing.medium),
+                isOpaque = isSnackbarAtTop,
+            )
         }
         tabs()
     }
