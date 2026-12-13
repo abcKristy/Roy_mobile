@@ -62,7 +62,12 @@ internal fun MapView(
 
         Column(
             modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxWidth()
-                .padding(horizontal = spacing.comfortable, vertical = spacing.medium),
+                .padding(
+                    start = spacing.extraSmall,
+                    top = spacing.extraSmall,
+                    end = spacing.comfortable,
+                    bottom = spacing.medium,
+                ),
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
             Row(
@@ -72,12 +77,19 @@ internal fun MapView(
             ) {
                 MapAttribution(
                     onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(bottom = spacing.medium - spacing.extraSmall),
                     isPlain = true,
                 )
-                MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
+                Box(Modifier.padding(top = spacing.medium - spacing.extraSmall)) {
+                    MapFilterButton(viewState.appliedFilter.isActive) { eventHandler(MapViewEvent.OnOpenFilters) }
+                }
             }
-            MapFeedback(viewState, eventHandler)
+            Column(
+                modifier = Modifier.padding(start = spacing.comfortable - spacing.extraSmall),
+                verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+            ) {
+                MapFeedback(viewState, eventHandler)
+            }
         }
 
         Column(

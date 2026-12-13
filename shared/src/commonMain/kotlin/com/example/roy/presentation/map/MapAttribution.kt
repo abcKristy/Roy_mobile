@@ -2,10 +2,12 @@ package com.example.roy.presentation.map
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -34,15 +37,16 @@ internal fun MapAttribution(
     val shape = RoundedCornerShape(dimensions.radii.small)
 
     FlowRow(
-        modifier = modifier.clip(shape).background(if (isPlain) Color.Transparent else colors.surfaceElevated),
+        modifier = if (isPlain) modifier else modifier.clip(shape).background(colors.surfaceElevated),
+        horizontalArrangement = Arrangement.spacedBy(if (isPlain) dimensions.spacing.small else 0.dp),
     ) {
         for (link in AttributionLink.entries) {
             Box(
                 modifier = Modifier
                     .sizeIn(minWidth = dimensions.minimumTouchTarget, minHeight = dimensions.minimumTouchTarget)
                     .clickable(role = Role.Button) { onOpenLink(link.url) }
-                    .padding(horizontal = dimensions.spacing.extraSmall),
-                contentAlignment = Alignment.Center,
+                    .then(if (isPlain) Modifier else Modifier.padding(horizontal = dimensions.spacing.extraSmall)),
+                contentAlignment = if (isPlain) Alignment.TopStart else Alignment.Center,
             ) {
                 BasicText(
                     text = stringResource(link.label),
@@ -72,4 +76,16 @@ private fun MapAttributionLightPreview() {
 @Composable
 private fun MapAttributionDarkPreview() {
     AppTheme(darkTheme = true) { MapAttribution(onOpenLink = {}, isPlain = true) }
+}
+
+@Preview(name = "Narrow map attribution light")
+@Composable
+private fun MapAttributionNarrowLightPreview() {
+    AppTheme(darkTheme = false) { MapAttribution(onOpenLink = {}, modifier = Modifier.widthIn(max = 160.dp), isPlain = true) }
+}
+
+@Preview(name = "Narrow map attribution dark")
+@Composable
+private fun MapAttributionNarrowDarkPreview() {
+    AppTheme(darkTheme = true) { MapAttribution(onOpenLink = {}, modifier = Modifier.widthIn(max = 160.dp), isPlain = true) }
 }
