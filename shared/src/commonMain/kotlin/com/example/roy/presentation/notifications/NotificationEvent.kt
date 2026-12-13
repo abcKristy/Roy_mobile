@@ -3,6 +3,8 @@ package com.example.roy.presentation.notifications
 import com.example.roy.domain.notifications.NotificationChannel
 
 internal sealed class NotificationEvent {
+    data object OnUnreadRefresh : NotificationEvent()
+    data object OnInvalidated : NotificationEvent()
     data class OnRefresh(val mode: NotificationMode) : NotificationEvent()
     data class OnChange(val channel: NotificationChannel, val enabled: Boolean) : NotificationEvent()
     data class OnOpen(val entryId: String) : NotificationEvent()

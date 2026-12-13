@@ -250,6 +250,35 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun profileBellAndNotificationSettingsKeepSeparateNavigationActions() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            val actions = mutableListOf<ProfileViewAction>()
+            backgroundScope.launch { fixture.model.viewAction.collect { actions += it } }
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Overview))
+            fixture.model.handleEvent(ProfileViewEvent.OnNotificationsRequested)
+            runCurrent()
+            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenNotifications), actions)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsOpened)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnNotificationSettingsRequested)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
+            runCurrent()
+            assertEquals(listOf(
+                ProfileViewAction.OpenNotifications,
+                ProfileViewAction.OpenSettings,
+                ProfileViewAction.OpenSection(ProfileSettingsSection.Notifications),
+                ProfileViewAction.OpenNotificationSettings,
+                ProfileViewAction.GoBack,
+            ), actions)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun notificationNavigationEmitsActionsOnlyForCurrentSession() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {

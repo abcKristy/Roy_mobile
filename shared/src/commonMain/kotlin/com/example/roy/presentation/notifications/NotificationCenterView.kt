@@ -107,13 +107,13 @@ private fun NotificationCenterHeader(state: NotificationViewState, eventHandler:
             BasicText(stringResource(Res.string.notifications_center),
                 Modifier.weight(1f, fill = false).semantics { heading() },
                 style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary))
-            val unread = state.items.count { it.readAt == null }
-            if (unread > 0) {
-                val label = stringResource(Res.string.notifications_loaded_unread, unread)
+            val unread = state.unreadCount
+            if (unread != null && unread > 0L) {
+                val label = stringResource(Res.string.notifications_unread_count, unread.toString())
                 Box(Modifier.background(colors.primaryPressed, CircleShape)
                     .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.extraSmall)
                     .clearAndSetSemantics { contentDescription = label }) {
-                    BasicText(unread.toString(), style = AppTheme.typography.caption.copy(color = colors.textOnPrimary, fontWeight = FontWeight.Bold))
+                    BasicText(if (unread > 99L) "99+" else unread.toString(), style = AppTheme.typography.caption.copy(color = colors.textOnPrimary, fontWeight = FontWeight.Bold))
                 }
             }
         }

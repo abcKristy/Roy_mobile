@@ -30,6 +30,8 @@ internal class NotificationViewModel(
 ) : BaseViewModel<NotificationViewState, NotificationEvent, NotificationAction>(NotificationViewState()) {
     private var settingsJob: Job? = null
     private var centerJob: Job? = null
+    private var unreadJob: Job? = null
+    private var unreadInvalidated = false
     private var locationDebounce: Job? = null
     private var locationWrite: Job? = null
     private var pendingLocation: Position? = null
@@ -51,12 +53,15 @@ internal class NotificationViewModel(
                 if (!isOnline) {
                     locationDebounce?.cancel()
                     pendingLocation = null
+                    unreadJob?.cancel()
+                    unreadJob = null
                     updateState { it.copy(
                         isSettingsLoading = false, isCenterLoading = false, isLoadingMore = false,
                         settingsIssue = NotificationIssue.Offline, centerIssue = NotificationIssue.Offline,
                     ) }
                 } else if (!wasOnline) {
                     loadSettings()
+                    refreshUnreadCount()
                     if (centerVisible) loadCenter()
                 }
             }
@@ -65,6 +70,8 @@ internal class NotificationViewModel(
 
     override fun handleEvent(event: NotificationEvent) {
         when (event) {
+            NotificationEvent.OnUnreadRefresh -> refreshUnreadCount()
+            NotificationEvent.OnInvalidated -> invalidateCenter()
             is NotificationEvent.OnRefresh -> onRefresh(event)
             is NotificationEvent.OnChange -> onChange(event.channel, event.enabled)
             is NotificationEvent.OnOpen -> onOpen(event.entryId)
@@ -79,6 +86,7 @@ internal class NotificationViewModel(
     }
 
     private fun onRefresh(event: NotificationEvent.OnRefresh) {
+        refreshUnreadCount()
         when (event.mode) {
             NotificationMode.Settings -> loadSettings()
             NotificationMode.Center -> loadCenter()
@@ -117,7 +125,8 @@ internal class NotificationViewModel(
         centerVisible = visible
     }
 
-    fun invalidateCenter() {
+    private fun invalidateCenter() {
+        refreshUnreadCount()
         if (centerVisible) {
             centerInvalidated = true
             loadCenter()
@@ -144,6 +153,7 @@ internal class NotificationViewModel(
         currentCoroutineContext().ensureActive()
         if (result is AuthResult.Success && current()) {
             updateState { state -> state.copy(items = state.items.map { if (it.id == id) result.value else it }) }
+            refreshUnreadCount()
         }
         return result
     }
@@ -182,12 +192,33 @@ internal class NotificationViewModel(
         settingsSaveGeneration++
         settingsJob?.cancel()
         centerJob?.cancel()
+        unreadJob?.cancel()
+        unreadJob = null
+        unreadInvalidated = false
         locationDebounce?.cancel()
         locationWrite?.cancel()
         pendingLocation = null
         lastLocation = null
         centerInvalidated = false
         updateState { NotificationViewState() }
+    }
+
+    /** Coalesce signals and discard a snapshot invalidated while its request was in flight. */
+    private fun refreshUnreadCount() {
+        if (!current() || !viewState.value.isOnline) return
+        unreadInvalidated = true
+        if (unreadJob?.isActive == true) return
+        unreadJob = viewModelScope.launch {
+            do {
+                unreadInvalidated = false
+                val result = session.readProtected(scopeId, repository::unreadCount)
+                currentCoroutineContext().ensureActive()
+                if (!current()) return@launch
+                if (!unreadInvalidated) updateState { it.copy(
+                    unreadCount = (result as? AuthResult.Success)?.value,
+                ) }
+            } while (unreadInvalidated && current() && viewState.value.isOnline)
+        }
     }
 
     private fun loadSettings() {

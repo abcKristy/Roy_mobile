@@ -47,7 +47,11 @@ import roy.shared.generated.resources.*
 import kotlin.time.Clock
 
 @Composable
-internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
+internal fun ProfileOverviewContent(
+    state: ProfileViewState,
+    eventHandler: (ProfileViewEvent) -> Unit,
+    unreadNotificationCount: Long? = null,
+) {
     val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     Column(
@@ -59,6 +63,7 @@ internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (Prof
             title = stringResource(Res.string.tab_profile),
             modifier = Modifier.heightIn(min = dimensions.minimumTouchTarget),
             actions = {
+                ProfileNotificationButton(unreadNotificationCount, eventHandler)
                 Box(
                     Modifier.size(dimensions.minimumTouchTarget)
                         .clickable(role = Role.Button) { eventHandler(ProfileViewEvent.OnSettingsOpened) },

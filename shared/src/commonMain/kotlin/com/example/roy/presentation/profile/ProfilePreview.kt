@@ -38,7 +38,7 @@ private fun ProfileCompactDarkPreview() = ProfileCompactPreview(true)
 private fun ProfileCompactPreview(darkTheme: Boolean) {
     val user = AuthUser("preview", "Анна Александровна Тихонова", null, "+447700900200", 25, null, Instant.DISTANT_PAST)
     AppTheme(darkTheme = darkTheme) {
-        ProfileView(previewState.copy(user = user, nameDraft = user.displayName), {})
+        ProfileView(previewState.copy(user = user, nameDraft = user.displayName), {}, unreadNotificationCount = 100L)
     }
 }
 
@@ -46,7 +46,7 @@ private fun ProfileCompactPreview(darkTheme: Boolean) {
 @Composable
 private fun ProfileLightPreview() {
     AppTheme(darkTheme = false) {
-        ProfileView(previewState, {})
+        ProfileView(previewState, {}, unreadNotificationCount = 0L)
     }
 }
 
@@ -54,7 +54,7 @@ private fun ProfileLightPreview() {
 @Composable
 private fun ProfileDarkPreview() {
     AppTheme(darkTheme = true) {
-        ProfileView(previewState, {})
+        ProfileView(previewState, {}, unreadNotificationCount = 0L)
     }
 }
 
@@ -205,3 +205,50 @@ private fun ProfileNotificationsDestinationLightPreview() = ProfileStatePreview(
 @Preview(name = "Profile notifications destination dark", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileNotificationsDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Notifications)
+
+@Preview(name = "Profile unread 1 light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOneLightPreview() = ProfileNotificationCountPreview(false, 1L)
+
+@Preview(name = "Profile unread 1 dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOneDarkPreview() = ProfileNotificationCountPreview(true, 1L)
+
+@Preview(name = "Profile unread 99 light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadNinetyNineLightPreview() = ProfileNotificationCountPreview(false, 99L)
+
+@Preview(name = "Profile unread 99 dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadNinetyNineDarkPreview() = ProfileNotificationCountPreview(true, 99L)
+
+@Preview(name = "Profile unread 99+ light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOverflowLightPreview() = ProfileNotificationCountPreview(false, 100L)
+
+@Preview(name = "Profile unread 99+ dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOverflowDarkPreview() = ProfileNotificationCountPreview(true, 100L)
+
+@Preview(name = "Profile unread unknown light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadUnknownLightPreview() = ProfileNotificationCountPreview(false, null)
+
+@Preview(name = "Profile unread unknown dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadUnknownDarkPreview() = ProfileNotificationCountPreview(true, null)
+
+@Preview(name = "Profile unread offline light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOfflineLightPreview() = ProfileNotificationCountPreview(false, null, false)
+
+@Preview(name = "Profile unread offline dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileUnreadOfflineDarkPreview() = ProfileNotificationCountPreview(true, null, false)
+
+@Composable
+private fun ProfileNotificationCountPreview(darkTheme: Boolean, unreadCount: Long?, isOnline: Boolean = true) {
+    AppTheme(darkTheme = darkTheme) {
+        ProfileView(previewState.copy(isOnline = isOnline), {}, unreadNotificationCount = unreadCount)
+    }
+}
