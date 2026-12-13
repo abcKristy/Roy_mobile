@@ -17,7 +17,6 @@ internal fun PolicyLink(
     isLoading: Boolean,
     isEnabled: Boolean,
     policyLabel: String,
-    loadingLabel: String,
     retryLabel: String,
     onOpen: (String) -> Unit,
     onRetry: () -> Unit,
@@ -25,7 +24,7 @@ internal fun PolicyLink(
 ) {
     val documentUrl = url?.takeIf { it.isNotBlank() }
     val label = when {
-        isLoading -> loadingLabel
+        isLoading -> policyLabel
         documentUrl != null -> policyLabel
         else -> retryLabel
     }

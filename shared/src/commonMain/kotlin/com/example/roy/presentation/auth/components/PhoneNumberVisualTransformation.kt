@@ -1,12 +1,12 @@
-package com.example.roy.presentation.auth
+package com.example.roy.presentation.auth.components
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
-/** Formats display only; editing and registration continue to use the original E.164 value. */
-internal object RegistrationPhoneTransformation : VisualTransformation {
+/** Formats display only; editing and authentication continue to use the original E.164 value. */
+internal object PhoneNumberVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val value = text.text
         if (!value.startsWith("+7") || value.length > 12 || value.drop(2).any { it !in '0'..'9' }) {
@@ -17,8 +17,7 @@ internal object RegistrationPhoneTransformation : VisualTransformation {
         val displayedOffsets = mutableListOf(0)
         for (index in value.indices) {
             val separator = when (index) {
-                2, 5 -> ' '
-                8, 10 -> '-'
+                2, 5, 8, 10 -> ' '
                 else -> null
             }
             if (separator != null) {

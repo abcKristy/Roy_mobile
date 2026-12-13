@@ -179,3 +179,41 @@ internal fun AuthPhoneLimitDarkPreview() {
         AuthView(AuthViewState(AuthMode.Login, phone = "+79000000000"), emptyMap(), null, "") {}
     }
 }
+
+@Preview(name = "Login visible password light")
+@Composable
+internal fun LoginVisiblePasswordLightPreview() = VisiblePasswordPreview(dark = false)
+
+@Preview(name = "Login visible password dark")
+@Composable
+internal fun LoginVisiblePasswordDarkPreview() = VisiblePasswordPreview(dark = true)
+
+@Composable
+private fun VisiblePasswordPreview(dark: Boolean) {
+    AppTheme(darkTheme = dark) {
+        AuthView(
+            viewState = AuthViewState(AuthMode.Login, phone = "+79990000000", isPasswordVisible = true),
+            errors = emptyMap(), formError = null, password = "demo-password",
+            eventHandler = {},
+        )
+    }
+}
+
+@Preview(name = "Registration policy pending light")
+@Composable
+internal fun RegistrationPolicyPendingLightPreview() = RegistrationPolicyPendingPreview(dark = false)
+
+@Preview(name = "Registration policy pending dark")
+@Composable
+internal fun RegistrationPolicyPendingDarkPreview() = RegistrationPolicyPendingPreview(dark = true)
+
+@Composable
+private fun RegistrationPolicyPendingPreview(dark: Boolean) {
+    AppTheme(darkTheme = dark) {
+        AuthView(
+            viewState = AuthViewState(AuthMode.Register, phone = "+79990000000", isPolicyLoading = true),
+            errors = emptyMap(), formError = null, password = "demo-password",
+            eventHandler = {},
+        )
+    }
+}
