@@ -8,7 +8,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -17,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -27,7 +25,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.indicators.AppLoadingIndicator
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -88,12 +85,8 @@ internal fun AppActionButton(
         ) {
             BasicText(
                 text = text,
-                modifier = Modifier.alpha(if (isSubmitting) 0f else 1f),
                 style = AppTheme.typography.button.copy(color = textColor, textAlign = TextAlign.Center),
             )
-            if (isSubmitting) {
-                AppLoadingIndicator(textColor, Modifier.size(dimensions.spacing.medium))
-            }
         }
     }
 }

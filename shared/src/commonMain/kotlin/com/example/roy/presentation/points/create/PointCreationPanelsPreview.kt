@@ -8,7 +8,6 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.create_point_add_topic
 import roy.shared.generated.resources.create_point_address_manual_help
 import roy.shared.generated.resources.create_point_cancel
-import roy.shared.generated.resources.create_point_character_count
 import roy.shared.generated.resources.create_point_confirm_address
 import roy.shared.generated.resources.create_point_continue
 import roy.shared.generated.resources.create_point_nearby_body
@@ -54,7 +53,6 @@ private fun PreviewTopicPanel(darkTheme: Boolean) {
             maxLength = 40,
             text = "",
             fieldError = null,
-            count = stringResource(Res.string.create_point_character_count, 0, 40),
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = {},
@@ -72,7 +70,6 @@ private fun PreviewAddressPanel(darkTheme: Boolean) {
             maxLength = 300,
             text = "Тестовая улица, 12",
             fieldError = null,
-            count = stringResource(Res.string.create_point_character_count, 18, 300),
             confirm = stringResource(Res.string.create_point_confirm_address),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = {},
