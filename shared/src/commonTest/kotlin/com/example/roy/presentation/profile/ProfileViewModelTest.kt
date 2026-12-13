@@ -73,7 +73,7 @@ class ProfileViewModelTest {
             fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested)
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
             runCurrent()
-            assertEquals(listOf(ProfileViewAction.OpenImagePicker), actions)
+            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenImagePicker), actions)
             assertEquals("Unsaved name", fixture.model.viewState.value.nameDraft)
             fixture.model.handleEvent(ProfileViewEvent.OnAvatarPicked(PickImageResult.Cancelled))
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)

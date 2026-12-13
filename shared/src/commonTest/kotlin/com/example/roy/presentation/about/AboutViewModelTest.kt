@@ -36,7 +36,7 @@ class AboutViewModelTest {
             model.handleEvent(AboutViewEvent.OnPolicyChanged(newer, false))
             model.handleEvent(AboutViewEvent.OnLinkClicked(AboutLink.Terms))
             runCurrent()
-            assertEquals(listOf(
+            assertEquals(listOf<AboutViewAction>(
                 AboutViewAction.OpenLegal(policy.url, policy.version, false),
                 AboutViewAction.OpenLegal(newer.url, newer.version, true),
             ), actions)
@@ -60,7 +60,7 @@ class AboutViewModelTest {
             listOf(AboutLink.Contact, AboutLink.OpenFreeMap, AboutLink.OpenMapTiles, AboutLink.OpenStreetMap)
                 .forEach { model.handleEvent(AboutViewEvent.OnLinkClicked(it)) }
             runCurrent()
-            assertEquals(listOf(
+            assertEquals(listOf<AboutViewAction>(
                 AboutViewAction.OpenUri("mailto:loluta2005@mail.ru"),
                 AboutViewAction.OpenUri("https://openfreemap.org/"),
                 AboutViewAction.OpenUri("https://openmaptiles.org/"),
