@@ -15,8 +15,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
-import com.example.roy.presentation.components.indicators.AppLoadingIndicator
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -46,15 +44,11 @@ internal fun MapLocationButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (isLocating) {
-            AppLoadingIndicator(colors.textPrimary, Modifier.size(AppTheme.dimensions.iconSize))
-        } else {
-            Image(
-                painter = painterResource(Res.drawable.map_geo),
-                contentDescription = null,
-                modifier = Modifier.size(AppTheme.dimensions.iconSize),
-                colorFilter = ColorFilter.tint(if (isEnabled) colors.textPrimary else colors.textDisabled),
-            )
-        }
+        Image(
+            painter = painterResource(Res.drawable.map_geo),
+            contentDescription = null,
+            modifier = Modifier.size(AppTheme.dimensions.iconSize),
+            colorFilter = ColorFilter.tint(if (isEnabled && !isLocating) colors.textPrimary else colors.textDisabled),
+        )
     }
 }

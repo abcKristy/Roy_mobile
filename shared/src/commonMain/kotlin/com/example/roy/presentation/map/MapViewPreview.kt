@@ -81,6 +81,34 @@ private fun MapOfflineLightPreview() = MapViewPreview(false, previewMapState.cop
 @Composable
 private fun MapOfflineDarkPreview() = MapViewPreview(true, previewMapState.copy(isOnline = false, isUsingCache = true))
 
+@Preview(name = "Quiet initial fetch light")
+@Composable
+private fun MapInitialFetchLightPreview() = MapViewPreview(false, MapViewState())
+
+@Preview(name = "Quiet initial fetch dark")
+@Composable
+private fun MapInitialFetchDarkPreview() = MapViewPreview(true, MapViewState())
+
+@Preview(name = "Quiet refresh light")
+@Composable
+private fun MapRefreshLightPreview() = MapViewPreview(false, previewMapState.copy(viewport = ViewportContent.Loading))
+
+@Preview(name = "Quiet refresh dark")
+@Composable
+private fun MapRefreshDarkPreview() = MapViewPreview(true, previewMapState.copy(viewport = ViewportContent.Loading))
+
+@Preview(name = "Pending selected point light")
+@Composable
+private fun MapPendingSelectedLightPreview() = MapViewPreview(false, pendingSelectedState)
+
+@Preview(name = "Pending selected point dark")
+@Composable
+private fun MapPendingSelectedDarkPreview() = MapViewPreview(true, pendingSelectedState)
+
+@Preview(name = "Pending selected compact large text", widthDp = 320, heightDp = 640, fontScale = 2f)
+@Composable
+private fun MapPendingSelectedCompactPreview() = MapViewPreview(false, pendingSelectedState)
+
 private val previewMapPoint = Point(
     id = "preview-point",
     position = Position(55.75, 37.61),
@@ -96,6 +124,10 @@ private val previewMapState = MapViewState(
     renderStatus = MapRenderStatus.Ready,
     points = listOf(previewMapPoint),
     fetchedAt = previewMapPoint.updatedAt,
+)
+private val pendingSelectedState = previewMapState.copy(
+    selectedPointId = previewMapPoint.id,
+    preview = PointPreview.Loading,
 )
 private val emptyMapState = previewMapState.copy(
     points = emptyList(),

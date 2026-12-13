@@ -11,8 +11,6 @@ import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.PointError
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.core.formatLocalDateTime
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -24,7 +22,6 @@ import roy.shared.generated.resources.map_change_filters
 import roy.shared.generated.resources.map_empty
 import roy.shared.generated.resources.map_filter_empty_hint
 import roy.shared.generated.resources.map_filter_empty_title
-import roy.shared.generated.resources.map_loading
 import roy.shared.generated.resources.map_location_area
 import roy.shared.generated.resources.map_location_denied
 import roy.shared.generated.resources.map_location_disabled
@@ -65,6 +62,8 @@ internal fun MapFeedback(state: MapViewState, eventHandler: (MapViewEvent) -> Un
 
 @Composable
 internal fun MapSummaryCard(state: MapViewState) {
+    // No confirmed points yet: pending must not look like a successful empty result.
+    if (state.viewport == ViewportContent.Loading && state.points.isEmpty()) return
     val isOffline = !state.isOnline || state.isUsingCache
     if (isOffline && state.viewport is ViewportContent.Failed && state.fetchedAt == null) return
     val location = locationProblemLabel(state)
@@ -84,9 +83,6 @@ internal fun MapSummaryCard(state: MapViewState) {
                 MapSummaryText(location)
                 MapSummaryText(stringResource(Res.string.map_location_hint))
                 MapSummaryCount(state.points.size)
-            }
-            state.viewport == ViewportContent.Loading && state.points.isEmpty() -> {
-                LoadingState(LoadingMode.Inline, stringResource(Res.string.map_loading))
             }
             else -> {
                 MapSummaryTitle(stringResource(Res.string.map_summary_title))
