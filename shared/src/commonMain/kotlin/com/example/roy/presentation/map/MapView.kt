@@ -29,13 +29,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.map.PointFilter
 import com.example.roy.presentation.components.cards.AppCard
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_close
-import roy.shared.generated.resources.map_detail_loading
 import roy.shared.generated.resources.map_filter_empty_short
 import roy.shared.generated.resources.map_people
 import roy.shared.generated.resources.map_places_nearby
@@ -164,6 +161,10 @@ internal fun MapView(
                 }
 
             }
+            MapAttribution(
+                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
+                modifier = Modifier.align(Alignment.Start),
+            )
             Column(Modifier.fillMaxWidth().heightIn(max = previewHeight).verticalScroll(rememberScrollState())) {
                 when (val preview = viewState.preview) {
                     is PointPreview.Ready -> PointPreviewCard(
@@ -173,7 +174,6 @@ internal fun MapView(
                         PointDetailsButton(isEnabled = !isOffline) { eventHandler(MapViewEvent.OnDetailsRequested) }
                     }
                     PointPreview.Loading -> AppCard(Modifier.fillMaxWidth()) {
-                        LoadingState(LoadingMode.Inline, stringResource(Res.string.map_detail_loading))
                         PointDetailsButton(isEnabled = false) {}
                     }
                     is PointPreview.Failed -> AppCard(Modifier.fillMaxWidth()) {
@@ -182,10 +182,6 @@ internal fun MapView(
                     null -> if (!isEmpty) MapSummaryCard(viewState)
                 }
             }
-            if (!isOffline) MapAttribution(
-                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
-                modifier = Modifier.align(Alignment.Start),
-            )
         }
     }
 }
