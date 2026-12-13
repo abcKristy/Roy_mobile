@@ -11,7 +11,7 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.preview.AppPreviewSurface as AppTheme
 import kotlin.time.Instant
 
-private val previewUser = AuthUser("preview", "Анна", null, "+7 999 123-45-67", 24, null, Instant.DISTANT_PAST)
+private val previewUser = AuthUser("preview", "Анна", null, "+79991234567", 24, null, Instant.DISTANT_PAST)
 private val previewSports = listOf(
     ProfileSport("football", "Футбол"), ProfileSport("running", "Бег"),
     ProfileSport("basketball", "Баскетбол"), ProfileSport("volleyball", "Волейбол"),
@@ -36,9 +36,12 @@ private fun ProfileCompactDarkPreview() = ProfileCompactPreview(true)
 
 @Composable
 private fun ProfileCompactPreview(darkTheme: Boolean) {
-    val user = AuthUser("preview", "Анна Александровна Тихонова", null, "+447700900200", 25, null, Instant.DISTANT_PAST)
+    val user = AuthUser("preview", "Анна Александровна Тихонова", null, "+79991234567", 25, null, Instant.DISTANT_PAST)
     AppTheme(darkTheme = darkTheme) {
-        ProfileView(previewState.copy(user = user, nameDraft = user.displayName), {}, unreadNotificationCount = 100L)
+        ProfileView(previewState.copy(user = user, nameDraft = user.displayName, overview = previewOverview.copy(
+            nextMeeting = ProfileNextMeeting(Instant.parse("2026-12-20T15:30:00Z"),
+                "Парк Ходынское поле, спортивная площадка у центрального входа"),
+        )), {}, unreadNotificationCount = 100L)
     }
 }
 
@@ -252,3 +255,33 @@ private fun ProfileNotificationCountPreview(darkTheme: Boolean, unreadCount: Lon
         ProfileView(previewState.copy(isOnline = isOnline), {}, unreadNotificationCount = unreadCount)
     }
 }
+
+@Preview(name = "Profile narrow light", widthDp = 280, heightDp = 640)
+@Composable
+private fun ProfileNarrowLightPreview() = ProfileStatePreview(false, previewState)
+
+@Preview(name = "Profile narrow dark", widthDp = 280, heightDp = 640)
+@Composable
+private fun ProfileNarrowDarkPreview() = ProfileStatePreview(true, previewState)
+
+@Preview(name = "Profile offline cache light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileOverviewOfflineLightPreview() = ProfileStatePreview(false,
+    previewState.copy(isOnline = false, isCached = true, overviewError = ProfileProblem.Network))
+
+@Preview(name = "Profile offline cache dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileOverviewOfflineDarkPreview() = ProfileStatePreview(true,
+    previewState.copy(isOnline = false, isCached = true, overviewError = ProfileProblem.Network))
+
+@Preview(name = "Profile location denied light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileLocationDeniedLightPreview() = ProfileStatePreview(false,
+    previewState.copy(overview = previewOverview.copy(nearbyGroups = null),
+        locationProblem = com.example.roy.domain.location.DeviceLocationResult.Denied))
+
+@Preview(name = "Profile location denied dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileLocationDeniedDarkPreview() = ProfileStatePreview(true,
+    previewState.copy(overview = previewOverview.copy(nearbyGroups = null),
+        locationProblem = com.example.roy.domain.location.DeviceLocationResult.Denied))
