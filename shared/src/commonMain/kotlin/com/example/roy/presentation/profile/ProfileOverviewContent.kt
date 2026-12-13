@@ -38,8 +38,6 @@ import com.example.roy.domain.profile.ProfileSport
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.meetings.meetingLocalFields
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
@@ -82,17 +80,11 @@ internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (Prof
         if (!state.isOnline) ProfileOverviewText(stringResource(Res.string.profile_offline), live = true)
         if (state.isCached) ProfileOverviewText(stringResource(Res.string.profile_cached))
         val user = state.user
-        if (user == null && state.operation == ProfileOperation.Load) {
-            LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_loading))
-        }
         if (state.error != null && (user == null || state.failedOperation == ProfileOperation.Load)) {
             ErrorState(stringResource(state.error.resource), state.isOnline, { eventHandler(ProfileViewEvent.OnLoad) })
         }
         if (user != null) {
             ProfileHero(user, state)
-            if (state.isOverviewLoading) {
-                LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_overview_loading))
-            }
             state.overviewError?.let {
                 ErrorState(
                     stringResource(Res.string.profile_overview_error),
@@ -139,11 +131,10 @@ internal fun ProfileOverviewContent(state: ProfileViewState, eventHandler: (Prof
                             DeviceLocationResult.Unavailable -> Res.string.profile_location_failed
                             else -> Res.string.profile_location_explanation
                         }), live = state.locationProblem != null)
-                        if (state.isLocating) LoadingState(LoadingMode.Inline, stringResource(Res.string.profile_location_loading))
-                        else TertiaryButton(
+                        TertiaryButton(
                             stringResource(Res.string.profile_location_action),
                             { eventHandler(ProfileViewEvent.OnLocationRequested) },
-                            isEnabled = state.isOnline && !state.isOverviewLoading,
+                            isEnabled = state.isOnline && !state.isOverviewLoading && !state.isLocating,
                         )
                     }
                 }

@@ -135,11 +135,11 @@ private fun ProfileErrorDarkPreview() = ProfileStatePreview(true, previewState.c
 
 @Preview(name = "Profile settings light", widthDp = 412, heightDp = 807)
 @Composable
-private fun ProfileSettingsLightPreview() = ProfileStatePreview(false, previewState.copy(isSettingsOpen = true))
+private fun ProfileSettingsLightPreview() = ProfileStatePreview(false, previewState, ProfilePage.Settings)
 
 @Preview(name = "Profile settings dark", widthDp = 412, heightDp = 807)
 @Composable
-private fun ProfileSettingsDarkPreview() = ProfileStatePreview(true, previewState.copy(isSettingsOpen = true))
+private fun ProfileSettingsDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Settings)
 
 @Preview(name = "Favorite sports light", widthDp = 412, heightDp = 807)
 @Composable
@@ -158,26 +158,50 @@ private fun ProfileFavoritesPreview(darkTheme: Boolean) {
 }
 
 @Composable
-private fun ProfileStatePreview(darkTheme: Boolean, state: ProfileViewState) {
-    AppTheme(darkTheme = darkTheme) { ProfileView(state, {}) }
+private fun ProfileStatePreview(darkTheme: Boolean, state: ProfileViewState, page: ProfilePage = ProfilePage.Overview) {
+    AppTheme(darkTheme = darkTheme) { ProfileView(state, {}, page = page) }
 }
 
 @Preview(name = "Profile settings offline light", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileSettingsOfflineLightPreview() = ProfileStatePreview(false,
-    previewState.copy(isSettingsOpen = true, isOnline = false, isCached = true))
+    previewState.copy(isOnline = false, isCached = true), ProfilePage.Settings)
 
 @Preview(name = "Profile settings account dark", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileSettingsAccountDarkPreview() = ProfileStatePreview(true,
-    previewState.copy(isSettingsOpen = true, expandedSettingsSection = ProfileSettingsSection.Account))
+    previewState, ProfilePage.Account)
 
 @Preview(name = "Profile settings offline dark", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileSettingsOfflineDarkPreview() = ProfileStatePreview(true,
-    previewState.copy(isSettingsOpen = true, isOnline = false, isCached = true))
+    previewState.copy(isOnline = false, isCached = true), ProfilePage.Settings)
 
 @Preview(name = "Profile settings account light", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileSettingsAccountLightPreview() = ProfileStatePreview(false,
-    previewState.copy(isSettingsOpen = true, expandedSettingsSection = ProfileSettingsSection.Account))
+    previewState, ProfilePage.Account)
+
+@Preview(name = "Profile identity destination light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileIdentityDestinationLightPreview() = ProfileStatePreview(false, previewState, ProfilePage.Identity)
+
+@Preview(name = "Profile identity destination dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileIdentityDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Identity)
+
+@Preview(name = "Profile security destination light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSecurityDestinationLightPreview() = ProfileStatePreview(false, previewState, ProfilePage.Security)
+
+@Preview(name = "Profile security destination dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileSecurityDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Security)
+
+@Preview(name = "Profile notifications destination light", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileNotificationsDestinationLightPreview() = ProfileStatePreview(false, previewState, ProfilePage.Notifications)
+
+@Preview(name = "Profile notifications destination dark", widthDp = 412, heightDp = 807)
+@Composable
+private fun ProfileNotificationsDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Notifications)

@@ -63,6 +63,7 @@ internal fun App(
     pushRuntime: PushRuntime? = null,
     offlineCache: OfflineCache? = null,
     firstLaunchStore: FirstLaunchStore,
+    appVersion: String? = null,
 ) {
     val state by session.state.collectAsStateWithLifecycle()
     val startup = viewModel { StartupViewModel(firstLaunchStore) }
@@ -121,6 +122,7 @@ internal fun App(
                 chatHistory, chatWriter, chatList, chatRealtime, runtime, meetings, meetingAvatars::forScope,
                 readyConnectivity, meetingTargets, notificationTargets, profiles, notifications,
                 pushRuntime, registration, offlineCache, legalDocuments, nearbyMeetings, guestProfile,
+                appVersion = appVersion,
             )
         }
     }

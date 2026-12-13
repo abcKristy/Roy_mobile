@@ -1,7 +1,6 @@
 package com.example.roy.presentation.profile
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -10,7 +9,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
-import com.example.roy.presentation.core.CollectMviActions
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -19,21 +20,33 @@ internal fun ProfileScreen(
     onOpenPolicy: (String, String) -> Unit,
     onOpenNotifications: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
+    page: ProfilePage = ProfilePage.Overview,
+    onOpenSettings: () -> Unit = {},
+    onOpenSection: (ProfileSettingsSection) -> Unit = {},
+    onOpenAbout: () -> Unit = {},
+    onBack: () -> Unit = {},
 ) {
     val viewState by model.viewState.collectAsStateWithLifecycle()
     val eventHandler = remember(model) { model::handleEvent }
     val pickImage = rememberProfileImagePicker { eventHandler(ProfileViewEvent.OnAvatarPicked(it)) }
-    BackHandler(enabled = viewState.isSettingsOpen && viewState.editor == null && viewState.dialog == null && !viewState.isFavoritesEditorOpen) {
+    BackHandler(enabled = page != ProfilePage.Overview && viewState.dialog == null && !viewState.isFavoritesEditorOpen) {
         eventHandler(ProfileViewEvent.OnSettingsDismissed)
     }
-    LaunchedEffect(model) { eventHandler(ProfileViewEvent.OnLoad) }
+    LaunchedEffect(model, page) {
+        eventHandler(ProfileViewEvent.OnPageEntered(page))
+        if (model.viewState.value.user == null) eventHandler(ProfileViewEvent.OnLoad)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         eventHandler(ProfileViewEvent.OnRefreshPolicy)
         eventHandler(ProfileViewEvent.OnResumed)
     }
-    DisposableEffect(model) { onDispose { eventHandler(ProfileViewEvent.OnScreenClosed) } }
-    CollectMviActions(model.viewAction) { action ->
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val actionHandler by rememberUpdatedState<(ProfileViewAction) -> Unit> { action ->
         when (action) {
+            ProfileViewAction.OpenSettings -> onOpenSettings()
+            is ProfileViewAction.OpenSection -> onOpenSection(action.section)
+            ProfileViewAction.OpenAbout -> onOpenAbout()
+            ProfileViewAction.GoBack -> onBack()
             ProfileViewAction.OpenImagePicker -> pickImage()
             ProfileViewAction.OpenNotifications -> onOpenNotifications()
             ProfileViewAction.OpenNotificationSettings -> onOpenNotificationSettings()
@@ -44,8 +57,13 @@ internal fun ProfileScreen(
             }
         }
     }
-    ProfileView(viewState, eventHandler)
-    viewState.editor?.takeIf { viewState.dialog == null }?.let { ProfileEditorDialog(viewState, it, eventHandler) }
+    // A session model is shared across destinations; only the resumed destination consumes its effects.
+    LaunchedEffect(model, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            model.viewAction.collect { actionHandler(it) }
+        }
+    }
+    ProfileView(viewState, eventHandler, page = page)
     viewState.dialog?.let { ProfileConfirmation(viewState, it, eventHandler) }
     if (viewState.isFavoritesEditorOpen && viewState.dialog == null) ProfileFavoritesDialog(viewState, eventHandler)
 }
