@@ -54,6 +54,9 @@ import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppScreenHeader
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppHeaderActionPlacement
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -111,7 +114,7 @@ internal fun CreatePointView(
         hasSubmitError -> CreatePointSubmissionError(viewState, text, eventHandler)
         else -> Column(
             Modifier.fillMaxSize().background(AppTheme.colors.background).imePadding()
-                .padding(horizontal = spacing.comfortable),
+                .padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(contentScroll)
@@ -120,11 +123,6 @@ internal fun CreatePointView(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                     CreatePointToolbar(text, canLeave, viewState.step == CreatePointStep.Topics, eventHandler)
-                    BasicText(
-                        if (viewState.step == CreatePointStep.Topics) text.title else text.reviewTitle,
-                        Modifier.semantics { heading() },
-                        style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
-                    )
                     CreatePointBody(if (viewState.step == CreatePointStep.Topics) text.topicsSubtitle else text.reviewSubtitle)
                 }
                 if (viewState.step == CreatePointStep.Topics) {
@@ -177,19 +175,21 @@ private fun CreatePointToolbar(
     isChoosingTopic: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ScreenBackButton(
-            onClick = { eventHandler(CreatePointViewEvent.OnClose) },
-            contentDescription = text.close,
-            isEnabled = canLeave,
-        )
-        Box(Modifier.weight(1f))
+    AppScreenHeader(
+        title = if (isChoosingTopic) text.title else text.reviewTitle,
+        onBack = { eventHandler(CreatePointViewEvent.OnClose) },
+        backLabel = text.close,
+        isBackEnabled = canLeave,
+        format = AppHeaderFormat.Sheet,
+        actionPlacement = if (isChoosingTopic) AppHeaderActionPlacement.Below else AppHeaderActionPlacement.Inline,
+        actions = {
         if (isChoosingTopic) TertiaryButton(
             label = text.addTopic,
             onClick = { eventHandler(CreatePointViewEvent.OnSelectPreset(OTHER_TOPIC_KEY)) },
             isEnabled = canLeave,
         )
-    }
+        },
+    )
 }
 
 @Composable
@@ -217,8 +217,12 @@ private fun CreatePointSubmissionError(
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
     val spacing = AppTheme.dimensions.spacing
-    Column(Modifier.fillMaxSize().background(AppTheme.colors.background).padding(horizontal = spacing.comfortable)) {
-        CreatePointToolbar(text, canLeave = true, isChoosingTopic = false, eventHandler = eventHandler)
+    Column(Modifier.fillMaxSize().background(AppTheme.colors.background).padding(horizontal = spacing.comfortable)
+        .padding(top = spacing.medium)) {
+        ScreenBackButton(
+            onClick = { eventHandler(CreatePointViewEvent.OnClose) },
+            contentDescription = text.close,
+        )
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.space48, Alignment.CenterVertically),
@@ -438,7 +442,7 @@ private fun CreatePointDialogFrame(
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         ) {
-            CreatePointHeading(title)
+            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             content()
             PrimaryButton(confirm, { eventHandler(CreatePointViewEvent.OnConfirmDialog) }, Modifier.fillMaxWidth())
             if (cancel != null) {

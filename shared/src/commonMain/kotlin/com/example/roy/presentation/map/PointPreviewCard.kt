@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.map.Point
 import com.example.roy.presentation.components.cards.AppCard
+import com.example.roy.presentation.components.AppScreenHeader
+import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -29,11 +31,7 @@ internal fun PointPreviewCard(
     val typography = AppTheme.typography
     val spacing = AppTheme.dimensions.spacing
     AppCard(modifier = modifier.fillMaxWidth()) {
-        BasicText(
-            text = stringResource(Res.string.map_location_title),
-            modifier = Modifier.semantics { heading() },
-            style = typography.headingSmall.copy(color = colors.textPrimary),
-        )
+        AppScreenHeader(title = stringResource(Res.string.map_location_title), format = AppHeaderFormat.Dialog)
         BasicText(point.address, style = typography.bodySmall.copy(color = colors.textSecondary))
         BasicText(peopleLabel, style = typography.bodySmall.copy(color = colors.textSecondary))
         FlowRow(

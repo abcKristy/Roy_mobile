@@ -22,12 +22,13 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.auth.BirthDate
 import com.example.roy.presentation.auth.currentBirthDate
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -53,10 +54,17 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
             Column(Modifier.fillMaxWidth().heightIn(max = maxHeight)
                 .padding(spacing.comfortable),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
-                BasicText(stringResource(Res.string.registration_birth_date),
-                    Modifier.padding(end = spacing.large).semantics { heading() },
-                    style = AppTheme.typography.headingSmall.copy(
-                        fontSize = 22.sp, fontWeight = FontWeight.Bold, color = colors.textPrimary))
+                AppScreenHeader(
+                    title = stringResource(Res.string.registration_birth_date),
+                    format = AppHeaderFormat.Dialog,
+                    actions = {
+                        Box(Modifier.size(dimensions.minimumTouchTarget)
+                            .clickable(role = Role.Button, onClick = onDismiss), contentAlignment = Alignment.Center) {
+                            Image(painterResource(Res.drawable.registration_close), stringResource(Res.string.registration_close),
+                                Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
+                        }
+                    },
+                )
                 val months = stringResource(Res.string.registration_months).split(',')
                 val year = currentBirthDate().year
                 val wheels: @Composable (Modifier) -> Unit = { wheelModifier ->
@@ -70,7 +78,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                 }
                 // Reserve the header and action before measuring scrollable wheels, keeping Done reachable.
                 Column(Modifier.weight(1f, fill = false).fillMaxWidth()
-                    .verticalScroll(rememberScrollState()).padding(end = spacing.large)) {
+                    .verticalScroll(rememberScrollState())) {
                     if (useVerticalWheels) {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
                             wheels(Modifier.fillMaxWidth())
@@ -89,12 +97,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                         day = (dayList.centredIndex() ?: (date.day - 1)) + 1,
                     ).coerceDay())
                     onConfirm()
-                }, Modifier.fillMaxWidth().padding(end = spacing.large), !isScrolling, false)
-            }
-            Box(Modifier.align(Alignment.TopEnd).size(dimensions.minimumTouchTarget)
-                .clickable(role = Role.Button, onClick = onDismiss), contentAlignment = Alignment.Center) {
-                Image(painterResource(Res.drawable.registration_close), stringResource(Res.string.registration_close),
-                    Modifier.size(dimensions.iconSize), colorFilter = ColorFilter.tint(colors.textPrimary))
+                }, Modifier.fillMaxWidth(), !isScrolling, false)
             }
         }
     }

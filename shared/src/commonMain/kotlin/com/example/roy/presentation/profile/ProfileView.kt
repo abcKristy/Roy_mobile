@@ -43,7 +43,7 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
-import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -112,15 +112,10 @@ internal fun ProfileView(
     Column(
         Modifier.fillMaxSize().background(AppTheme.colors.background)
             .verticalScroll(rememberScrollState()).imePadding()
-            .padding(spacing.comfortable),
+            .padding(horizontal = spacing.comfortable)
+            .padding(top = spacing.medium, bottom = spacing.comfortable),
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
-        ScreenBackButton(
-            onClick = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
-            contentDescription = stringResource(Res.string.profile_back),
-            isEnabled = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
-                !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen,
-        )
         val title = when (page) {
             ProfilePage.Settings -> Res.string.profile_settings_heading
             ProfilePage.Identity -> Res.string.profile_edit
@@ -129,8 +124,13 @@ internal fun ProfileView(
             ProfilePage.Security -> Res.string.profile_settings_security
             ProfilePage.Overview -> Res.string.profile_settings_heading
         }
-        BasicText(stringResource(title), Modifier.semantics { heading() },
-            style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary))
+        AppScreenHeader(
+            title = stringResource(title),
+            onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
+            backLabel = stringResource(Res.string.profile_back),
+            isBackEnabled = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
+                !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen,
+        )
         if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
         if (viewState.isCached) ProfileText(stringResource(Res.string.profile_cached))
         if (viewState.error != null && (viewState.user == null || viewState.failedOperation == ProfileOperation.Load)) {

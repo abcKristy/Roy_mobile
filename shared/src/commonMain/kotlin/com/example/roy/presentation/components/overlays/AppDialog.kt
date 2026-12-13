@@ -12,14 +12,14 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 
 @Composable
@@ -50,14 +50,10 @@ fun AppDialog(
                 .fillMaxWidth()
                 .background(colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState())
-                .padding(22.dp),
+                .padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         ) {
-            BasicText(
-                text = title,
-                modifier = Modifier.semantics { heading() },
-                style = typography.headingSmall.copy(color = colors.textPrimary),
-            )
+            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             BasicText(text = body, style = typography.body.copy(color = colors.textSecondary))
             Column(
                 modifier = Modifier.fillMaxWidth(),

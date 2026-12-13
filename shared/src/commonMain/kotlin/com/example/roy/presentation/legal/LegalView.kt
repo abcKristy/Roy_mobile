@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 
 internal data class LegalCopy(
@@ -77,11 +78,7 @@ internal fun LegalView(
                     .padding(start = spacing.comfortable, end = spacing.small).padding(top = spacing.compact),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
-                BasicText(
-                    copy.title,
-                    Modifier.semantics { heading() },
-                    style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
-                )
+                AppScreenHeader(title = copy.title)
                 when {
                     viewState.isLoading -> Unit
                     viewState.hasLoadError -> {

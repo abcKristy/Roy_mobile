@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.theme.AppTheme
@@ -44,7 +45,7 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
                 .verticalScroll(rememberScrollState()).padding(dim.spacing.comfortable),
             verticalArrangement = Arrangement.spacedBy(dim.spacing.medium),
         ) {
-            AppScreenHeader(title = stringResource(Res.string.profile_favorite_sports))
+            AppScreenHeader(title = stringResource(Res.string.profile_favorite_sports), format = AppHeaderFormat.Dialog)
             ProfileOverviewText(stringResource(Res.string.profile_clear_sports_hint))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(dim.spacing.small),

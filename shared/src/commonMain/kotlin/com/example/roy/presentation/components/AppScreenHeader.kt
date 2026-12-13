@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.example.roy.presentation.theme.AppTheme
 
 internal enum class AppHeaderFormat { Screen, Sheet, Dialog }
+internal enum class AppHeaderActionPlacement { Inline, Below }
 
 /** A wrapping title and a back target that remain usable with enlarged text. */
 @Composable
@@ -30,6 +31,7 @@ internal fun AppScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
     format: AppHeaderFormat = AppHeaderFormat.Screen,
     isBackEnabled: Boolean = true,
+    actionPlacement: AppHeaderActionPlacement = AppHeaderActionPlacement.Inline,
 ) {
     val dimensions = AppTheme.dimensions
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
@@ -57,7 +59,7 @@ internal fun AppScreenHeader(
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
-        actions()
+        if (actionPlacement == AppHeaderActionPlacement.Inline) actions()
       }
       if (subtitle != null) BasicText(
                 subtitle,
@@ -66,5 +68,9 @@ internal fun AppScreenHeader(
                 maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
+      if (actionPlacement == AppHeaderActionPlacement.Below) {
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
+              verticalAlignment = Alignment.CenterVertically, content = actions)
+      }
     }
 }

@@ -16,8 +16,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -26,6 +24,8 @@ import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -141,8 +141,7 @@ private fun MeetingSheetFrame(
 
 @Composable
 private fun MeetingHeading(text: String) {
-    BasicText(text, modifier = Modifier.semantics { heading() },
-        style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary))
+    AppScreenHeader(title = text, format = AppHeaderFormat.Sheet)
 }
 
 @Composable
