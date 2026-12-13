@@ -118,6 +118,8 @@ internal fun ProfileView(
         ScreenBackButton(
             onClick = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
             contentDescription = stringResource(Res.string.profile_back),
+            isEnabled = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
+                !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen,
         )
         val title = when (page) {
             ProfilePage.Settings -> Res.string.profile_settings_heading
