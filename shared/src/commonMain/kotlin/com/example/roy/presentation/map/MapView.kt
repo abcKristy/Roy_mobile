@@ -77,6 +77,11 @@ internal fun MapView(
                 .padding(horizontal = spacing.comfortable, vertical = spacing.medium),
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
+            MapAttribution(
+                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
+                modifier = Modifier.align(Alignment.Start),
+                isPlain = true,
+            )
             if (isStackedHeader) {
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.large))
@@ -161,10 +166,6 @@ internal fun MapView(
                 }
 
             }
-            MapAttribution(
-                onOpenLink = { eventHandler(MapViewEvent.OnAttributionRequested(it)) },
-                modifier = Modifier.align(Alignment.Start),
-            )
             Column(Modifier.fillMaxWidth().heightIn(max = previewHeight).verticalScroll(rememberScrollState())) {
                 when (val preview = viewState.preview) {
                     is PointPreview.Ready -> PointPreviewCard(
