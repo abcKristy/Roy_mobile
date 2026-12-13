@@ -44,8 +44,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
@@ -53,6 +51,8 @@ import roy.shared.generated.resources.startup_logo
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
+import com.example.roy.presentation.components.feedback.LoadingMode
+import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -136,7 +136,7 @@ internal fun CreatePointView(
                             topic?.customLabel ?: viewState.presets.firstOrNull { it.key == topic?.presetKey }?.label.orEmpty(),
                         )
                         text.topicError?.let { CreatePointError(it) }
-                        if (viewState.isLoadingPresets) CreatePointBody(text.presetsLoading)
+                        if (viewState.isLoadingPresets) LoadingState(LoadingMode.Inline, text.presetsLoading)
                         if (viewState.hasPresetError) {
                             CreatePointError(text.presetsFailure)
                             SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
@@ -203,29 +203,11 @@ private fun CreatePointReviewCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun CreatePointPublishing(text: CreatePointText) {
-    val colors = AppTheme.colors
-    val spacing = AppTheme.dimensions.spacing
-    Column(
-        Modifier.fillMaxSize().background(colors.background).padding(spacing.comfortable)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-        verticalArrangement = Arrangement.spacedBy(spacing.space64, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // Static representation of C10. No new motion or success state is inferred from the source.
-        Canvas(Modifier.size(180.dp, 32.dp)) {
-            val dotColors = listOf(colors.primaryGradient.start, colors.primaryGradient.end,
-                colors.primaryGradient.start, colors.primaryGradient.end, colors.geo, colors.primaryGradient.end)
-            dotColors.forEachIndexed { index, color ->
-                drawCircle(color, radius = (if (index == 4) 8f else 10f).dp.toPx(),
-                    center = Offset(size.width * (index + 0.5f) / 6f, size.height * (if (index in 2..4) 0.65f else 0.35f)))
-            }
-        }
-        BasicText(
-            text.publishing,
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
-        )
-    }
+    LoadingState(
+        mode = LoadingMode.Fullscreen,
+        contentDescription = text.publishing,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
@@ -276,7 +258,7 @@ private fun QuotaOverview(
         text.weekQuota?.let { CreatePointBody(it) }
         text.monthQuota?.let { CreatePointBody(it) }
         text.blockedUntil?.let { CreatePointError(it) }
-        if (state.isLoadingContext) CreatePointBody(text.quotaLoading)
+        if (state.isLoadingContext) LoadingState(LoadingMode.Inline, text.quotaLoading)
         if (state.hasContextError) CreatePointError(text.quotaError)
         if (!state.isLoadingContext && (state.hasContextError || state.blockedUntil != null)) {
             SecondaryButton(
@@ -301,7 +283,7 @@ private fun TopicOptions(
             eventHandler(CreatePointViewEvent.OnSearchTopics(it))
         }
         when {
-            state.isLoadingPresets -> CreatePointBody(text.presetsLoading)
+            state.isLoadingPresets -> LoadingState(LoadingMode.Inline, text.presetsLoading)
             state.hasPresetError -> {
                 CreatePointError(text.presetsFailure)
                 SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
@@ -402,7 +384,11 @@ private fun AddressOverview(
         if (state.draft.address.isNotBlank()) {
             CreatePointBody(state.draft.address)
         } else {
-            CreatePointBody(text.addressSuggestionStatus)
+            if (state.suggestionStatus == AddressSuggestionStatus.Loading) {
+                LoadingState(LoadingMode.Inline, text.addressSuggestionStatus)
+            } else {
+                CreatePointBody(text.addressSuggestionStatus)
+            }
             state.suggestion?.let {
                 CreatePointBody(it)
                 SecondaryButton(

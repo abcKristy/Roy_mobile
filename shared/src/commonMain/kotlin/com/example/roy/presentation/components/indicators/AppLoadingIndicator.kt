@@ -1,29 +1,16 @@
 package com.example.roy.presentation.components.indicators
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 
+// Compatibility for callers retaining pending layout; progress is accessibility-only.
+@Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun AppLoadingIndicator(color: Color, modifier: Modifier) {
-    val transition = rememberInfiniteTransition(label = "Indeterminate progress")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
-        label = "Progress angle",
-    )
-    Canvas(modifier) {
-        val stroke = Stroke(width = size.minDimension / 8f, cap = StrokeCap.Round)
-        drawArc(color, startAngle = angle, sweepAngle = 270f, useCenter = false, style = stroke)
-    }
+    Box(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate })
 }

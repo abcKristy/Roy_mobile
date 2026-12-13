@@ -29,10 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.AppCard
-import com.example.roy.presentation.components.indicators.AppLoadingIndicator
+import com.example.roy.presentation.components.feedback.LoadingMode
+import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
 
 // Preserve the supplied animation; the compact badge crops its wide decorative glow.
@@ -126,18 +125,12 @@ internal fun AuthSuccessView(
                     BasicText(text = it, style = typography.bodySmall.copy(color = colors.textSecondary))
                 }
                 when {
-                    isLoadingMeetings -> Row(
+                    isLoadingMeetings -> LoadingState(
+                        mode = LoadingMode.Inline,
+                        contentDescription = loadingLabel,
                         modifier = Modifier.fillMaxWidth().padding(vertical = spacing.medium)
-                            .semantics(mergeDescendants = true) {
-                                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-                                liveRegion = LiveRegionMode.Polite
-                            },
-                        horizontalArrangement = Arrangement.spacedBy(spacing.compact),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        AppLoadingIndicator(colors.textSecondary, Modifier.size(AppTheme.dimensions.iconSize))
-                        BasicText(text = loadingLabel, style = typography.bodySmall.copy(color = colors.textSecondary))
-                    }
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                     hasMeetingsError -> AppCard(modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                         BasicText(text = unavailableTitle, style = typography.button.copy(color = colors.textPrimary))
                         BasicText(text = unavailableBody, style = typography.bodySmall.copy(color = colors.textSecondary))

@@ -13,7 +13,6 @@ import com.example.roy.domain.points.CreatedPointDestination
 import com.example.roy.domain.points.CreatePointField
 import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.MAX_POINT_ADDRESS_LENGTH
-import com.example.roy.domain.points.codePointLength
 import com.example.roy.presentation.core.CollectMviActions
 import kotlin.math.round
 import kotlin.math.roundToInt
@@ -35,7 +34,6 @@ import roy.shared.generated.resources.create_point_address_unavailable
 import roy.shared.generated.resources.create_point_back
 import roy.shared.generated.resources.create_point_blocked_body
 import roy.shared.generated.resources.create_point_cancel
-import roy.shared.generated.resources.create_point_character_count
 import roy.shared.generated.resources.create_point_confirm_address
 import roy.shared.generated.resources.create_point_continue
 import roy.shared.generated.resources.create_point_coordinates
@@ -121,7 +119,6 @@ internal fun CreatePointScreen(
             maxLength = MAX_POINT_ADDRESS_LENGTH,
             text = dialog.text,
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_address_invalid) else null,
-            count = stringResource(Res.string.create_point_character_count, dialog.text.trim().codePointLength(), MAX_POINT_ADDRESS_LENGTH),
             confirm = stringResource(Res.string.create_point_confirm_address),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = eventHandler,
@@ -133,7 +130,6 @@ internal fun CreatePointScreen(
             maxLength = MAX_CUSTOM_TOPIC_LENGTH,
             text = dialog.text,
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_topic_invalid) else null,
-            count = stringResource(Res.string.create_point_character_count, dialog.text.trim().codePointLength(), MAX_CUSTOM_TOPIC_LENGTH),
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
             eventHandler = eventHandler,

@@ -41,7 +41,6 @@ internal fun EditCreatePointFieldDialog(
     text: String,
     maxLength: Int,
     fieldError: String?,
-    count: String,
     confirm: String,
     cancel: String,
     eventHandler: (CreatePointViewEvent) -> Unit,
@@ -59,10 +58,6 @@ internal fun EditCreatePointFieldDialog(
             isCompact = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             onImeAction = { eventHandler(CreatePointViewEvent.OnConfirmDialog) },
-        )
-        BasicText(
-            text = count,
-            style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
         )
         LaunchedEffect(focus) { focus.requestFocus() }
     }
