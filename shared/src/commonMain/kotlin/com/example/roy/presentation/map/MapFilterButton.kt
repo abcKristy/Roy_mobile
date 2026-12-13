@@ -52,7 +52,7 @@ internal fun MapFilterButton(isActive: Boolean, onClick: () -> Unit) {
         if (isActive) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(AppTheme.dimensions.spacing.small)
-                    .size(8.dp).background(AppTheme.colors.accent, CircleShape),
+                    .size(8.dp).background(AppTheme.colors.primaryActionBackground, CircleShape),
             )
         }
     }
