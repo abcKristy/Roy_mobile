@@ -5,6 +5,9 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.location.Location
 import android.location.LocationManager
@@ -19,6 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import com.example.roy.domain.location.DeviceLocation
 import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.location.LocationPermission
 import com.example.roy.domain.map.Position
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
@@ -51,21 +55,40 @@ internal fun rememberAndroidDeviceLocation(context: Context): DeviceLocation {
                 }
             }
 
+            override fun permissionStatus(): LocationPermission = when {
+                context.hasLocationPermission() -> LocationPermission.Allowed
+                activity == null -> LocationPermission.Unavailable
+                !context.getSharedPreferences("location_permissions", Context.MODE_PRIVATE)
+                    .getBoolean("asked", false) -> LocationPermission.NotAsked
+                activity.shouldShowRequestPermissionRationale(ACCESS_COARSE_LOCATION) ||
+                    activity.shouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION) -> LocationPermission.Denied
+                else -> LocationPermission.Restricted
+            }
+
+            override suspend fun requestPermission(): LocationPermission {
+                val status = permissionStatus()
+                if (status != LocationPermission.NotAsked) return status
+                context.getSharedPreferences("location_permissions", Context.MODE_PRIVATE)
+                    .edit().putBoolean("asked", true).apply()
+                request.await { launcher.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)) }
+                return permissionStatus()
+            }
+
+            override fun openSettings() {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }
+            }
+
             override suspend fun locate(): DeviceLocationResult {
                 val manager = context.getSystemService(LocationManager::class.java)
-                if (manager == null || activity == null) return DeviceLocationResult.Unavailable
+                    ?: return DeviceLocationResult.Unavailable
                 if (!LocationManagerCompat.isLocationEnabled(manager)) return DeviceLocationResult.Disabled
-
-                val permissionCompleted = context.hasLocationPermission() || request.await {
-                    launcher.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
-                }
-                return when {
-                    context.hasLocationPermission() -> currentLocation(context, manager)
-                    !permissionCompleted ||
-                        activity.shouldShowRequestPermissionRationale(ACCESS_COARSE_LOCATION) ||
-                        activity.shouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION) ->
-                        DeviceLocationResult.Denied
-                    else -> DeviceLocationResult.Restricted
+                return when (permissionStatus()) {
+                    LocationPermission.Allowed -> currentLocation(context, manager)
+                    LocationPermission.NotAsked, LocationPermission.Denied -> DeviceLocationResult.Denied
+                    LocationPermission.Restricted -> DeviceLocationResult.Restricted
+                    LocationPermission.Unavailable -> DeviceLocationResult.Unavailable
                 }
             }
         }

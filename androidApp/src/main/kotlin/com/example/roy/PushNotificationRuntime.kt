@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import com.example.roy.domain.notifications.NotificationTarget
 import com.example.roy.push.PushAuthorization
 import com.example.roy.push.PushRuntime
@@ -91,7 +92,16 @@ internal object PushNotificationRuntime {
                     }
                 }
             },
-        ) { requestPermission?.invoke() }
+            openAuthorizationSettings = {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, app.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { app.startActivity(intent) }
+            },
+        ) {
+            val request = requestPermission
+            if (request == null) runtime.completePermissionRequest() else request()
+        }
         refreshPermission()
     }
 

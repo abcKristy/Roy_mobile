@@ -2,28 +2,52 @@ package com.example.roy.presentation.onboarding
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.example.roy.domain.location.LocationPermission
 import com.example.roy.presentation.core.BaseViewModel
+import com.example.roy.push.PushAuthorization
+import kotlinx.coroutines.launch
 
 private const val StepKey = "onboarding_step"
 private const val CompletedKey = "onboarding_completed"
-private const val LastStep = 2
+private const val LocationAskedKey = "onboarding_location_asked"
+private const val PushAskedKey = "onboarding_push_asked"
+private const val LastStep = 3
 
 @Immutable
 internal data class OnboardingViewState(
     val step: Int = 0,
     val hasCompleted: Boolean = false,
-)
+    val locationPermission: LocationPermission = LocationPermission.NotAsked,
+    val pushAuthorization: PushAuthorization? = null,
+    val isLocationRequesting: Boolean = false,
+    val isPushRequesting: Boolean = false,
+) {
+    val isPermissionRequesting: Boolean get() = isLocationRequesting || isPushRequesting
+}
 
 internal sealed class OnboardingViewEvent {
     data object OnNext : OnboardingViewEvent()
     data object OnBack : OnboardingViewEvent()
     data object OnSkip : OnboardingViewEvent()
+    data object OnLocationPermission : OnboardingViewEvent()
+    data object OnPushPermission : OnboardingViewEvent()
+    data class OnLocationStatus(val permission: LocationPermission) : OnboardingViewEvent()
+    data class OnLocationFinished(val permission: LocationPermission) : OnboardingViewEvent()
+    data class OnPushStatus(val authorization: PushAuthorization?, val isRequesting: Boolean) : OnboardingViewEvent()
+}
+
+internal sealed class OnboardingViewAction {
+    data object RequestLocation : OnboardingViewAction()
+    data object RequestPush : OnboardingViewAction()
+    data object OpenLocationSettings : OnboardingViewAction()
+    data object OpenPushSettings : OnboardingViewAction()
 }
 
 internal class OnboardingViewModel(
     private val store: OnboardingStore,
     private val savedState: SavedStateHandle = SavedStateHandle(),
-) : BaseViewModel<OnboardingViewState, OnboardingViewEvent, Nothing>(
+) : BaseViewModel<OnboardingViewState, OnboardingViewEvent, OnboardingViewAction>(
     OnboardingViewState(
         step = (savedState.get<Int>(StepKey) ?: 0).coerceIn(0, LastStep),
         hasCompleted = savedState.get<Boolean>(CompletedKey) == true ||
@@ -35,17 +59,75 @@ internal class OnboardingViewModel(
         when (event) {
             OnboardingViewEvent.OnNext -> onNext()
             OnboardingViewEvent.OnBack -> onBack()
-            OnboardingViewEvent.OnSkip -> onComplete()
+            OnboardingViewEvent.OnSkip -> onSkip()
+            OnboardingViewEvent.OnLocationPermission -> onLocationPermission()
+            OnboardingViewEvent.OnPushPermission -> onPushPermission()
+            is OnboardingViewEvent.OnLocationStatus -> onLocationStatus(event.permission, false)
+            is OnboardingViewEvent.OnLocationFinished -> onLocationStatus(event.permission, true)
+            is OnboardingViewEvent.OnPushStatus -> onPushStatus(event)
         }
     }
 
     private fun onNext() {
+        if (viewState.value.isPermissionRequesting) return
         val currentStep = viewState.value.step
         if (currentStep == LastStep) onComplete() else setStep(currentStep + 1)
     }
 
     private fun onBack() {
-        setStep((viewState.value.step - 1).coerceAtLeast(0))
+        if (!viewState.value.isPermissionRequesting) setStep((viewState.value.step - 1).coerceAtLeast(0))
+    }
+
+    private fun onSkip() {
+        if (viewState.value.isPermissionRequesting) return
+        if (viewState.value.step == LastStep) onComplete() else setStep(LastStep)
+    }
+
+    private fun onLocationPermission() {
+        val state = viewState.value
+        if (state.step != LastStep || state.isPermissionRequesting || state.locationPermission == LocationPermission.Allowed) return
+        if (state.locationPermission == LocationPermission.Denied || state.locationPermission == LocationPermission.Restricted || state.locationPermission == LocationPermission.Unavailable ||
+            savedState.get<Boolean>(LocationAskedKey) == true
+        ) {
+            emit(OnboardingViewAction.OpenLocationSettings)
+        } else {
+            savedState[LocationAskedKey] = true
+            updateState { it.copy(isLocationRequesting = true) }
+            emit(OnboardingViewAction.RequestLocation)
+        }
+    }
+
+    private fun onPushPermission() {
+        val state = viewState.value
+        if (state.step != LastStep || state.isPermissionRequesting || state.pushAuthorization == null ||
+            state.pushAuthorization == PushAuthorization.Allowed
+        ) return
+        if (state.pushAuthorization == PushAuthorization.Denied || savedState.get<Boolean>(PushAskedKey) == true) {
+            emit(OnboardingViewAction.OpenPushSettings)
+        } else {
+            savedState[PushAskedKey] = true
+            updateState { it.copy(isPushRequesting = true) }
+            emit(OnboardingViewAction.RequestPush)
+        }
+    }
+
+    private fun onLocationStatus(permission: LocationPermission, isFinished: Boolean) {
+        val effectivePermission = if (permission == LocationPermission.NotAsked && savedState.get<Boolean>(LocationAskedKey) == true) {
+            LocationPermission.Denied
+        } else permission
+        updateState { it.copy(locationPermission = effectivePermission,
+            isLocationRequesting = if (isFinished) false else it.isLocationRequesting) }
+    }
+
+    private fun onPushStatus(event: OnboardingViewEvent.OnPushStatus) {
+        val authorization = if (event.authorization == PushAuthorization.NotAsked &&
+            savedState.get<Boolean>(PushAskedKey) == true && !event.isRequesting
+        ) PushAuthorization.Denied else event.authorization
+        updateState { it.copy(pushAuthorization = authorization, isPushRequesting = event.isRequesting) }
+    }
+
+    private fun emit(action: OnboardingViewAction) {
+        viewModelScope.launch { sendAction(action) }
     }
 
     private fun setStep(step: Int) {
@@ -54,8 +136,7 @@ internal class OnboardingViewModel(
     }
 
     private fun onComplete() {
-        // Introduction persistence must never prevent access to the application.
-        // If storage fails, a fresh launch can offer the introduction again.
+        // Storage failure must never prevent access to the application.
         runCatching { store.completeOnboarding() }
         savedState[CompletedKey] = true
         updateState { it.copy(hasCompleted = true) }

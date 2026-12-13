@@ -2,6 +2,7 @@ package com.example.roy.location
 
 import com.example.roy.domain.location.DeviceLocation
 import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.location.LocationPermission
 import com.example.roy.domain.map.Position
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -20,10 +21,56 @@ import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
 import platform.Foundation.NSError
+import platform.Foundation.NSUserDefaults
+import platform.Foundation.NSURL
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.darwin.NSObject
 
 @OptIn(ExperimentalForeignApi::class)
 internal class IosDeviceLocation : DeviceLocation {
+    private val preferences = NSUserDefaults.standardUserDefaults
+
+    override fun permissionStatus(): LocationPermission = permission(CLLocationManager().authorizationStatus)
+
+    private fun permission(status: CLAuthorizationStatus): LocationPermission = when (status) {
+        kCLAuthorizationStatusAuthorizedAlways, kCLAuthorizationStatusAuthorizedWhenInUse -> LocationPermission.Allowed
+        kCLAuthorizationStatusDenied -> LocationPermission.Denied
+        kCLAuthorizationStatusRestricted -> LocationPermission.Restricted
+        kCLAuthorizationStatusNotDetermined -> if (preferences.boolForKey("locationPermissionAsked")) {
+            LocationPermission.Denied
+        } else LocationPermission.NotAsked
+        else -> LocationPermission.Unavailable
+    }
+
+    override suspend fun requestPermission(): LocationPermission = withContext(Dispatchers.Main.immediate) {
+        val status = permissionStatus()
+        if (status != LocationPermission.NotAsked) return@withContext status
+        val manager = CLLocationManager()
+        val delegate = LocationRequestDelegate()
+        manager.delegate = delegate
+        try {
+            preferences.setBool(true, forKey = "locationPermissionAsked")
+            manager.requestWhenInUseAuthorization()
+            permission(delegate.authorization.await())
+        } finally {
+            delegate.detach(manager)
+        }
+    }
+
+    override fun openSettings() {
+        NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
+            UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
+        }
+    }
+
+    override fun accessProblem(): DeviceLocationResult? = when (permissionStatus()) {
+        LocationPermission.Allowed -> null
+        LocationPermission.NotAsked, LocationPermission.Denied -> DeviceLocationResult.Denied
+        LocationPermission.Restricted -> DeviceLocationResult.Restricted
+        LocationPermission.Unavailable -> DeviceLocationResult.Unavailable
+    }
+
     override suspend fun locate(): DeviceLocationResult {
         if (!locationServicesEnabled()) return DeviceLocationResult.Disabled
         val result = withContext(Dispatchers.Main.immediate) { requestOnMain() }
@@ -43,24 +90,14 @@ internal class IosDeviceLocation : DeviceLocation {
         val delegate = LocationRequestDelegate()
         manager.delegate = delegate
         try {
-            val initial = manager.authorizationStatus
-            val status = if (initial == kCLAuthorizationStatusNotDetermined) {
-                manager.requestWhenInUseAuthorization()
-                delegate.authorization.await()
-            } else {
-                initial
-            }
+            val status = manager.authorizationStatus
 
             return when (status) {
                 kCLAuthorizationStatusAuthorizedAlways, kCLAuthorizationStatusAuthorizedWhenInUse -> {
                     manager.requestLocation()
                     withTimeoutOrNull(20.seconds) { delegate.fix.await() } ?: DeviceLocationResult.Unavailable
                 }
-                kCLAuthorizationStatusDenied -> if (initial == kCLAuthorizationStatusNotDetermined) {
-                    DeviceLocationResult.Denied
-                } else {
-                    DeviceLocationResult.Restricted
-                }
+                kCLAuthorizationStatusDenied, kCLAuthorizationStatusNotDetermined -> DeviceLocationResult.Denied
                 kCLAuthorizationStatusRestricted -> DeviceLocationResult.Restricted
                 else -> DeviceLocationResult.Unavailable
             }
