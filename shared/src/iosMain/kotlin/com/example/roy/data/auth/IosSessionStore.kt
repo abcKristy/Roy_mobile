@@ -12,9 +12,12 @@ import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import platform.CoreFoundation.CFDictionaryCreateMutableCopy
 import platform.CoreFoundation.CFDictionaryRef
+import platform.CoreFoundation.CFDictionarySetValue
 import platform.CoreFoundation.CFRelease
 import platform.CoreFoundation.CFTypeRef
+import platform.CoreFoundation.kCFBooleanTrue
 import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
@@ -50,11 +53,17 @@ internal class IosSecureRecord(private val service: String, private val account:
     suspend fun read(): String? = withContext(Dispatchers.Default) {
         memScoped {
             val result = alloc<CPointerVarOf<CFTypeRef>>()
-            val fields = query + mapOf(
-                key(kSecReturnData) to true,
-                key(kSecMatchLimit) to key(kSecMatchLimitOne),
-            )
-            val status = withDictionary(fields) { SecItemCopyMatching(it, result.ptr) }
+            val fields = query + (key(kSecMatchLimit) to key(kSecMatchLimitOne))
+            val status = withDictionary(fields) { dictionary ->
+                val readQuery = checkNotNull(CFDictionaryCreateMutableCopy(null, 0, dictionary))
+                try {
+                    // Set the CFBoolean directly so Kotlin bridging cannot box it as a number.
+                    CFDictionarySetValue(readQuery, kSecReturnData, kCFBooleanTrue)
+                    SecItemCopyMatching(readQuery, result.ptr)
+                } finally {
+                    CFRelease(readQuery)
+                }
+            }
             if (status == errSecItemNotFound) return@memScoped null
             check(status == errSecSuccess)
             val data = CFBridgingRelease(result.value) as NSData
