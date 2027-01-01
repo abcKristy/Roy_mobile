@@ -21,7 +21,7 @@ import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_create_question
-import roy.shared.generated.resources.map_create_question_body
+import roy.shared.generated.resources.map_create_close
 import roy.shared.generated.resources.map_create_confirm
 import roy.shared.generated.resources.map_create_cancel
 import roy.shared.generated.resources.map_empty
@@ -96,12 +96,12 @@ internal fun MapScreen(
     if (viewState.createPosition != null) {
         AppDialog(
             title = stringResource(Res.string.map_create_question),
-            body = stringResource(Res.string.map_create_question_body),
             confirmText = stringResource(Res.string.map_create_confirm),
             cancelText = stringResource(Res.string.map_create_cancel),
             onConfirm = { eventHandler(MapViewEvent.OnCreateRequested) },
             onCancel = { eventHandler(MapViewEvent.OnCreateCancelled) },
             dismissOnOutsideClick = true,
+            closeLabel = stringResource(Res.string.map_create_close),
         )
     }
 }
