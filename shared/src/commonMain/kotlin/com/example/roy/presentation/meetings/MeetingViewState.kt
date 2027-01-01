@@ -36,6 +36,7 @@ internal data class MeetingDraft(
     val timeIssue: MeetingIssue? = null,
     val durationIssue: MeetingIssue? = null,
     val isDateEdited: Boolean = false,
+    val isTimeEdited: Boolean = false,
 )
 
 internal sealed interface MeetingSheet {

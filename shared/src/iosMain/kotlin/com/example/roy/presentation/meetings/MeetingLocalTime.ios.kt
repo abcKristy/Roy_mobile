@@ -11,12 +11,14 @@ import platform.Foundation.localTimeZone
 private val appleEpoch = Instant.parse("2001-01-01T00:00:00Z")
 
 internal actual fun meetingLocalDate(instant: Instant): String =
-    formatter("yyyy-MM-dd").stringFromDate(
-        NSDate(timeIntervalSinceReferenceDate = (instant - appleEpoch).inWholeSeconds.toDouble()),
-    )
+    formatter("yyyy-MM-dd").stringFromDate(instant.toNSDate())
+
+internal actual fun meetingLocalClockTime(instant: Instant): String = formatter("HH:mm").stringFromDate(instant.toNSDate())
+
+private fun Instant.toNSDate() = NSDate(timeIntervalSinceReferenceDate = (this - appleEpoch).inWholeSeconds.toDouble())
 
 internal actual fun meetingLocalFields(instant: Instant): Pair<String, String> {
-    val date = NSDate(timeIntervalSinceReferenceDate = (instant + 1.hours - appleEpoch).inWholeSeconds.toDouble())
+    val date = (instant + 1.hours).toNSDate()
     return formatter("yyyy-MM-dd").stringFromDate(date) to formatter("HH':00'").stringFromDate(date)
 }
 
