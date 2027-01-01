@@ -42,6 +42,7 @@ import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.core.pointTopicChoices
 import com.example.roy.presentation.theme.AppTheme
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
@@ -60,6 +61,7 @@ internal fun MapFilterView(
     val isEnabled = !viewState.isSubmitting
     val canApply = viewState.isRangeValid && viewState.isLabelValid && isEnabled
     val hasSelection = viewState.topicKey != null || viewState.peopleMin != "0" || viewState.peopleMax != "50"
+    val topics = pointTopicChoices(viewState.presets, stringResource(Res.string.point_own_topic))
     Column(
         Modifier.fillMaxSize().background(colors.background).navigationBarsPadding()
             .padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
@@ -99,7 +101,7 @@ internal fun MapFilterView(
                 BoxWithConstraints(Modifier.selectableGroup()) {
                     val columns = if (maxWidth >= 320.dp && LocalDensity.current.fontScale < 1.3f) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                        viewState.presets.chunked(columns).forEach { row ->
+                        topics.chunked(columns).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                                 row.forEach { preset ->
                                     FilterTopicChoice(
