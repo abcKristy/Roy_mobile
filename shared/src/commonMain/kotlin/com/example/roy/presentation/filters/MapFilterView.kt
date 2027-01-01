@@ -180,6 +180,13 @@ internal fun MapFilterView(
             Modifier.fillMaxWidth().padding(top = spacing.small, bottom = spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
+            PrimaryButton(
+                text = stringResource(Res.string.map_filter_apply),
+                onClick = { eventHandler(MapFilterEvent.OnApply) },
+                modifier = Modifier.fillMaxWidth(),
+                isEnabled = canApply,
+                isSubmitting = viewState.isSubmitting,
+            )
             if (hasSelection) {
                 TertiaryButton(
                     stringResource(Res.string.map_filter_reset),
@@ -188,13 +195,6 @@ internal fun MapFilterView(
                     isEnabled = isEnabled,
                 )
             }
-            PrimaryButton(
-                text = stringResource(Res.string.map_filter_apply),
-                onClick = { eventHandler(MapFilterEvent.OnApply) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = canApply,
-                isSubmitting = viewState.isSubmitting,
-            )
         }
     }
 }
