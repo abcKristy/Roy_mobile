@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,11 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
-import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -48,12 +44,9 @@ import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.chat_author_deleted
-import roy.shared.generated.resources.meeting_browser_back_to_proposal
 import roy.shared.generated.resources.meeting_browser_close
 import roy.shared.generated.resources.meeting_browser_open_proposal
 import roy.shared.generated.resources.meetings_create
-import roy.shared.generated.resources.meetings_detail
 import roy.shared.generated.resources.meetings_empty
 import roy.shared.generated.resources.meetings_history
 import roy.shared.generated.resources.meetings_history_empty
@@ -62,10 +55,6 @@ import roy.shared.generated.resources.meetings_more
 import roy.shared.generated.resources.meetings_pinned
 import roy.shared.generated.resources.meetings_refresh_list
 import roy.shared.generated.resources.meetings_title
-import roy.shared.generated.resources.meetings_voters
-import roy.shared.generated.resources.meetings_voters_empty
-import roy.shared.generated.resources.meetings_voters_loading
-import roy.shared.generated.resources.meetings_voters_more
 
 // Dedicated browser chrome; shared proposal cards, actions and avatar loading stay unchanged.
 @Composable
@@ -159,119 +148,20 @@ private fun MeetingBrowserProposal(
 }
 
 @Composable
-internal fun MeetingBrowserDetailPanel(
-    proposalId: String,
-    state: MeetingViewState,
-    eventHandler: (MeetingViewEvent) -> Unit,
-) {
-    val isBusy = state.isCreating || state.busyProposalId != null
-    MeetingBrowserPanelFrame(
-        title = stringResource(Res.string.meetings_detail),
-        isBusy = isBusy,
-        onDismiss = { eventHandler(MeetingViewEvent.OnDismiss) },
-    ) {
-        Column(
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.medium),
-        ) {
-            val proposal = state.selectedProposal
-            if (proposal != null && proposal.id == proposalId) {
-                state.issue?.let { MeetingIssueText(it) }
-                MeetingProposalCard(proposal, state, eventHandler)
-            } else {
-                when (val issue = state.issue) {
-                    null -> LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_loading))
-                    MeetingIssue.Gone, MeetingIssue.NotMember -> MeetingIssueText(issue)
-                    else -> ErrorState(
-                        safeMessage = stringResource(issue.resource),
-                        isRetryEnabled = state.isOnline && !isBusy,
-                        onRetry = { eventHandler(MeetingViewEvent.OnRefresh) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun MeetingBrowserVotersPanel(
-    proposalId: String,
-    state: MeetingViewState,
-    eventHandler: (MeetingViewEvent) -> Unit,
-    avatarContent: @Composable (MeetingVote) -> Unit = { MeetingVoterAvatar(it) },
-) {
-    val spacing = AppTheme.dimensions.spacing
-    val isBusy = state.isCreating || state.busyProposalId != null
-    val backToProposal = { eventHandler(MeetingViewEvent.OnProposalSelected(proposalId)) }
-    MeetingBrowserPanelFrame(
-        title = stringResource(Res.string.meetings_voters),
-        isBusy = isBusy,
-        onDismiss = { eventHandler(MeetingViewEvent.OnDismiss) },
-        onBack = backToProposal,
-    ) {
-        state.selectedProposal?.takeIf { it.id == proposalId }?.let {
-            MeetingBrowserBody(meetingInterval(it.startsAt, it.endsAt))
-        }
-        LazyColumn(
-            modifier = Modifier.weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
-            itemsIndexed(state.voters, key = { index, voter -> voter.userId ?: "${voter.createdAt}/$index" }) { _, voter ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(spacing.compact),
-                ) {
-                    avatarContent(voter)
-                    BasicText(
-                        text = if (voter.userId == null) stringResource(Res.string.chat_author_deleted) else voter.displayName,
-                        modifier = Modifier.weight(1f),
-                        style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
-                    )
-                }
-            }
-            // Preserve the initial-status/footer distinction and voter keys across cursor appends.
-            item(key = if (state.voters.isEmpty()) "voter-initial-status" else "voter-footer") {
-                val issue = state.votersIssue
-                when {
-                    state.isLoadingVoters -> LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_voters_loading))
-                    issue != null -> ErrorState(
-                        safeMessage = stringResource(issue.resource),
-                        isRetryEnabled = state.isOnline && !isBusy,
-                        onRetry = { eventHandler(MeetingViewEvent.OnVotersRetry) },
-                    )
-                    state.voters.isEmpty() -> MeetingBrowserBody(stringResource(Res.string.meetings_voters_empty))
-                    state.hasMoreVoters -> SecondaryButton(
-                        text = stringResource(Res.string.meetings_voters_more),
-                        onClick = { eventHandler(MeetingViewEvent.OnVotersLoadMore) },
-                        modifier = Modifier.fillMaxWidth(),
-                        isEnabled = state.isOnline && !isBusy,
-                    )
-                }
-            }
-        }
-        TertiaryButton(
-            label = stringResource(Res.string.meeting_browser_back_to_proposal),
-            onClick = backToProposal,
-            modifier = Modifier.fillMaxWidth(),
-            isEnabled = !isBusy,
-        )
-    }
-}
-
-@Composable
-private fun MeetingBrowserPanelFrame(
+internal fun MeetingBrowserPanelFrame(
     title: String,
     isBusy: Boolean,
     onDismiss: () -> Unit,
-    onBack: () -> Unit = onDismiss,
+    maxHeightFraction: Float = 1f,
+    isTitleCompact: Boolean = false,
+    headerActions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val closeLabel = stringResource(Res.string.meeting_browser_close)
     Dialog(
-        onDismissRequest = { if (!isBusy) onBack() },
+        onDismissRequest = { if (!isBusy) onDismiss() },
         properties = DialogProperties(
             dismissOnBackPress = !isBusy,
             dismissOnClickOutside = false,
@@ -283,7 +173,7 @@ private fun MeetingBrowserPanelFrame(
             contentAlignment = Alignment.BottomCenter,
         ) {
             Column(
-                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = maxHeight)
+                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = maxHeight * maxHeightFraction)
                     .background(
                         colors.surfaceElevated,
                         RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
@@ -294,7 +184,9 @@ private fun MeetingBrowserPanelFrame(
                 AppScreenHeader(
                     title = title,
                     format = AppHeaderFormat.Sheet,
+                    isCompact = isTitleCompact,
                     actions = {
+                        headerActions()
                         Box(
                             modifier = Modifier.size(dimensions.minimumTouchTarget)
                                 .clickable(enabled = !isBusy, role = Role.Button, onClick = onDismiss)

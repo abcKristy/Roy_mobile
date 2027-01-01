@@ -17,6 +17,7 @@ import com.example.roy.domain.meetings.MeetingPage
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.domain.meetings.MeetingRejection
 import com.example.roy.domain.meetings.MeetingReply
+import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.domain.meetings.MeetingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -84,6 +85,48 @@ class MeetingViewModelTest {
             model.handleEvent(MeetingViewEvent.OnVote("row", going = true))
             runCurrent()
             assertTrue(model.viewState.value.proposals.single().viewerGoing)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun voteCanBeRetriedInTheVotersTabAndRefreshesTheSameProposal() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = Fixture().apply {
+            row = row.copy(status = "voting", goingCount = 0, viewerGoing = false)
+            failNextVote = true
+        }
+        val model = fixture.model()
+        try {
+            model.handleEvent(access)
+            runCurrent()
+            model.handleEvent(MeetingViewEvent.OnProposalSelected("row"))
+            runCurrent()
+            model.handleEvent(MeetingViewEvent.OnVotersRequested("row"))
+            runCurrent()
+            assertTrue(model.viewState.value.voters.isEmpty())
+            model.handleEvent(MeetingViewEvent.OnVote("row", true))
+            runCurrent()
+            assertEquals(MeetingSheet.Voters("row"), model.viewState.value.sheet)
+            assertEquals(MeetingIssue.Offline, model.viewState.value.issue)
+            assertEquals(0, model.viewState.value.selectedProposal?.goingCount)
+
+            model.handleEvent(MeetingViewEvent.OnVote("row", true))
+            runCurrent()
+            assertEquals(MeetingSheet.Voters("row"), model.viewState.value.sheet)
+            assertEquals(1, model.viewState.value.selectedProposal?.goingCount)
+            assertEquals(listOf("viewer"), model.viewState.value.voters.map(MeetingVote::userId))
+            assertTrue(assertNotNull(model.viewState.value.selectedProposal).viewerGoing)
+
+            model.handleEvent(MeetingViewEvent.OnProposalSelected("row"))
+            assertEquals(MeetingSheet.Detail("row"), model.viewState.value.sheet)
+            assertEquals(listOf("viewer"), model.viewState.value.voters.map(MeetingVote::userId))
+            model.handleEvent(MeetingViewEvent.OnDismiss)
+            model.handleEvent(MeetingViewEvent.OnProposalSelected("row"))
+            runCurrent()
+            assertEquals(1, model.viewState.value.selectedProposal?.goingCount)
         } finally {
             model.viewModelScope.cancel()
             Dispatchers.resetMain()
@@ -191,6 +234,7 @@ class MeetingViewModelTest {
         var row = proposal("row")
         var loseBookingResponse = false
         var failList = false
+        var failNextVote = false
         private val pin = proposal("pin")
 
         suspend fun model(initialProposal: String? = null): MeetingViewModel {
@@ -218,10 +262,25 @@ class MeetingViewModelTest {
             if (failList) AuthResult.Failure(AuthError(AuthErrorCode.Network))
             else AuthResult.Success(MeetingReply.Data(MeetingPage(listOf(row), null)))
 
-        override suspend fun votes(proposalId: String, token: String, cursor: String?) = error("Unexpected voter read")
+        override suspend fun votes(proposalId: String, token: String, cursor: String?) = AuthResult.Success(
+            MeetingReply.Data(MeetingPage(
+                if (row.viewerGoing) listOf(MeetingVote(row.id, "viewer", "Участник", null, now)) else emptyList(),
+                null,
+            )),
+        )
         override suspend fun create(chatId: String, startsAt: Instant, endsAt: Instant, key: String, token: String) =
             error("Unexpected create")
-        override suspend fun vote(proposalId: String, going: Boolean, token: String) = error("Unexpected vote")
+        override suspend fun vote(proposalId: String, going: Boolean, token: String): AuthResult<MeetingReply<MeetingProposal>> {
+            if (failNextVote) {
+                failNextVote = false
+                return AuthResult.Failure(AuthError(AuthErrorCode.Network))
+            }
+            if (going != row.viewerGoing) {
+                val countChange = if (going) 1 else -1
+                row = row.copy(viewerGoing = going, goingCount = row.goingCount + countChange, revision = row.revision + 1)
+            }
+            return AuthResult.Success(MeetingReply.Data(row))
+        }
         override suspend fun close(proposalId: String, expectedRevision: Long, key: String, token: String) =
             error("Unexpected close")
 

@@ -113,16 +113,7 @@ internal fun MeetingProposalCard(
         if (isPending) {
             LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_pending))
         }
-        if (proposal.id in state.bookableIds) {
-            PrimaryButton(
-                text = stringResource(
-                    if (proposal.booking?.status == "cancelled") Res.string.meetings_rebook else Res.string.meetings_book,
-                ),
-                onClick = { eventHandler(MeetingViewEvent.OnBookRequested(proposal.id)) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = isActionAllowed,
-            )
-        }
+        MeetingBookAction(proposal, state, eventHandler)
         if (proposal.id in state.closableIds) {
             DestructiveButton(
                 label = stringResource(Res.string.meetings_close_proposal),
@@ -135,7 +126,20 @@ internal fun MeetingProposalCard(
 }
 
 @Composable
-private fun MeetingBookingDetails(booking: MeetingBooking, viewerId: String?) {
+internal fun MeetingBookAction(proposal: MeetingProposal, state: MeetingViewState, eventHandler: (MeetingViewEvent) -> Unit) {
+    if (proposal.id !in state.bookableIds) return
+    PrimaryButton(
+        text = stringResource(
+            if (proposal.booking?.status == "cancelled") Res.string.meetings_rebook else Res.string.meetings_book,
+        ),
+        onClick = { eventHandler(MeetingViewEvent.OnBookRequested(proposal.id)) },
+        modifier = Modifier.fillMaxWidth(),
+        isEnabled = state.isOnline && state.busyProposalId == null,
+    )
+}
+
+@Composable
+internal fun MeetingBookingDetails(booking: MeetingBooking, viewerId: String?) {
     val colors = AppTheme.colors
     val type = AppTheme.typography
     val spacing = AppTheme.dimensions.spacing
@@ -189,7 +193,7 @@ internal fun meetingCancelReasonResource(reason: String?): StringResource? = whe
     else -> null
 }
 
-private fun String.resourceForStatus(): StringResource = when (this) {
+internal fun String.resourceForStatus(): StringResource = when (this) {
     "voting" -> Res.string.meetings_status_voting
     "ready_to_book" -> Res.string.meetings_status_ready
     "booked" -> Res.string.meetings_status_booked

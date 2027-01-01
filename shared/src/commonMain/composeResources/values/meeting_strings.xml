@@ -14,6 +14,10 @@
     <string name="meetings_unvote">Я не иду</string>
     <string name="meetings_vote_count">Идут: %1$d</string>
     <string name="meetings_voters">Кто идёт</string>
+    <string name="meetings_voters_tab">Кто идёт · %1$d</string>
+    <string name="meetings_info_tab">Встреча</string>
+    <string name="meetings_start_label">Начало: %1$s</string>
+    <string name="meetings_end_label">Окончание: %1$s</string>
     <string name="meetings_voters_loading">Загружаем участников</string>
     <string name="meetings_voters_empty">Пока никто не проголосовал.</string>
     <string name="meetings_voters_more">Показать ещё участников</string>
