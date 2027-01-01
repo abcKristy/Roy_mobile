@@ -29,7 +29,7 @@
     <string name="auth_policy_loading">Загружаем политику…</string>
     <string name="auth_policy_retry">Политика недоступна. Повторить</string>
     <string name="auth_policy_open_error">Не удалось открыть политику</string>
-    <string name="auth_invalid_phone">Введите международный номер, начиная с +</string>
+    <string name="auth_invalid_phone">Введите номер в формате +7 9XX XXX XX XX</string>
     <string name="auth_password_required">Введите пароль</string>
     <string name="auth_password_length">Введите от 8 символов</string>
     <string name="auth_name_length">Введите имя</string>

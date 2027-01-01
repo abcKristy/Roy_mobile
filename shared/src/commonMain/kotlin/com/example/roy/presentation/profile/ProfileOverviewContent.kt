@@ -29,14 +29,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.profile.ProfileSport
-import com.example.roy.presentation.auth.components.PhoneNumberVisualTransformation
 import com.example.roy.presentation.components.AppActionButton
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.PrimaryButton
@@ -258,7 +257,7 @@ private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
             verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.extraSmall),
         ) {
-            ProfileOverviewText(PhoneNumberVisualTransformation.filter(AnnotatedString(user.phone)).text.text)
+            ProfileOverviewText(MobilePhoneNumber.display(user.phone))
             ProfileOverviewText(stringResource(russianCountResource(
                 user.ageYears.toLong(), Res.string.profile_age_years_one,
                 Res.string.profile_age_years_few, Res.string.profile_age_years_many,

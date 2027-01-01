@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
@@ -200,7 +201,7 @@ internal fun ProfileView(
 private fun ProfileIdentityText(user: AuthUser, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
         ProfileHeading(user.displayName)
-        ProfileText(stringResource(Res.string.profile_phone, user.phone))
+        ProfileText(stringResource(Res.string.profile_phone, MobilePhoneNumber.display(user.phone)))
         ProfileText(stringResource(Res.string.profile_age, user.ageYears))
     }
 }

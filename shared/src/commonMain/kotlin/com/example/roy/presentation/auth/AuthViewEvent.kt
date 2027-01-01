@@ -2,7 +2,7 @@ package com.example.roy.presentation.auth
 
 
 internal sealed class AuthViewEvent {
-    data class OnPhoneChanged(val value: String) : AuthViewEvent()
+    data class OnPhoneChanged(val value: String?) : AuthViewEvent()
     data class OnDisplayNameChanged(val value: String) : AuthViewEvent()
     data object OnBirthDatePickerOpened : AuthViewEvent()
     data object OnBirthDatePickerDismissed : AuthViewEvent()
