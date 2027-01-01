@@ -12,10 +12,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -35,11 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -56,7 +62,6 @@ import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.AppHeaderFormat
-import com.example.roy.presentation.components.AppHeaderActionPlacement
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -64,10 +69,9 @@ import com.example.roy.presentation.theme.AppTheme
 
 internal data class CreatePointText(
     val title: String,
-    val topicsSubtitle: String,
     val searchTopics: String,
     val noTopics: String,
-    val addTopic: String,
+    val ownTopic: String,
     val changeTopic: String,
     val reviewTitle: String,
     val reviewSubtitle: String,
@@ -78,7 +82,6 @@ internal data class CreatePointText(
     val topicTitle: String,
     val presetsLoading: String,
     val presetsFailure: String,
-    val other: String,
     val topicError: String?,
     val addressTitle: String,
     val addressSuggestionStatus: String,
@@ -123,7 +126,7 @@ internal fun CreatePointView(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                     CreatePointToolbar(text, canLeave, viewState.step == CreatePointStep.Topics, eventHandler)
-                    CreatePointBody(if (viewState.step == CreatePointStep.Topics) text.topicsSubtitle else text.reviewSubtitle)
+                    if (viewState.step == CreatePointStep.Review) CreatePointBody(text.reviewSubtitle)
                 }
                 if (viewState.step == CreatePointStep.Topics) {
                     TopicOptions(viewState, text, isEditable, eventHandler)
@@ -175,21 +178,19 @@ private fun CreatePointToolbar(
     isChoosingTopic: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    AppScreenHeader(
-        title = if (isChoosingTopic) text.title else text.reviewTitle,
-        onBack = { eventHandler(CreatePointViewEvent.OnClose) },
-        backLabel = text.close,
-        isBackEnabled = canLeave,
-        format = AppHeaderFormat.Sheet,
-        actionPlacement = if (isChoosingTopic) AppHeaderActionPlacement.Below else AppHeaderActionPlacement.Inline,
-        actions = {
-        if (isChoosingTopic) TertiaryButton(
-            label = text.addTopic,
-            onClick = { eventHandler(CreatePointViewEvent.OnSelectPreset(OTHER_TOPIC_KEY)) },
-            isEnabled = canLeave,
+    val onBack = { eventHandler(CreatePointViewEvent.OnClose) }
+    if (isChoosingTopic) {
+        ScreenBackButton(onClick = onBack, contentDescription = text.close, isEnabled = canLeave)
+        AppScreenHeader(title = text.title, format = AppHeaderFormat.Sheet)
+    } else {
+        AppScreenHeader(
+            title = text.reviewTitle,
+            onBack = onBack,
+            backLabel = text.close,
+            isBackEnabled = canLeave,
+            format = AppHeaderFormat.Sheet,
         )
-        },
-    )
+    }
 }
 
 @Composable
@@ -286,30 +287,43 @@ private fun TopicOptions(
         CreatePointTopicSearch(state.topicQuery, text.searchTopics, isEditable) {
             eventHandler(CreatePointViewEvent.OnSearchTopics(it))
         }
+        val matching = if (state.isLoadingPresets || state.hasPresetError) emptyList() else {
+            state.presets.filter {
+                it.key != OTHER_TOPIC_KEY && it.label.contains(state.topicQuery.trim(), ignoreCase = true)
+            }
+        }
+        val topics = listOf(OTHER_TOPIC_KEY to text.ownTopic) + matching.map { it.key to it.label }
+        Column(
+            Modifier.fillMaxWidth().selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+        ) {
+            for (row in topics.chunked(2)) {
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+                ) {
+                    for ((key, label) in row) {
+                        CreateTopicOption(
+                            topicKey = key,
+                            label = label,
+                            isSelected = state.draft.topic?.presetKey == key,
+                            isEnabled = isEditable,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        ) {
+                            eventHandler(CreatePointViewEvent.OnSelectPreset(key))
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
         when {
             state.isLoadingPresets -> LoadingState(LoadingMode.Inline, text.presetsLoading)
             state.hasPresetError -> {
                 CreatePointError(text.presetsFailure)
                 SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
             }
-            else -> Column(
-                Modifier.fillMaxWidth().selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-            ) {
-                val matching = state.presets.filter { it.key != OTHER_TOPIC_KEY && it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
-                if (matching.isEmpty()) CreatePointBody(text.noTopics)
-                for (preset in matching) {
-                    CreateTopicOption(preset.label, state.draft.topic?.presetKey == preset.key, isEditable) {
-                        eventHandler(CreatePointViewEvent.OnSelectPreset(preset.key))
-                    }
-                }
-                val topic = state.draft.topic
-                if (topic?.presetKey == OTHER_TOPIC_KEY) {
-                    CreateTopicOption(topic.customLabel ?: text.other, true, isEditable) {
-                        eventHandler(CreatePointViewEvent.OnSelectPreset(OTHER_TOPIC_KEY))
-                    }
-                }
-            }
+            matching.isEmpty() -> CreatePointBody(text.noTopics)
         }
         text.topicError?.let { CreatePointError(it) }
     }
@@ -360,20 +374,57 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
 }
 
 @Composable
-private fun CreateTopicOption(label: String, isSelected: Boolean, isEnabled: Boolean, onClick: () -> Unit) {
+private fun CreateTopicOption(
+    topicKey: String,
+    label: String,
+    isSelected: Boolean,
+    isEnabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val shape = RoundedCornerShape(dimensions.radii.button)
-    Box(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .background(colors.surface, shape)
+    Column(
+        modifier.heightIn(min = 112.dp)
+            .background(colors.surfaceElevated, shape)
             .border(1.dp, if (isSelected) colors.accent else colors.outline, shape)
             .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.compact),
-        contentAlignment = Alignment.CenterStart,
+            .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.compact),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall, Alignment.CenterVertically),
     ) {
-        BasicText(label, style = AppTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled))
+        BasicText(
+            text = topicPictogram(topicKey),
+            modifier = Modifier.clearAndSetSemantics {},
+            style = AppTheme.typography.headingLarge.copy(
+                color = if (topicKey == OTHER_TOPIC_KEY) colors.primaryPressed else colors.textPrimary,
+                fontSize = 36.sp,
+            ),
+        )
+        BasicText(
+            label,
+            style = AppTheme.typography.button.copy(
+                color = if (isEnabled) colors.textPrimary else colors.textDisabled,
+                textAlign = TextAlign.Center,
+            ),
+        )
     }
+}
+
+private fun topicPictogram(key: String): String = when (key) {
+    OTHER_TOPIC_KEY -> "+"
+    "football" -> "⚽"
+    "volleyball" -> "🏐"
+    "basketball" -> "🏀"
+    "tennis" -> "🎾"
+    "running" -> "👟"
+    "workout" -> "🏋️"
+    "table_tennis" -> "🏓"
+    "badminton" -> "🏸"
+    "board_games" -> "🎲"
+    "mafia" -> "🕵️"
+    else -> "🏅"
 }
 
 @Composable

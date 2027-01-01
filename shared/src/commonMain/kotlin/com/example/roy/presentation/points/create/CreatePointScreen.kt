@@ -52,7 +52,6 @@ import roy.shared.generated.resources.create_point_nearby_item
 import roy.shared.generated.resources.create_point_nearby_title
 import roy.shared.generated.resources.create_point_network
 import roy.shared.generated.resources.create_point_ok
-import roy.shared.generated.resources.create_point_other
 import roy.shared.generated.resources.create_point_presets_failure
 import roy.shared.generated.resources.create_point_presets_loading
 import roy.shared.generated.resources.create_point_publish
@@ -62,7 +61,6 @@ import roy.shared.generated.resources.create_point_quota_loading
 import roy.shared.generated.resources.create_point_retry
 import roy.shared.generated.resources.create_point_retry_publish
 import roy.shared.generated.resources.create_point_session_expired
-import roy.shared.generated.resources.create_point_topics_subtitle
 import roy.shared.generated.resources.create_point_search_topics
 import roy.shared.generated.resources.create_point_no_topics
 import roy.shared.generated.resources.create_point_add_topic
@@ -73,6 +71,7 @@ import roy.shared.generated.resources.create_point_publishing
 import roy.shared.generated.resources.create_point_creation_failed
 import roy.shared.generated.resources.create_point_retry_creation
 import roy.shared.generated.resources.create_point_previous
+import roy.shared.generated.resources.create_point_own_topic
 import roy.shared.generated.resources.create_point_title
 import roy.shared.generated.resources.create_point_topic
 import roy.shared.generated.resources.create_point_topic_invalid
@@ -190,10 +189,9 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
     val quota = viewState.context?.quota
     return CreatePointText(
         title = stringResource(Res.string.create_point_title),
-        topicsSubtitle = stringResource(Res.string.create_point_topics_subtitle),
         searchTopics = stringResource(Res.string.create_point_search_topics),
         noTopics = stringResource(Res.string.create_point_no_topics),
-        addTopic = stringResource(Res.string.create_point_add_topic),
+        ownTopic = stringResource(Res.string.create_point_own_topic),
         changeTopic = stringResource(Res.string.create_point_change_topic),
         reviewTitle = stringResource(Res.string.create_point_review_title),
         reviewSubtitle = stringResource(Res.string.create_point_review_subtitle),
@@ -204,7 +202,6 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
         topicTitle = stringResource(Res.string.create_point_topic),
         presetsLoading = stringResource(Res.string.create_point_presets_loading),
         presetsFailure = stringResource(Res.string.create_point_presets_failure),
-        other = stringResource(Res.string.create_point_other),
         topicError = if (viewState.fieldError == CreatePointField.Topic) stringResource(Res.string.create_point_topic_rejected) else null,
         addressTitle = stringResource(Res.string.create_point_address),
         addressSuggestionStatus = suggestion,
