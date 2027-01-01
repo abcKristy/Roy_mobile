@@ -64,7 +64,6 @@ import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.core.pointTopicChoices
 import com.example.roy.presentation.theme.AppTheme
 
@@ -79,6 +78,7 @@ internal data class CreatePointText(
     val publishing: String,
     val creationFailed: String,
     val retryCreation: String,
+    val coordinatesTitle: String,
     val coordinates: String,
     val topicTitle: String,
     val presetsLoading: String,
@@ -132,26 +132,7 @@ internal fun CreatePointView(
                 if (viewState.step == CreatePointStep.Topics) {
                     TopicOptions(viewState, text, isEditable, eventHandler)
                 } else {
-                    CreatePointReviewCard {
-                        val topic = viewState.draft.topic
-                        CreatePointHeading(
-                            topic?.customLabel ?: viewState.presets.firstOrNull { it.key == topic?.presetKey }?.label.orEmpty(),
-                        )
-                        text.topicError?.let { CreatePointError(it) }
-                        if (viewState.isLoadingPresets) LoadingState(LoadingMode.Inline, text.presetsLoading)
-                        if (viewState.hasPresetError) {
-                            CreatePointError(text.presetsFailure)
-                            SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
-                        }
-                        TertiaryButton(
-                            label = text.changeTopic,
-                            onClick = { eventHandler(CreatePointViewEvent.OnChangeTopic) },
-                            isEnabled = isEditable,
-                        )
-                    }
-                    CreatePointReviewCard { AddressOverview(viewState, text, isEditable, eventHandler) }
-                    CreatePointReviewCard { QuotaOverview(viewState, text, isEditable, eventHandler) }
-                    CreatePointBody(text.coordinates)
+                    CreatePointReviewChecklist(viewState, text, isEditable, eventHandler)
                 }
             }
             if (viewState.step == CreatePointStep.Review) {
@@ -186,15 +167,6 @@ private fun CreatePointToolbar(
         isBackEnabled = canLeave,
         format = AppHeaderFormat.Sheet,
     )
-}
-
-@Composable
-private fun CreatePointReviewCard(content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().background(AppTheme.colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.card))
-            .padding(AppTheme.dimensions.spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
-    ) { content() }
 }
 
 @Composable
@@ -243,30 +215,6 @@ private fun CreatePointSubmissionError(
             modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
             isEnabled = state.canPublish,
         )
-    }
-}
-
-@Composable
-private fun QuotaOverview(
-    state: CreatePointViewState,
-    text: CreatePointText,
-    isEditable: Boolean,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        CreatePointHeading(text.quotaTitle)
-        text.weekQuota?.let { CreatePointBody(it) }
-        text.monthQuota?.let { CreatePointBody(it) }
-        text.blockedUntil?.let { CreatePointError(it) }
-        if (state.isLoadingContext) LoadingState(LoadingMode.Inline, text.quotaLoading)
-        if (state.hasContextError) CreatePointError(text.quotaError)
-        if (!state.isLoadingContext && (state.hasContextError || state.blockedUntil != null)) {
-            SecondaryButton(
-                text = text.retry,
-                onClick = { eventHandler(CreatePointViewEvent.OnReloadContext) },
-                isEnabled = isEditable,
-            )
-        }
     }
 }
 
@@ -405,7 +353,7 @@ private fun CreateTopicOption(
     }
 }
 
-private fun topicPictogram(key: String): String = when (key) {
+internal fun topicPictogram(key: String): String = when (key) {
     OTHER_TOPIC_KEY -> "+"
     "football" -> "⚽"
     "volleyball" -> "🏐"
@@ -417,42 +365,6 @@ private fun topicPictogram(key: String): String = when (key) {
     "badminton" -> "🏸"
     "board_games" -> "🎲"
     else -> "🏅"
-}
-
-@Composable
-private fun AddressOverview(
-    state: CreatePointViewState,
-    text: CreatePointText,
-    isEditable: Boolean,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        CreatePointHeading(text.addressTitle)
-        if (state.draft.address.isNotBlank()) {
-            CreatePointBody(state.draft.address)
-        } else {
-            if (state.suggestionStatus == AddressSuggestionStatus.Loading) {
-                LoadingState(LoadingMode.Inline, text.addressSuggestionStatus)
-            } else {
-                CreatePointBody(text.addressSuggestionStatus)
-            }
-            state.suggestion?.let {
-                CreatePointBody(it)
-                SecondaryButton(
-                    text = text.acceptSuggestion,
-                    onClick = { eventHandler(CreatePointViewEvent.OnAcceptSuggestion) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isEnabled = isEditable,
-                )
-            }
-        }
-        text.addressError?.let { CreatePointError(it) }
-        TertiaryButton(
-            label = text.editAddress,
-            onClick = { eventHandler(CreatePointViewEvent.OnEditAddress) },
-            isEnabled = isEditable,
-        )
-    }
 }
 
 @Composable
@@ -496,21 +408,12 @@ private fun CreatePointDialogFrame(
 }
 
 @Composable
-private fun CreatePointHeading(text: String) {
-    BasicText(
-        text,
-        modifier = Modifier.semantics { heading() },
-        style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-    )
-}
-
-@Composable
-private fun CreatePointBody(text: String) {
+internal fun CreatePointBody(text: String) {
     BasicText(text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
 }
 
 @Composable
-private fun CreatePointError(text: String) {
+internal fun CreatePointError(text: String) {
     BasicText(
         text,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
