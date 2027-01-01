@@ -32,45 +32,67 @@ internal fun AppScreenHeader(
     format: AppHeaderFormat = AppHeaderFormat.Screen,
     isBackEnabled: Boolean = true,
     actionPlacement: AppHeaderActionPlacement = AppHeaderActionPlacement.Inline,
+    isSubtitleInline: Boolean = false,
 ) {
     val dimensions = AppTheme.dimensions
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
-      Row(
-        Modifier.fillMaxWidth().then(
-            if (format != AppHeaderFormat.Dialog) Modifier.heightIn(min = dimensions.minimumTouchTarget) else Modifier,
-        ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-    ) {
-        if (onBack != null) {
-            ScreenBackButton(
-                onClick = onBack,
-                contentDescription = requireNotNull(backLabel),
-                isEnabled = isBackEnabled,
+        Row(
+            Modifier.fillMaxWidth().then(
+                if (format != AppHeaderFormat.Dialog) Modifier.heightIn(min = dimensions.minimumTouchTarget) else Modifier,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+        ) {
+            if (onBack != null) {
+                ScreenBackButton(
+                    onClick = onBack,
+                    contentDescription = requireNotNull(backLabel),
+                    isEnabled = isBackEnabled,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall),
+            ) {
+                BasicText(
+                    title,
+                    Modifier.semantics { heading() },
+                    style = (if (isCompact || format == AppHeaderFormat.Dialog) AppTheme.typography.headingSmall
+                        else if (format == AppHeaderFormat.Sheet) AppTheme.typography.headingMedium
+                        else AppTheme.typography.headingLarge)
+                        .copy(color = AppTheme.colors.textPrimary),
+                    maxLines = if (isCompact) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (isSubtitleInline && subtitle != null) HeaderSubtitle(subtitle, isCompact)
+            }
+            if (actionPlacement == AppHeaderActionPlacement.Inline) actions()
+        }
+        if (!isSubtitleInline && subtitle != null) {
+            HeaderSubtitle(
+                subtitle,
+                isCompact,
+                modifier = if (onBack != null) Modifier.padding(start = dimensions.minimumTouchTarget + dimensions.spacing.small) else Modifier,
             )
         }
-            BasicText(
-                title,
-                Modifier.weight(1f).semantics { heading() },
-                style = (if (isCompact || format == AppHeaderFormat.Dialog) AppTheme.typography.headingSmall
-                    else if (format == AppHeaderFormat.Sheet) AppTheme.typography.headingMedium
-                    else AppTheme.typography.headingLarge)
-                    .copy(color = AppTheme.colors.textPrimary),
-                maxLines = if (isCompact) 2 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis,
+        if (actionPlacement == AppHeaderActionPlacement.Below) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+                content = actions,
             )
-        if (actionPlacement == AppHeaderActionPlacement.Inline) actions()
-      }
-      if (subtitle != null) BasicText(
-                subtitle,
-                modifier = if (onBack != null) Modifier.padding(start = dimensions.minimumTouchTarget + dimensions.spacing.small) else Modifier,
-                style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
-                maxLines = if (isCompact) 2 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis,
-            )
-      if (actionPlacement == AppHeaderActionPlacement.Below) {
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
-              verticalAlignment = Alignment.CenterVertically, content = actions)
-      }
+        }
     }
+}
+
+@Composable
+private fun HeaderSubtitle(subtitle: String, isCompact: Boolean, modifier: Modifier = Modifier) {
+    BasicText(
+        subtitle,
+        modifier = modifier,
+        style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
+        maxLines = if (isCompact) 2 else Int.MAX_VALUE,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
