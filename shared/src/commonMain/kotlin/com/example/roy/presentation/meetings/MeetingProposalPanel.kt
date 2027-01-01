@@ -149,15 +149,22 @@ private fun MeetingProposalSummary(proposal: MeetingProposal) {
                 style = AppTheme.typography.bodySmall.copy(color = colors.textPrimary),
             )
         }
-        val statusColor = if (proposal.status == "voting") colors.error else colors.textSecondary
-        BasicText(
-            stringResource(proposal.status.resourceForStatus()),
-            modifier = Modifier.background(statusColor.copy(alpha = 0.10f), RoundedCornerShape(dimensions.radii.pill))
-                .padding(horizontal = dimensions.spacing.compact, vertical = dimensions.spacing.extraSmall)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            style = AppTheme.typography.bodySmall.copy(color = statusColor),
-        )
+        MeetingStatusPill(proposal.status)
     }
+}
+
+@Composable
+internal fun MeetingStatusPill(status: String) {
+    val colors = AppTheme.colors
+    val dimensions = AppTheme.dimensions
+    val statusColor = if (status == "voting") colors.error else colors.textSecondary
+    BasicText(
+        stringResource(status.resourceForStatus()),
+        modifier = Modifier.background(statusColor.copy(alpha = 0.10f), RoundedCornerShape(dimensions.radii.pill))
+            .padding(horizontal = dimensions.spacing.compact, vertical = dimensions.spacing.extraSmall)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = AppTheme.typography.bodySmall.copy(color = statusColor),
+    )
 }
 
 @Composable
@@ -282,7 +289,7 @@ private fun MeetingProposalVoters(
 }
 
 @Composable
-private fun MeetingProposalActions(isEnabled: Boolean, onClose: () -> Unit) {
+internal fun MeetingProposalActions(isEnabled: Boolean, onClose: () -> Unit) {
     var isExpanded by remember { mutableStateOf(false) }
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
@@ -319,7 +326,7 @@ private fun MeetingProposalActions(isEnabled: Boolean, onClose: () -> Unit) {
 }
 
 @Composable
-private fun MeetingCalendarIcon() {
+internal fun MeetingCalendarIcon() {
     val color = AppTheme.colors.textSecondary
     Canvas(Modifier.size(AppTheme.dimensions.spacing.comfortable)) {
         val unit = size.width / 20f

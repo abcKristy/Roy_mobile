@@ -4,6 +4,7 @@ import kotlin.time.Instant
 
 internal expect fun meetingLocalFields(instant: Instant): Pair<String, String>
 internal expect fun meetingLocalDate(instant: Instant): String
+internal expect fun meetingLocalDateLabel(instant: Instant): String
 internal expect fun meetingLocalClockTime(instant: Instant): String
 internal expect fun parsePlatformMeetingLocalTime(date: String, time: String): Instant?
 

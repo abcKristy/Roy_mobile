@@ -161,6 +161,15 @@ class MeetingViewModelTest {
     }
 
     @Test
+    fun browserOrdersUpcomingMeetingsByStartAndIncludesPinnedProposalOnce() {
+        val near = proposal("near").copy(startsAt = Instant.parse("2035-01-01T10:00:00Z"))
+        val far = proposal("far")
+        val past = proposal("past").copy(startsAt = Instant.parse("2034-12-30T10:00:00Z"))
+        val state = MeetingViewState(proposals = listOf(far, past, near), currentProposal = near)
+        assertEquals(listOf("near", "far", "past"), orderedMeetingProposals(state, now).map(MeetingProposal::id))
+    }
+
+    @Test
     fun openingListRetriesAfterPreloadFailure() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val fixture = Fixture().apply { failList = true }

@@ -87,7 +87,7 @@ class MeetingRemoteDataSourceTest {
         val result = assertIs<AuthResult.Failure>(repository.list(OTHER_CHAT, "test-token", "A&limit=1"))
         assertEquals(AuthErrorCode.UnexpectedResponse, result.error.code)
         assertEquals(
-            "$ORIGIN/api/v1/chats/$OTHER_CHAT/proposals?limit=30&cursor=A%26limit%3D1",
+            "$ORIGIN/api/v1/chats/$OTHER_CHAT/proposals?limit=30&cursor=A%26limit%3D1&order=startsAt",
             transport.requests.single().url,
         )
 
@@ -96,6 +96,24 @@ class MeetingRemoteDataSourceTest {
             MeetingReply.Rejected(MeetingRejection.NotMember),
             assertIs<AuthResult.Success<*>>(repository.list(CHAT, "test-token")).value,
         )
+    }
+
+    @Test
+    fun bookingReadDecodesTheBookerNameAndAcceptsOlderResponses() = runTest {
+        val booking = """
+            {"id":"$OTHER_PROPOSAL","proposalId":"$PROPOSAL","bookedByUserId":null,
+             "status":"active","bookingOrder":1,"overlappingActive":[],"bookedAt":"2030-05-31T12:00:00Z",
+             "cancelledAt":null,"cancelReason":null,"bookedByDisplayName":"Мария"}
+        """
+        val transport = FakeMeetingTransport(AuthHttpResponse(200, proposalBody(booking)))
+        val repository = MeetingRemoteDataSource(ORIGIN, transport)
+        suspend fun bookerName(): String? {
+            val reply = assertIs<AuthResult.Success<*>>(repository.detail(PROPOSAL, "test-token")).value
+            return assertIs<MeetingReply.Data<MeetingProposal>>(reply).value.booking?.bookedByDisplayName
+        }
+        assertEquals("Мария", bookerName())
+        transport.response = AuthHttpResponse(200, proposalBody(booking.replace(",\"bookedByDisplayName\":\"Мария\"", "")))
+        assertEquals(null, bookerName())
     }
 }
 
@@ -110,10 +128,10 @@ private class FakeMeetingTransport(var response: AuthHttpResponse) : AuthHttpTra
 
 private fun errorBody(code: String, details: String = "null") = """{"error":{"code":"$code","details":$details}}"""
 
-private fun proposalBody() = """
+private fun proposalBody(booking: String = "null") = """
     {"id":"$PROPOSAL","chatId":"$CHAT","proposedByUserId":null,
      "startsAt":"2030-06-01T12:00:00Z","endsAt":"2030-06-01T13:00:00Z",
-     "status":"ready_to_book","goingCount":2,"viewerGoing":false,"booking":null,
+     "status":"ready_to_book","goingCount":2,"viewerGoing":false,"booking":$booking,
      "revision":9,"createdAt":"2030-05-31T10:00:00Z","updatedAt":"2030-05-31T12:00:00Z"}
 """
 
