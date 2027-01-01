@@ -37,6 +37,7 @@ import roy.shared.generated.resources.create_point_cancel
 import roy.shared.generated.resources.create_point_confirm_address
 import roy.shared.generated.resources.create_point_continue
 import roy.shared.generated.resources.create_point_coordinates
+import roy.shared.generated.resources.create_point_coordinates_title
 import roy.shared.generated.resources.create_point_edit_address
 import roy.shared.generated.resources.create_point_enter_address
 import roy.shared.generated.resources.create_point_invalid
@@ -199,6 +200,7 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
         publishing = stringResource(Res.string.create_point_publishing),
         creationFailed = stringResource(Res.string.create_point_creation_failed),
         retryCreation = stringResource(Res.string.create_point_retry_creation),
+        coordinatesTitle = stringResource(Res.string.create_point_coordinates_title),
         coordinates = stringResource(Res.string.create_point_coordinates, formatCoordinate(viewState.draft.position.latitude), formatCoordinate(viewState.draft.position.longitude)),
         topicTitle = stringResource(Res.string.create_point_topic),
         presetsLoading = stringResource(Res.string.create_point_presets_loading),
