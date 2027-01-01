@@ -57,7 +57,11 @@ internal fun MapScreen(
     val dark = AppTheme.isDark
     val isOffline = !viewState.isOnline || viewState.isUsingCache
     val surface = remember(dark, isOffline) { MapLibreSurface(if (isOffline) null else MapStyleConfig.url(dark)) }
-    val markers = viewState.points.map { point ->
+    val selectedPoint = (viewState.preview as? PointPreview.Ready)?.point
+    val renderedPoints = if (selectedPoint != null && viewState.points.none { it.id == selectedPoint.id }) {
+        viewState.points + selectedPoint
+    } else viewState.points
+    val markers = renderedPoints.map { point ->
         val topic = point.topics.singleOrNull()
         val label = if (topic == null) {
             point.address

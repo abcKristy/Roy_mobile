@@ -49,6 +49,8 @@ internal fun mapTopicIcon(topicKey: String?): DrawableResource = when (topicKey)
     else -> Res.drawable.map_pin
 }
 
+internal val SelectedMapPinHeight = 55.4654.dp
+
 @Composable
 internal fun MapPinBody(
     image: DrawableResource,
@@ -61,7 +63,7 @@ internal fun MapPinBody(
     val targetWidth = AppTheme.dimensions.minimumTouchTarget
     // The exported assets include transparent pixels below their pin tips and shadows.
     val pinWidth = if (isSelected) 44.dp else 38.dp
-    val pinHeight = if (isSelected) 55.4654.dp else 48.dp
+    val pinHeight = if (isSelected) SelectedMapPinHeight else 48.dp
     Box(
         modifier = modifier
             .size(width = targetWidth, height = pinHeight)

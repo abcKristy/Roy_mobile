@@ -15,6 +15,7 @@ interface MapSurface {
         onMapTapped: (Position) -> Unit,
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier = Modifier,
+        selectedPointOverlay: (@Composable () -> Unit)? = null,
     )
 }
 

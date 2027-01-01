@@ -63,6 +63,7 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.fields.SearchGlyph
 import com.example.roy.presentation.core.pointTopicChoices
+import com.example.roy.presentation.core.topicPictogram
 import com.example.roy.presentation.theme.AppTheme
 
 internal data class CreatePointText(
@@ -344,20 +345,6 @@ private fun CreateTopicOption(
             ),
         )
     }
-}
-
-internal fun topicPictogram(key: String): String = when (key) {
-    OTHER_TOPIC_KEY -> "+"
-    "football" -> "⚽"
-    "volleyball" -> "🏐"
-    "basketball" -> "🏀"
-    "tennis" -> "🎾"
-    "running" -> "👟"
-    "workout" -> "🏋️"
-    "table_tennis" -> "🏓"
-    "badminton" -> "🏸"
-    "board_games" -> "🎲"
-    else -> "🏅"
 }
 
 @Composable
