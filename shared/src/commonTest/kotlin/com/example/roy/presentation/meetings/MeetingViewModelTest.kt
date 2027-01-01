@@ -108,6 +108,16 @@ class MeetingViewModelTest {
     }
 
     @Test
+    fun timePickerAcceptsHoursAndMinutesOnA24HourClock() {
+        listOf("00:00", "09:05", "23:59").forEach { time ->
+            assertTrue(isMeetingClockTime(time), time)
+        }
+        listOf("24:00", "23:60", "9:05", "09:5", "09:05:00").forEach { time ->
+            assertFalse(isMeetingClockTime(time), time)
+        }
+    }
+
+    @Test
     fun openingListRetriesAfterPreloadFailure() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val fixture = Fixture().apply { failList = true }

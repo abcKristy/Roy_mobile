@@ -8,7 +8,13 @@ import java.time.ZoneId
 import kotlin.time.Instant
 
 internal actual fun meetingLocalDate(instant: Instant): String =
-    java.time.Instant.ofEpochSecond(instant.epochSeconds).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+    instant.inDeviceZone().toLocalDate().toString()
+
+internal actual fun meetingLocalClockTime(instant: Instant): String =
+    instant.inDeviceZone().toLocalTime().toString().take(5)
+
+private fun Instant.inDeviceZone() =
+    java.time.Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault())
 
 internal actual fun meetingLocalFields(instant: Instant): Pair<String, String> {
     val zone = ZoneId.systemDefault()

@@ -55,10 +55,6 @@
     <string name="meetings_duration_custom">Своя длительность</string>
     <string name="meetings_duration_minutes">Длительность в минутах</string>
     <string name="meetings_submit">Создать предложение</string>
-    <string name="meetings_hour">Часы</string>
-    <string name="meetings_minute">Минуты</string>
-    <string name="meetings_decrease">Уменьшить: %1$s</string>
-    <string name="meetings_increase">Увеличить: %1$s</string>
     <string name="meetings_issue_offline">Проверьте подключение и попробуйте ещё раз.</string>
     <string name="meetings_issue_unavailable">Не удалось загрузить или обновить встречу. Попробуйте ещё раз.</string>
     <string name="meetings_issue_not_member">Встречи доступны участникам чата.</string>

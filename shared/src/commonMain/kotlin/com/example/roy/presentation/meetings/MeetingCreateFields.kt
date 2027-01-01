@@ -60,18 +60,15 @@ import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_choose
 import roy.shared.generated.resources.meetings_choose_date
 import roy.shared.generated.resources.meetings_choose_time
-import roy.shared.generated.resources.meetings_decrease
 import roy.shared.generated.resources.meetings_duration
 import roy.shared.generated.resources.meetings_duration_custom
 import roy.shared.generated.resources.meetings_duration_minutes
-import roy.shared.generated.resources.meetings_hour
-import roy.shared.generated.resources.meetings_increase
-import roy.shared.generated.resources.meetings_minute
 import roy.shared.generated.resources.meetings_minutes
 import roy.shared.generated.resources.meetings_submit
 import roy.shared.generated.resources.point_detail_cancel
@@ -232,12 +229,10 @@ private fun MeetingDateTimeFields(
     isEnabled: Boolean,
     eventHandler: (MeetingViewEvent) -> Unit,
 ) {
-    val initialTime = remember { draft.time.asClockValue() }
     var datePicker by remember { mutableStateOf<String?>(null) }
-    var timePicker by remember { mutableStateOf<ClockValue?>(null) }
+    var timePicker by remember { mutableStateOf<String?>(null) }
     val chooseDate = stringResource(Res.string.meetings_choose_date)
     val chooseTime = stringResource(Res.string.meetings_choose_time)
-    val timeValue = draft.time.asClockValue() ?: initialTime
     MeetingDateTimeField(
         value = draft.date,
         maxLength = 10,
@@ -264,12 +259,16 @@ private fun MeetingDateTimeFields(
         chooseLabel = chooseTime,
         inputLabel = stringResource(Res.string.meetings_time),
         formatHint = stringResource(Res.string.meetings_create_time_hint),
-        isChooseEnabled = isEnabled && timeValue != null,
-        onChoose = { timePicker = timeValue },
+        isChooseEnabled = isEnabled,
+        onChoose = {
+            timePicker = draft.time.takeIf { draft.isTimeEdited && isMeetingClockTime(it) }
+                ?: meetingLocalClockTime(Clock.System.now())
+        },
     )
     datePicker?.let { initialDate ->
-        MeetingDateDialog(
-            initialDate = initialDate,
+        MeetingValueInputDialog(
+            inputKind = MeetingValueInput.Date,
+            initialValue = initialDate,
             onDismiss = { datePicker = null },
             onConfirm = { chosenDate ->
                 eventHandler(MeetingViewEvent.OnDateChanged(chosenDate))
@@ -277,64 +276,48 @@ private fun MeetingDateTimeFields(
             },
         )
     }
-    timePicker?.let { value ->
-        MeetingValueDialog(
-            title = stringResource(Res.string.meetings_choose_time),
+    timePicker?.let { initialTime ->
+        MeetingValueInputDialog(
+            inputKind = MeetingValueInput.Time,
+            initialValue = initialTime,
             onDismiss = { timePicker = null },
-            onConfirm = {
-                eventHandler(MeetingViewEvent.OnTimeChanged("${value.hour.twoDigits()}:${value.minute.twoDigits()}"))
+            onConfirm = { chosenTime ->
+                eventHandler(MeetingViewEvent.OnTimeChanged(chosenTime))
                 timePicker = null
             },
-        ) {
-            Stepper(stringResource(Res.string.meetings_hour), value.hour.twoDigits()) {
-                timePicker = value.copy(hour = wrapped(value.hour + it, 0, 23))
-            }
-            Stepper(stringResource(Res.string.meetings_minute), value.minute.twoDigits()) {
-                timePicker = value.copy(minute = wrapped(value.minute + it, 0, 59))
-            }
-        }
+        )
+    }
+}
+
+private enum class MeetingValueInput(
+    val title: StringResource,
+    val label: StringResource,
+    val maxLength: Int,
+    val issue: MeetingIssue,
+) {
+    Date(Res.string.meetings_choose_date, Res.string.meetings_date, 10, MeetingIssue.InvalidDate),
+    Time(Res.string.meetings_choose_time, Res.string.meetings_time, 5, MeetingIssue.InvalidTime);
+
+    fun isValid(value: String): Boolean = when (this) {
+        Date -> isMeetingCalendarDate(value)
+        Time -> isMeetingClockTime(value)
     }
 }
 
 @Composable
-private fun MeetingDateDialog(initialDate: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    var input by remember(initialDate) {
-        mutableStateOf(TextFieldValue(initialDate, selection = TextRange(0, initialDate.length)))
+private fun MeetingValueInputDialog(
+    inputKind: MeetingValueInput,
+    initialValue: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var input by remember(initialValue) {
+        mutableStateOf(TextFieldValue(initialValue, selection = TextRange(0, initialValue.length)))
     }
     var isValidationVisible by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    val isValid = isMeetingCalendarDate(input.text)
+    val isValid = inputKind.isValid(input.text)
     val confirm = { onConfirm(input.text) }
-    MeetingValueDialog(
-        title = stringResource(Res.string.meetings_choose_date),
-        onDismiss = onDismiss,
-        onConfirm = confirm,
-        isConfirmEnabled = isValid,
-    ) {
-        AppTextField(
-            value = input,
-            onValueChange = { input = it },
-            modifier = Modifier.focusRequester(focus),
-            label = stringResource(Res.string.meetings_date),
-            errorText = if (!isValid && (isValidationVisible || input.text.length == 10)) {
-                stringResource(MeetingIssue.InvalidDate.resource)
-            } else null,
-            maxLength = 10,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
-            onImeAction = { if (isValid) confirm() else isValidationVisible = true },
-        )
-        LaunchedEffect(focus) { focus.requestFocus() }
-    }
-}
-
-@Composable
-private fun MeetingValueDialog(
-    title: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    isConfirmEnabled: Boolean = true,
-    fields: @Composable () -> Unit,
-) {
     val dimensions = AppTheme.dimensions
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -343,46 +326,25 @@ private fun MeetingValueDialog(
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
         ) {
-            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
-            fields()
+            AppScreenHeader(title = stringResource(inputKind.title), format = AppHeaderFormat.Dialog)
+            AppTextField(
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.focusRequester(focus),
+                label = stringResource(inputKind.label),
+                errorText = if (!isValid && (isValidationVisible || input.text.length == inputKind.maxLength)) {
+                    stringResource(inputKind.issue.resource)
+                } else null,
+                maxLength = inputKind.maxLength,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+                onImeAction = { if (isValid) confirm() else isValidationVisible = true },
+            )
             PrimaryButton(
-                stringResource(Res.string.meetings_choose), onConfirm, Modifier.fillMaxWidth(),
-                isEnabled = isConfirmEnabled,
+                stringResource(Res.string.meetings_choose), confirm, Modifier.fillMaxWidth(),
+                isEnabled = isValid,
             )
             SecondaryButton(stringResource(Res.string.point_detail_cancel), onDismiss, Modifier.fillMaxWidth())
+            LaunchedEffect(focus) { focus.requestFocus() }
         }
     }
-}
-
-@Composable
-private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
-    val smaller = stringResource(Res.string.meetings_decrease, label)
-    val larger = stringResource(Res.string.meetings_increase, label)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
-    ) {
-        BasicText("$label $value", modifier = Modifier.weight(1f),
-            style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary))
-        TertiaryButton("−", { onStep(-1) }, Modifier.semantics { contentDescription = smaller })
-        TertiaryButton("+", { onStep(1) }, Modifier.semantics { contentDescription = larger })
-    }
-}
-
-private data class ClockValue(val hour: Int, val minute: Int)
-
-private fun String.asClockValue(): ClockValue? {
-    val parts = split(':')
-    if (parts.size != 2) return null
-    val hour = parts[0].toIntOrNull()?.takeIf { it in 0..23 } ?: return null
-    val minute = parts[1].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
-    return ClockValue(hour, minute)
-}
-
-private fun Int.twoDigits(): String = toString().padStart(2, '0')
-private fun wrapped(value: Int, min: Int, max: Int): Int = when {
-    value < min -> max
-    value > max -> min
-    else -> value
 }
