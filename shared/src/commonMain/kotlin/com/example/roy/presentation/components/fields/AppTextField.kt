@@ -108,6 +108,7 @@ fun AppTextField(
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
     val labelColor = if (isEnabled) colors.textSecondary else colors.textDisabled
     val fieldTextStyle = valueTextStyle ?: if (isCompact) typography.bodySmall else typography.body
+    val verticalPadding = if (isCompact && label.isEmpty()) dimensions.spacing.none else dimensions.spacing.small
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
         BasicTextField(
@@ -137,18 +138,20 @@ fun AppTextField(
                         .heightIn(min = if (isCompact) dimensions.minimumTouchTarget else dimensions.textFieldMinHeight)
                         .background(colors.surface, shape)
                         .border(borderWidth, borderColor, shape)
-                        .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.small),
-                    verticalAlignment = if (trailingContent == null) Alignment.Top else Alignment.CenterVertically,
+                        .padding(horizontal = dimensions.spacing.medium, vertical = verticalPadding),
+                    verticalAlignment = if (trailingContent == null && label.isNotEmpty()) Alignment.Top else Alignment.CenterVertically,
                 ) {
                     Column(
                         Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
                     ) {
-                        BasicText(
-                            text = label,
-                            modifier = Modifier.clearAndSetSemantics {},
-                            style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
-                        )
+                        if (label.isNotEmpty()) {
+                            BasicText(
+                                text = label,
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
+                            )
+                        }
                         androidx.compose.foundation.layout.Box {
                             if (value.text.isEmpty() && placeholder != null) BasicText(
                                 text = placeholder,

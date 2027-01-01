@@ -1,10 +1,12 @@
 package com.example.roy.presentation.chat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
@@ -23,6 +25,7 @@ import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.components.fields.SearchGlyph
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -30,7 +33,6 @@ import roy.shared.generated.resources.chat_search_clear
 import roy.shared.generated.resources.chat_search_close
 import roy.shared.generated.resources.chat_search_empty
 import roy.shared.generated.resources.chat_search_field
-import roy.shared.generated.resources.chat_search_hint
 import roy.shared.generated.resources.chat_search_more
 import roy.shared.generated.resources.chat_search_unavailable
 
@@ -58,19 +60,26 @@ internal fun InlineChatSearchHeader(
             value = state.query,
             maxLength = 256,
             modifier = Modifier.weight(1f),
-            label = stringResource(Res.string.chat_search_field),
+            label = "",
+            contentDescription = stringResource(Res.string.chat_search_field),
+            isCompact = true,
             onValueChange = { eventHandler(TopicChatViewEvent.OnSearchQueryChanged(it)) },
             errorText = state.issue?.takeIf { it == TopicChatIssue.SearchQuery }?.let { stringResource(it.stringResource) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             onImeAction = { eventHandler(TopicChatViewEvent.OnSearchSubmitted) },
-            trailingContent = if (state.query.isNotEmpty()) {
-                {
+            trailingContent = {
+                if (state.query.isEmpty()) {
+                    Box(
+                        modifier = Modifier.size(AppTheme.dimensions.minimumTouchTarget),
+                        contentAlignment = Alignment.Center,
+                    ) { SearchGlyph() }
+                } else {
                     ChatDialogCloseButton(
                         label = stringResource(Res.string.chat_search_clear),
                         onClose = { eventHandler(TopicChatViewEvent.OnSearchQueryChanged("")) },
                     )
                 }
-            } else null,
+            },
         )
     }
 }
@@ -89,14 +98,6 @@ internal fun InlineChatSearchResults(
         contentPadding = PaddingValues(vertical = spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
-        if (!state.hasSearched && !state.isLoading && state.issue == null) {
-            item(key = "search-hint") {
-                BasicText(
-                    text = stringResource(Res.string.chat_search_hint),
-                    style = typography.bodySmall.copy(color = colors.textSecondary),
-                )
-            }
-        }
         items(state.results, key = ChatMessage::id) { message ->
             TopicChatMessageCard(message, currentUserId, isReportEnabled = false, eventHandler = eventHandler)
         }
