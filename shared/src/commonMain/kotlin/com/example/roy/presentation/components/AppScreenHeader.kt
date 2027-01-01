@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.roy.presentation.theme.AppTheme
 
@@ -33,8 +34,14 @@ internal fun AppScreenHeader(
     isBackEnabled: Boolean = true,
     actionPlacement: AppHeaderActionPlacement = AppHeaderActionPlacement.Inline,
     isSubtitleInline: Boolean = false,
+    titleFontWeight: FontWeight? = null,
 ) {
     val dimensions = AppTheme.dimensions
+    val titleStyle = when {
+        isCompact || format == AppHeaderFormat.Dialog -> AppTheme.typography.headingSmall
+        format == AppHeaderFormat.Sheet -> AppTheme.typography.headingMedium
+        else -> AppTheme.typography.headingLarge
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
         Row(
             Modifier.fillMaxWidth().then(
@@ -57,10 +64,10 @@ internal fun AppScreenHeader(
                 BasicText(
                     title,
                     Modifier.semantics { heading() },
-                    style = (if (isCompact || format == AppHeaderFormat.Dialog) AppTheme.typography.headingSmall
-                        else if (format == AppHeaderFormat.Sheet) AppTheme.typography.headingMedium
-                        else AppTheme.typography.headingLarge)
-                        .copy(color = AppTheme.colors.textPrimary),
+                    style = titleStyle.copy(
+                        color = AppTheme.colors.textPrimary,
+                        fontWeight = titleFontWeight ?: titleStyle.fontWeight,
+                    ),
                     maxLines = if (isCompact) 2 else Int.MAX_VALUE,
                     overflow = TextOverflow.Ellipsis,
                 )
