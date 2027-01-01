@@ -29,6 +29,7 @@ import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthField
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.presentation.auth.components.ConsentCheckbox
 import com.example.roy.presentation.auth.components.PolicyLink
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
@@ -59,7 +60,7 @@ internal fun RegistrationView(
     val phoneFocus = remember { FocusRequester() }
     val passwordFocus = remember { FocusRequester() }
     val hasErrors = errors.isNotEmpty()
-    val isFilled = viewState.displayName.isNotBlank() && viewState.phone.isNotBlank() && password.isNotBlank() &&
+    val isFilled = viewState.displayName.isNotBlank() && viewState.phone.length > MobilePhoneNumber.Prefix.length && password.isNotBlank() &&
         viewState.birthDate != null
     val openDate = {
         focus.clearFocus()

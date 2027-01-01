@@ -53,16 +53,16 @@ internal sealed interface AuthValidationResult {
 
 internal class ValidateAuthInput {
     operator fun invoke(input: AuthFormInput): AuthValidationResult {
-        val phone = input.phone.trim()
+        val phone = MobilePhoneNumber.format(input.phone.trim())
         val errors = mutableMapOf<AuthField, AuthFieldError>()
-        if (!E164.matches(phone)) errors[AuthField.Phone] = AuthFieldError.InvalidPhone
+        if (phone == null) errors[AuthField.Phone] = AuthFieldError.InvalidPhone
         if (input.password.isEmpty()) errors[AuthField.Password] = AuthFieldError.PasswordRequired
 
         if (!input.password.fitsCodePointLimit(AuthInputLimits.Password)) {
             errors[AuthField.Password] = AuthFieldError.PasswordLength
         }
         if (input.mode == AuthMode.Login) {
-            return if (errors.isEmpty()) AuthValidationResult.Valid(AuthCredentials.Login(phone, input.password))
+            return if (errors.isEmpty()) AuthValidationResult.Valid(AuthCredentials.Login(requireNotNull(phone), input.password))
             else AuthValidationResult.Invalid(errors)
         }
 
@@ -82,12 +82,8 @@ internal class ValidateAuthInput {
 
         if (errors.isNotEmpty()) return AuthValidationResult.Invalid(errors)
         return AuthValidationResult.Valid(
-            AuthCredentials.Register(phone, input.password, name, requireNotNull(age), requireNotNull(version))
+            AuthCredentials.Register(requireNotNull(phone), input.password, name, requireNotNull(age), requireNotNull(version))
         )
-    }
-
-    private companion object {
-        val E164 = Regex("^\\+[1-9][0-9]{1,14}$")
     }
 }
 

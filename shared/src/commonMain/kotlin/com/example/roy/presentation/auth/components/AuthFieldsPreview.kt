@@ -54,7 +54,7 @@ private fun AuthFieldsPreviewContent() {
             contentDescription = "Номер телефона",
             errorText = "Этот номер уже используется",
             isEnabled = true,
-            onValueChange = { phone = it },
+            onValueChange = { if (it != null) phone = it },
             onImeNext = {},
         )
         PasswordField(

@@ -1,6 +1,7 @@
 package com.example.roy.presentation.auth.registrationSuccess
 
 import androidx.lifecycle.viewModelScope
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.SessionCoordinator
 import com.example.roy.domain.auth.SessionStatus
 import com.example.roy.presentation.core.BaseViewModel
@@ -24,7 +25,7 @@ internal class RegistrationSuccessViewModel(
                 closeUnavailableSession()
             } else {
                 isReady = true
-                updateState { it.copy(displayName = user.displayName, phone = user.phone, birthDateLabel = birthDateLabel, isContinuing = false) }
+                updateState { it.copy(displayName = user.displayName, phone = MobilePhoneNumber.display(user.phone), birthDateLabel = birthDateLabel, isContinuing = false) }
             }
         }
     }

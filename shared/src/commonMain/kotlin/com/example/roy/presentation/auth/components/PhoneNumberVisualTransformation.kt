@@ -4,8 +4,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import com.example.roy.domain.auth.MobilePhoneNumber
 
-/** Formats display only; editing and authentication continue to use the original E.164 value. */
+/** Inserts visual spaces and retains offsets for the underlying compact number. */
 internal object PhoneNumberVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val value = text.text
@@ -32,6 +33,20 @@ internal object PhoneNumberVisualTransformation : VisualTransformation {
         return TransformedText(AnnotatedString(displayed.toString()), object : OffsetMapping {
             override fun originalToTransformed(offset: Int): Int = originalOffsets[offset]
             override fun transformedToOriginal(offset: Int): Int = displayedOffsets[offset]
+        })
+    }
+}
+
+internal object PhoneSuffixVisualTransformation : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val prefix = MobilePhoneNumber.Prefix
+        val transformed = PhoneNumberVisualTransformation.filter(AnnotatedString(prefix + text.text))
+        return TransformedText(transformed.text, object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int =
+                transformed.offsetMapping.originalToTransformed(prefix.length + offset)
+
+            override fun transformedToOriginal(offset: Int): Int =
+                (transformed.offsetMapping.transformedToOriginal(offset) - prefix.length).coerceAtLeast(0)
         })
     }
 }

@@ -5,10 +5,12 @@ import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.domain.auth.fitsCodePointLimit
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthField
+import com.example.roy.domain.auth.AuthFieldError
 import com.example.roy.domain.auth.AuthFormInput
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.domain.auth.AuthResult
 import com.example.roy.domain.auth.AuthValidationResult
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.SessionCoordinator
 import com.example.roy.domain.auth.ValidateAuthInput
 import com.example.roy.presentation.core.BaseViewModel
@@ -64,7 +66,21 @@ internal class AuthViewModel(
     }
 
     private fun onPhoneChanged(event: AuthViewEvent.OnPhoneChanged) {
-        edit(AuthField.Phone) { copy(phone = event.value) }
+        updateState { state ->
+            val phone = event.value ?: state.phone
+            val errors = if (event.value != null && MobilePhoneNumber.format(phone) != null) {
+                state.fieldErrors - AuthField.Phone
+            } else {
+                state.fieldErrors + (AuthField.Phone to AuthFieldError.InvalidPhone)
+            }
+            state.copy(
+                phone = phone,
+                fieldErrors = errors,
+                phoneInputRejected = event.value == null,
+                remoteFieldError = state.remoteFieldError?.takeUnless { it == AuthField.Phone },
+                formError = null,
+            )
+        }
     }
 
     private fun onDisplayNameChanged(event: AuthViewEvent.OnDisplayNameChanged) {
@@ -126,7 +142,7 @@ internal class AuthViewModel(
         val result = validate(
             AuthFormInput(
                 mode = state.mode,
-                phone = state.phone,
+                phone = if (state.phoneInputRejected) "" else state.phone,
                 password = password,
                 displayName = state.displayName,
                 ageInput = state.birthDate?.ageOn(currentBirthDate())?.toString() ?: state.ageInput,
