@@ -179,19 +179,13 @@ private fun CreatePointToolbar(
     isChoosingTopic: Boolean,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    val onBack = { eventHandler(CreatePointViewEvent.OnClose) }
-    if (isChoosingTopic) {
-        ScreenBackButton(onClick = onBack, contentDescription = text.close, isEnabled = canLeave)
-        AppScreenHeader(title = text.title, format = AppHeaderFormat.Sheet)
-    } else {
-        AppScreenHeader(
-            title = text.reviewTitle,
-            onBack = onBack,
-            backLabel = text.close,
-            isBackEnabled = canLeave,
-            format = AppHeaderFormat.Sheet,
-        )
-    }
+    AppScreenHeader(
+        title = if (isChoosingTopic) text.title else text.reviewTitle,
+        onBack = { eventHandler(CreatePointViewEvent.OnClose) },
+        backLabel = text.close,
+        isBackEnabled = canLeave,
+        format = AppHeaderFormat.Sheet,
+    )
 }
 
 @Composable
