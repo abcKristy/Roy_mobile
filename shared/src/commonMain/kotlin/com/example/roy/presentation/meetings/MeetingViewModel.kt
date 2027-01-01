@@ -149,14 +149,22 @@ internal class MeetingViewModel(
     }
 
     private fun onProposalSelected(event: MeetingViewEvent.OnProposalSelected) {
-        select(event.proposalId)
+        if (viewState.value.sheet == MeetingSheet.Voters(event.proposalId)) {
+            if (authorized() && !pending()) updateState { it.copy(sheet = MeetingSheet.Detail(event.proposalId)) }
+        } else {
+            select(event.proposalId)
+        }
     }
 
     private fun onVotersRequested(event: MeetingViewEvent.OnVotersRequested) {
-        if (authorized() && event.proposalId in snapshots) {
-            open(MeetingSheet.Voters(event.proposalId))
-            loadVoters()
+        if (!authorized() || pending() || event.proposalId !in snapshots) return
+        val voters = MeetingSheet.Voters(event.proposalId)
+        when (viewState.value.sheet) {
+            voters -> return
+            MeetingSheet.Detail(event.proposalId) -> updateState { it.copy(sheet = voters) }
+            else -> open(voters)
         }
+        loadVoters()
     }
 
     private fun onBookRequested(event: MeetingViewEvent.OnBookRequested) {
@@ -356,7 +364,8 @@ internal class MeetingViewModel(
             val page = read({ meetings.votes(id, it, cursor) }) { issue ->
                 updateState { it.copy(isLoadingVoters = false, votersIssue = issue) }
             } ?: return@launch
-            if (viewState.value.sheet != MeetingSheet.Voters(id)) return@launch
+            val sheet = viewState.value.sheet
+            if (sheet != MeetingSheet.Voters(id) && sheet != MeetingSheet.Detail(id)) return@launch
             votersCursor = page.nextCursor
             updateState { it.copy(
                 voters = ((if (append) it.voters else emptyList()) + page.items)
