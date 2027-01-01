@@ -1,5 +1,5 @@
 <resources>
-    <string name="map_create_question">Создать точку здесь</string>
+    <string name="map_create_question">Создать точку здесь?</string>
     <string name="map_create_close">Закрыть диалог создания точки</string>
     <string name="map_create_confirm">Продолжить</string>
     <string name="map_create_cancel">Отмена</string>
