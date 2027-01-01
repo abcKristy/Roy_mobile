@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -94,6 +95,16 @@ class MeetingViewModelTest {
         assertNull(parseMeetingLocalTime("2035-01-02", "10:15:30"))
         assertNull(parseMeetingLocalTime("2035-1-02", "10:15"))
         assertNotNull(parseMeetingLocalTime("2035-01-02", "10:15"))
+    }
+
+    @Test
+    fun datePickerAcceptsValidCalendarDatesWithoutComparingToToday() {
+        listOf("0001-01-01", "2000-02-29", "2036-02-29", "9999-12-31").forEach { date ->
+            assertTrue(isMeetingCalendarDate(date), date)
+        }
+        listOf("0000-01-01", "1900-02-29", "2035-02-29", "2035-04-31", "2035-13-01", "2035-01-00", "2035-1-01").forEach { date ->
+            assertFalse(isMeetingCalendarDate(date), date)
+        }
     }
 
     @Test

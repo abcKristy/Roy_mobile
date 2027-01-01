@@ -117,7 +117,7 @@ internal class MeetingViewModel(
     }
 
     private fun onDateChanged(event: MeetingViewEvent.OnDateChanged) {
-        editDraft { copy(date = event.date, dateIssue = null) }
+        editDraft { copy(date = event.date, dateIssue = null, isDateEdited = true) }
     }
 
     private fun onTimeChanged(event: MeetingViewEvent.OnTimeChanged) {

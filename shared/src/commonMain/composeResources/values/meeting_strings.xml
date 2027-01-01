@@ -55,9 +55,6 @@
     <string name="meetings_duration_custom">Своя длительность</string>
     <string name="meetings_duration_minutes">Длительность в минутах</string>
     <string name="meetings_submit">Создать предложение</string>
-    <string name="meetings_day">День</string>
-    <string name="meetings_month">Месяц</string>
-    <string name="meetings_year">Год</string>
     <string name="meetings_hour">Часы</string>
     <string name="meetings_minute">Минуты</string>
     <string name="meetings_decrease">Уменьшить: %1$s</string>

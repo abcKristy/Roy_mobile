@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,6 +38,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -61,7 +65,6 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meetings_choose
 import roy.shared.generated.resources.meetings_choose_date
 import roy.shared.generated.resources.meetings_choose_time
-import roy.shared.generated.resources.meetings_day
 import roy.shared.generated.resources.meetings_decrease
 import roy.shared.generated.resources.meetings_duration
 import roy.shared.generated.resources.meetings_duration_custom
@@ -70,10 +73,9 @@ import roy.shared.generated.resources.meetings_hour
 import roy.shared.generated.resources.meetings_increase
 import roy.shared.generated.resources.meetings_minute
 import roy.shared.generated.resources.meetings_minutes
-import roy.shared.generated.resources.meetings_month
 import roy.shared.generated.resources.meetings_submit
-import roy.shared.generated.resources.meetings_year
 import roy.shared.generated.resources.point_detail_cancel
+import kotlin.time.Clock
 
 @Composable
 internal fun MeetingCreateFields(state: MeetingViewState, eventHandler: (MeetingViewEvent) -> Unit) {
@@ -230,13 +232,11 @@ private fun MeetingDateTimeFields(
     isEnabled: Boolean,
     eventHandler: (MeetingViewEvent) -> Unit,
 ) {
-    val initialDate = remember { draft.date.asCalendarValue() }
     val initialTime = remember { draft.time.asClockValue() }
-    var datePicker by remember { mutableStateOf<CalendarValue?>(null) }
+    var datePicker by remember { mutableStateOf<String?>(null) }
     var timePicker by remember { mutableStateOf<ClockValue?>(null) }
     val chooseDate = stringResource(Res.string.meetings_choose_date)
     val chooseTime = stringResource(Res.string.meetings_choose_time)
-    val dateValue = draft.date.asCalendarValue() ?: initialDate
     val timeValue = draft.time.asClockValue() ?: initialTime
     MeetingDateTimeField(
         value = draft.date,
@@ -248,8 +248,11 @@ private fun MeetingDateTimeFields(
         chooseLabel = chooseDate,
         inputLabel = stringResource(Res.string.meetings_date),
         formatHint = stringResource(Res.string.meetings_create_date_hint),
-        isChooseEnabled = isEnabled && dateValue != null,
-        onChoose = { datePicker = dateValue },
+        isChooseEnabled = isEnabled,
+        onChoose = {
+            datePicker = draft.date.takeIf { draft.isDateEdited && isMeetingCalendarDate(it) }
+                ?: meetingLocalDate(Clock.System.now())
+        },
     )
     MeetingDateTimeField(
         value = draft.time,
@@ -264,25 +267,15 @@ private fun MeetingDateTimeFields(
         isChooseEnabled = isEnabled && timeValue != null,
         onChoose = { timePicker = timeValue },
     )
-    datePicker?.let { value ->
-        MeetingValueDialog(
-            title = stringResource(Res.string.meetings_choose_date),
+    datePicker?.let { initialDate ->
+        MeetingDateDialog(
+            initialDate = initialDate,
             onDismiss = { datePicker = null },
-            onConfirm = {
-                eventHandler(MeetingViewEvent.OnDateChanged(value.toIsoDate()))
+            onConfirm = { chosenDate ->
+                eventHandler(MeetingViewEvent.OnDateChanged(chosenDate))
                 datePicker = null
             },
-        ) {
-            Stepper(stringResource(Res.string.meetings_year), value.year.toString()) {
-                datePicker = value.withCalendar(year = (value.year + it).coerceIn(1, 9999))
-            }
-            Stepper(stringResource(Res.string.meetings_month), value.month.twoDigits()) {
-                datePicker = value.withCalendar(month = wrapped(value.month + it, 1, 12))
-            }
-            Stepper(stringResource(Res.string.meetings_day), value.day.twoDigits()) {
-                datePicker = value.copy(day = wrapped(value.day + it, 1, daysInMonth(value.year, value.month)))
-            }
-        }
+        )
     }
     timePicker?.let { value ->
         MeetingValueDialog(
@@ -304,10 +297,42 @@ private fun MeetingDateTimeFields(
 }
 
 @Composable
+private fun MeetingDateDialog(initialDate: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    var input by remember(initialDate) {
+        mutableStateOf(TextFieldValue(initialDate, selection = TextRange(0, initialDate.length)))
+    }
+    var isValidationVisible by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    val isValid = isMeetingCalendarDate(input.text)
+    val confirm = { onConfirm(input.text) }
+    MeetingValueDialog(
+        title = stringResource(Res.string.meetings_choose_date),
+        onDismiss = onDismiss,
+        onConfirm = confirm,
+        isConfirmEnabled = isValid,
+    ) {
+        AppTextField(
+            value = input,
+            onValueChange = { input = it },
+            modifier = Modifier.focusRequester(focus),
+            label = stringResource(Res.string.meetings_date),
+            errorText = if (!isValid && (isValidationVisible || input.text.length == 10)) {
+                stringResource(MeetingIssue.InvalidDate.resource)
+            } else null,
+            maxLength = 10,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+            onImeAction = { if (isValid) confirm() else isValidationVisible = true },
+        )
+        LaunchedEffect(focus) { focus.requestFocus() }
+    }
+}
+
+@Composable
 private fun MeetingValueDialog(
     title: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    isConfirmEnabled: Boolean = true,
     fields: @Composable () -> Unit,
 ) {
     val dimensions = AppTheme.dimensions
@@ -320,7 +345,10 @@ private fun MeetingValueDialog(
         ) {
             AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             fields()
-            PrimaryButton(stringResource(Res.string.meetings_choose), onConfirm, Modifier.fillMaxWidth())
+            PrimaryButton(
+                stringResource(Res.string.meetings_choose), onConfirm, Modifier.fillMaxWidth(),
+                isEnabled = isConfirmEnabled,
+            )
             SecondaryButton(stringResource(Res.string.point_detail_cancel), onDismiss, Modifier.fillMaxWidth())
         }
     }
@@ -342,23 +370,7 @@ private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
     }
 }
 
-private data class CalendarValue(val year: Int, val month: Int, val day: Int) {
-    fun toIsoDate(): String = "${year.toString().padStart(4, '0')}-${month.twoDigits()}-${day.twoDigits()}"
-
-    fun withCalendar(year: Int = this.year, month: Int = this.month): CalendarValue =
-        CalendarValue(year, month, day.coerceAtMost(daysInMonth(year, month)))
-}
-
 private data class ClockValue(val hour: Int, val minute: Int)
-
-private fun String.asCalendarValue(): CalendarValue? {
-    val parts = split('-')
-    if (parts.size != 3) return null
-    val year = parts[0].toIntOrNull()?.takeIf { it in 1..9999 } ?: return null
-    val month = parts[1].toIntOrNull()?.takeIf { it in 1..12 } ?: return null
-    val day = parts[2].toIntOrNull()?.takeIf { it in 1..daysInMonth(year, month) } ?: return null
-    return CalendarValue(year, month, day)
-}
 
 private fun String.asClockValue(): ClockValue? {
     val parts = split(':')
@@ -366,12 +378,6 @@ private fun String.asClockValue(): ClockValue? {
     val hour = parts[0].toIntOrNull()?.takeIf { it in 0..23 } ?: return null
     val minute = parts[1].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
     return ClockValue(hour, minute)
-}
-
-private fun daysInMonth(year: Int, month: Int): Int = when (month) {
-    4, 6, 9, 11 -> 30
-    2 -> if (year % 400 == 0 || year % 4 == 0 && year % 100 != 0) 29 else 28
-    else -> 31
 }
 
 private fun Int.twoDigits(): String = toString().padStart(2, '0')
