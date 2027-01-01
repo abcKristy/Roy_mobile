@@ -28,8 +28,20 @@ class ValidateAuthInputTest {
             validate(AuthFormInput(AuthMode.Login, " +79991234567 ", "short", ageInput = "11"))
         )
         val login = assertIs<AuthCredentials.Login>(result.credentials)
-        assertEquals("+79991234567", login.phone)
+        assertEquals("+7 999 123 45 67", login.phone)
         assertEquals("short", login.password)
+    }
+
+    @Test
+    fun bothFormsRejectNonMobileAndIncompleteNumbers() {
+        for (mode in AuthMode.entries) {
+            for (phone in listOf("+12025550131", "+71991234567", "+7999123456", "+799912345678")) {
+                val result = assertIs<AuthValidationResult.Invalid>(
+                    validate(AuthFormInput(mode, phone, "password", "Name", "18", "policy"))
+                )
+                assertEquals(AuthFieldError.InvalidPhone, result.errors[AuthField.Phone], phone)
+            }
+        }
     }
 
     @Test

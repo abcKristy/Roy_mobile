@@ -4,11 +4,12 @@ import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthFieldError
 import com.example.roy.domain.auth.AuthMode
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.PrivacyPolicy
 
 internal data class AuthViewState(
     val mode: AuthMode,
-    val phone: String = "",
+    val phone: String = MobilePhoneNumber.Prefix,
     val displayName: String = "",
     val ageInput: String = "",
     val birthDate: BirthDate? = null,
@@ -22,4 +23,5 @@ internal data class AuthViewState(
     val fieldErrors: Map<AuthField, AuthFieldError> = emptyMap(),
     val remoteFieldError: AuthField? = null,
     val formError: AuthErrorCode? = null,
+    val phoneInputRejected: Boolean = false,
 )

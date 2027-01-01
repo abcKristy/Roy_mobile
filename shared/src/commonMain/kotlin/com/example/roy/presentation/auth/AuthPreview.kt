@@ -138,7 +138,7 @@ private fun LoginStatePreview(dark: Boolean, hasErrors: Boolean = false, isSubmi
             viewState = AuthViewState(AuthMode.Login, phone = if (hasErrors) "" else "+79991234567",
                 isSubmitting = isSubmitting),
             errors = if (hasErrors) mapOf(
-                com.example.roy.domain.auth.AuthField.Phone to "Введите международный номер, начиная с +",
+                com.example.roy.domain.auth.AuthField.Phone to "Введите номер в формате +7 9XX XXX XX XX",
                 com.example.roy.domain.auth.AuthField.Password to "Введите пароль",
             ) else emptyMap(),
             formError = null, password = if (hasErrors || isSubmitting) "" else "password", canGoBack = true,

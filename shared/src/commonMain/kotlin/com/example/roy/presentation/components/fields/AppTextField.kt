@@ -90,6 +90,7 @@ fun AppTextField(
     valueTextStyle: TextStyle? = null,
     labelTextStyle: TextStyle? = null,
     maxLength: Int? = null,
+    errorBelow: Boolean = !isCompact,
 ) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
@@ -99,11 +100,11 @@ fun AppTextField(
     val isFocused by interactions.collectIsFocusedAsState()
     val borderColor = when {
         !isEnabled -> colors.outline
-        errorText != null && !isCompact -> colors.error
+        errorText != null && errorBelow -> colors.error
         isFocused -> colors.accent
         else -> colors.surface
     }
-    val borderWidth = if (isEnabled && (isFocused || (errorText != null && !isCompact))) 2.dp else 1.dp
+    val borderWidth = if (isEnabled && (isFocused || (errorText != null && errorBelow))) 2.dp else 1.dp
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
     val labelColor = if (isEnabled) colors.textSecondary else colors.textDisabled
     val fieldTextStyle = valueTextStyle ?: if (isCompact) typography.bodySmall else typography.body
@@ -156,7 +157,7 @@ fun AppTextField(
                             )
                             innerField()
                         }
-                        if (isCompact && errorText != null) BasicText(
+                        if (!errorBelow && errorText != null) BasicText(
                             text = errorText,
                             style = typography.caption.copy(color = colors.error),
                         )
@@ -165,7 +166,7 @@ fun AppTextField(
                 }
             },
         )
-        if (errorText != null && !isCompact) {
+        if (errorText != null && errorBelow) {
             BasicText(
                 text = errorText,
                 modifier = Modifier.padding(horizontal = dimensions.spacing.medium),

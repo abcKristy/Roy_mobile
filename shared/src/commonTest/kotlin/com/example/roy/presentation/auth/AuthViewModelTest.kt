@@ -74,7 +74,7 @@ class AuthViewModelTest {
             val session = SessionCoordinator(repository, SessionTestStore())
             session.restore()
             val model = AuthViewModel(AuthMode.Login, session, ValidateAuthInput())
-            model.handleEvent(AuthViewEvent.OnPhoneChanged("+123"))
+            model.handleEvent(AuthViewEvent.OnPhoneChanged("+79991234567"))
             model.handleEvent(AuthViewEvent.OnSubmit("fixture"))
             model.handleEvent(AuthViewEvent.OnSubmit("fixture"))
             runCurrent()

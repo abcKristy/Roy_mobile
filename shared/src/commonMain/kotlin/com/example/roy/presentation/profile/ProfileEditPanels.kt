@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -136,7 +137,7 @@ internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (
 internal fun ProfileEditorPhoneField(viewState: ProfileViewState) {
     val user = viewState.user ?: return
     AppTextField(
-        value = user.phone,
+        value = MobilePhoneNumber.display(user.phone),
         label = stringResource(Res.string.profile_editor_phone_label),
         onValueChange = {},
         modifier = Modifier.fillMaxWidth(),

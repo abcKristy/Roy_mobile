@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.presentation.components.fields.AppTextField
 
 @Composable
@@ -23,7 +24,7 @@ internal fun PhoneField(
     contentDescription: String = label,
     errorText: String?,
     isEnabled: Boolean,
-    onValueChange: (String) -> Unit,
+    onValueChange: (String?) -> Unit,
     onImeNext: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequest: Int = 0,
@@ -32,8 +33,10 @@ internal fun PhoneField(
     labelTextStyle: TextStyle? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
-    var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
-    val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
+    val suffix = value.takeIf { it.startsWith(MobilePhoneNumber.Prefix) }
+        ?.removePrefix(MobilePhoneNumber.Prefix).orEmpty()
+    var editorValue by remember { mutableStateOf(TextFieldValue(suffix)) }
+    val displayed = if (editorValue.text == suffix) editorValue else TextFieldValue(suffix)
     LaunchedEffect(focusRequest) {
         if (focusRequest != 0 && isEnabled) focusRequester.requestFocus()
     }
@@ -41,13 +44,15 @@ internal fun PhoneField(
         value = displayed, label = label, contentDescription = contentDescription,
         onValueChange = { edited ->
             val normalized = normalizePhoneInput(edited, displayed)
-            editorValue = normalized
-            if (normalized.text != value) onValueChange(normalized.text)
+            if (normalized != null) editorValue = normalized
+            if (edited.text != displayed.text) {
+                onValueChange(normalized?.let { MobilePhoneNumber.Prefix + it.text })
+            }
         },
         modifier = modifier.focusRequester(focusRequester),
-        errorText = errorText, isEnabled = isEnabled, placeholder = "+7",
+        errorText = errorText, isEnabled = isEnabled, errorBelow = true,
         isCompact = isCompact, valueTextStyle = valueTextStyle, labelTextStyle = labelTextStyle,
-        visualTransformation = PhoneNumberVisualTransformation,
+        visualTransformation = PhoneSuffixVisualTransformation,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         onImeAction = { onImeNext() },
     )
