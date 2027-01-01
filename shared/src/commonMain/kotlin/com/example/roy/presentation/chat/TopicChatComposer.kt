@@ -107,16 +107,17 @@ internal fun TopicChatComposer(
             BasicTextField(
                 value = displayed,
                 onValueChange = { updated ->
-                    if (updated.text.canReplaceInput(state.text, 4096)) {
+                    val textChanged = updated.text != state.text
+                    if ((!textChanged || !state.isSending) && updated.text.canReplaceInput(state.text, 4096)) {
                         editorValue = updated
-                        if (updated.text != state.text) eventHandler(TopicChatViewEvent.OnComposerEdited(updated.text))
+                        if (textChanged) eventHandler(TopicChatViewEvent.OnComposerEdited(updated.text))
                     }
                 },
                 modifier = Modifier.weight(1f).heightIn(min = dimensions.minimumTouchTarget)
                     .padding(horizontal = spacing.medium, vertical = spacing.compact)
                     .semantics { contentDescription = label },
                 enabled = isEnabled,
-                readOnly = state.isSending || isReadOnly,
+                readOnly = isReadOnly,
                 textStyle = typography.body.copy(color = colors.textPrimary),
                 cursorBrush = SolidColor(colors.accent),
                 maxLines = if (LocalDensity.current.fontScale >= 1.5f) 2 else 4,
