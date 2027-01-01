@@ -2,12 +2,15 @@ package com.example.roy.presentation.chat
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
@@ -16,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.theme.AppTheme
@@ -55,15 +60,32 @@ internal fun TopicChatMessageCard(
     val colors = AppTheme.colors
     val spacing = AppTheme.dimensions.spacing
     if (message.type != "text") {
+        val label = stringResource(chatSystemMessageLabel(message.systemKind))
+        val proposalId = message.systemProposalId
+        val openProposal = if (proposalId != null && onOpenMeeting != null) {
+            { onOpenMeeting(proposalId) }
+        } else null
+        val isInlineProposalLink = message.systemKind == "meeting_proposed" || message.systemKind == "meeting_closed"
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
-            BasicText(
-                stringResource(chatSystemMessageLabel(message.systemKind)),
-                style = typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center),
-            )
+            if (isInlineProposalLink && openProposal != null) {
+                Box(
+                    modifier = Modifier.heightIn(min = AppTheme.dimensions.minimumTouchTarget)
+                        .clickable(role = Role.Button, onClick = openProposal).padding(horizontal = spacing.small),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(label, style = typography.bodySmall.copy(
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                        textDecoration = TextDecoration.Underline,
+                    ))
+                }
+            } else {
+                BasicText(label, style = typography.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center))
+            }
             if (message.systemKind == "meeting_booking_cancelled") {
                 meetingCancelReasonResource(message.systemReason)?.let { reason ->
                     BasicText(
@@ -73,11 +95,10 @@ internal fun TopicChatMessageCard(
                 }
             }
             MessageTime(message)
-            val proposalId = message.systemProposalId
-            if (proposalId != null && onOpenMeeting != null) {
+            if (!isInlineProposalLink && openProposal != null) {
                 TertiaryButton(
                     label = stringResource(Res.string.meetings_detail),
-                    onClick = { onOpenMeeting(proposalId) },
+                    onClick = openProposal,
                 )
             }
         }
