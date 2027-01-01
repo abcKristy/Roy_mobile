@@ -71,7 +71,7 @@ import roy.shared.generated.resources.create_point_publishing
 import roy.shared.generated.resources.create_point_creation_failed
 import roy.shared.generated.resources.create_point_retry_creation
 import roy.shared.generated.resources.create_point_previous
-import roy.shared.generated.resources.create_point_own_topic
+import roy.shared.generated.resources.point_own_topic
 import roy.shared.generated.resources.create_point_title
 import roy.shared.generated.resources.create_point_topic
 import roy.shared.generated.resources.create_point_topic_invalid
@@ -191,7 +191,7 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
         title = stringResource(Res.string.create_point_title),
         searchTopics = stringResource(Res.string.create_point_search_topics),
         noTopics = stringResource(Res.string.create_point_no_topics),
-        ownTopic = stringResource(Res.string.create_point_own_topic),
+        ownTopic = stringResource(Res.string.point_own_topic),
         changeTopic = stringResource(Res.string.create_point_change_topic),
         reviewTitle = stringResource(Res.string.create_point_review_title),
         reviewSubtitle = stringResource(Res.string.create_point_review_subtitle),

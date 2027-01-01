@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="create_point_title">Выберите тему</string>
-    <string name="create_point_own_topic">Своя тема</string>
+    <string name="point_own_topic">Своя тема</string>
     <string name="create_point_search_topics">Поиск тем</string>
     <string name="create_point_no_topics">Темы не найдены. Измените запрос или добавьте свою тему.</string>
     <string name="create_point_add_topic">Добавить тему</string>

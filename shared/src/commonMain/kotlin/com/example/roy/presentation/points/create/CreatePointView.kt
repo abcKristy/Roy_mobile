@@ -65,6 +65,7 @@ import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
+import com.example.roy.presentation.core.pointTopicChoices
 import com.example.roy.presentation.theme.AppTheme
 
 internal data class CreatePointText(
@@ -288,11 +289,9 @@ private fun TopicOptions(
             eventHandler(CreatePointViewEvent.OnSearchTopics(it))
         }
         val matching = if (state.isLoadingPresets || state.hasPresetError) emptyList() else {
-            state.presets.filter {
-                it.key != OTHER_TOPIC_KEY && it.label.contains(state.topicQuery.trim(), ignoreCase = true)
-            }
+            state.presets.filter { it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
         }
-        val topics = listOf(OTHER_TOPIC_KEY to text.ownTopic) + matching.map { it.key to it.label }
+        val topics = pointTopicChoices(matching, text.ownTopic)
         Column(
             Modifier.fillMaxWidth().selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
@@ -323,7 +322,7 @@ private fun TopicOptions(
                 CreatePointError(text.presetsFailure)
                 SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
             }
-            matching.isEmpty() -> CreatePointBody(text.noTopics)
+            topics.size == 1 -> CreatePointBody(text.noTopics)
         }
         text.topicError?.let { CreatePointError(it) }
     }
