@@ -17,8 +17,9 @@
     <string name="map_close">Закрыть</string>
     <string name="map_reset_filter">Сбросить фильтр</string>
     <string name="map_retry">Повторить</string>
-    <string name="map_people">Участников: %1$d</string>
-    <string name="map_location_title">Локация</string>
+    <string name="map_people_one">%1$d участник</string>
+    <string name="map_people_few">%1$d участника</string>
+    <string name="map_people_many">%1$d участников</string>
     <string name="map_summary_title">Рядом на карте</string>
     <string name="map_summary_count">Точек в области: %1$d</string>
     <string name="map_nearby_count_one">Поблизости есть %1$d встреча</string>

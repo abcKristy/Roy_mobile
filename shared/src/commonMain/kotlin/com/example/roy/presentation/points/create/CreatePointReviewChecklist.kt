@@ -40,6 +40,7 @@ import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
+import com.example.roy.presentation.core.topicPictogram
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res

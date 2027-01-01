@@ -42,7 +42,7 @@ internal fun MapCameraControls(
 }
 
 @Composable
-private fun MapCameraButton(image: DrawableResource, label: String, isEnabled: Boolean, onClick: () -> Unit) {
+internal fun MapCameraButton(image: DrawableResource, label: String, isEnabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier.size(AppTheme.dimensions.minimumTouchTarget).clip(CircleShape)
             .background(AppTheme.colors.surfaceElevated)

@@ -82,6 +82,7 @@ internal class MapLibreSurface(
         onMapTapped: (Position) -> Unit,
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier,
+        selectedPointOverlay: (@Composable () -> Unit)?,
     ) {
         var useEmptyStyle by remember(styleUrl) { mutableStateOf(false) }
         val colors = AppTheme.colors
@@ -147,7 +148,7 @@ internal class MapLibreSurface(
                     SymbolLayer(
                         id = "point-${marker.pointId}",
                         source = source,
-                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, 55.4654.dp) else DpSize(38.dp, 48.dp)),
+                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, SelectedMapPinHeight) else DpSize(38.dp, 48.dp)),
                         iconAnchor = const(SymbolAnchor.Bottom),
                         iconAllowOverlap = const(true),
                         iconIgnorePlacement = const(true),
@@ -238,6 +239,16 @@ internal class MapLibreSurface(
                             onClick { onPinSelected(marker.pointId); true }
                         })
                 }
+            }
+            val selected = state.markers.firstOrNull { it.pointId == state.selectedPointId }
+            if (selected != null && selectedPointOverlay != null) {
+                AnchoredPointPreview(
+                    modifier = Modifier.matchParentSize(),
+                    projectPoint = {
+                        if (map.viewport == null) null else map.screenLocationFromPosition(selected.position.toLibrePosition())
+                    },
+                    content = selectedPointOverlay,
+                )
             }
         }
     }

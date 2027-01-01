@@ -2,7 +2,7 @@ package com.example.roy.presentation.map
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.location.DeviceLocationResult
 import com.example.roy.domain.map.BoundingBox
@@ -165,8 +166,9 @@ private object PreviewMapSurface : MapSurface {
         onMapTapped: (Position) -> Unit,
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier,
+        selectedPointOverlay: (@Composable () -> Unit)?,
     ) {
-        Box(modifier.background(AppTheme.colors.background), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(modifier.background(AppTheme.colors.background), contentAlignment = Alignment.Center) {
             Row(
                 Modifier.padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -181,6 +183,10 @@ private object PreviewMapSurface : MapSurface {
                     )
                 }
                 if (state.devicePosition != null) MapDeviceMarker()
+            }
+            if (selectedPointOverlay != null) {
+                val anchor = DpOffset(maxWidth / 2, maxHeight / 2 + SelectedMapPinHeight / 2)
+                AnchoredPointPreview(Modifier.matchParentSize(), projectPoint = { anchor }, content = selectedPointOverlay)
             }
         }
     }
