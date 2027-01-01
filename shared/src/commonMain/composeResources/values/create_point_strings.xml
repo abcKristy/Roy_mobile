@@ -31,7 +31,6 @@
     <string name="create_point_edit_address">Изменить адрес</string>
     <string name="create_point_confirm_address">Сохранить адрес</string>
     <string name="create_point_address_invalid">Укажите адрес.</string>
-    <string name="create_point_character_count">Символов: %1$d</string>
     <string name="create_point_quota">Лимит создания точек</string>
     <string name="create_point_week_quota">За 7 дней: %1$d из %2$d</string>
     <string name="create_point_month_quota">За 30 дней: %1$d из %2$d</string>

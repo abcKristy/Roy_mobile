@@ -10,20 +10,23 @@ import kotlin.time.Instant
 @Preview(name = "Поиск — результаты, светлая тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun ChatSearchLightPreview() {
-    AppPreviewSurface(darkTheme = false) { ChatSearchSheet(searchPreviewState(), "self", {}) }
+    AppPreviewSurface(darkTheme = false) { TopicChatView(TopicChatViewState(search = searchPreviewState(), isLoading = false)) {} }
 }
 
 @Preview(name = "Поиск — результаты, тёмная тема", widthDp = 412, heightDp = 915)
 @Composable
 private fun ChatSearchDarkPreview() {
-    AppPreviewSurface(darkTheme = true) { ChatSearchSheet(searchPreviewState(), "self", {}) }
+    AppPreviewSurface(darkTheme = true) { TopicChatView(TopicChatViewState(search = searchPreviewState(), isLoading = false)) {} }
 }
 
 @Preview(name = "Поиск — компактный, крупный шрифт", widthDp = 320, heightDp = 480, fontScale = 2f)
 @Composable
 private fun ChatSearchCompactPreview() {
     AppPreviewSurface(darkTheme = false) {
-        ChatSearchSheet(TopicChatSearch(query = "встреча", hasSearched = true, issue = TopicChatIssue.Network), "self", {})
+        TopicChatView(TopicChatViewState(
+            search = TopicChatSearch(query = "встреча", hasSearched = true, issue = TopicChatIssue.Network),
+            isLoading = false,
+        )) {}
     }
 }
 
@@ -38,3 +41,22 @@ private fun searchPreviewState() = TopicChatSearch(
     hasSearched = true,
     nextCursor = "next",
 )
+
+@Preview(name = "Поиск — запрос выполняется, светлая тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun ChatSearchPendingLightPreview() {
+    AppPreviewSurface(darkTheme = false) {
+        TopicChatView(TopicChatViewState(search = TopicChatSearch(query = "вход", isLoading = true))) {}
+    }
+}
+
+@Preview(name = "Поиск — ошибка следующей страницы, тёмная тема", widthDp = 412, heightDp = 915)
+@Composable
+private fun ChatSearchPageErrorDarkPreview() {
+    AppPreviewSurface(darkTheme = true) {
+        TopicChatView(TopicChatViewState(
+            search = searchPreviewState().copy(issue = TopicChatIssue.Network),
+            isLoading = false,
+        )) {}
+    }
+}

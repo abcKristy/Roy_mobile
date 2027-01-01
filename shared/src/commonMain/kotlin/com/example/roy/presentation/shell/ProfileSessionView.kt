@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.presentation.components.DestructiveButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -30,15 +31,12 @@ internal fun ProfileSessionView(
     val colors = AppTheme.colors
     val spacing = AppTheme.dimensions.spacing
     Column(
-        Modifier.fillMaxWidth().padding(spacing.comfortable),
+        Modifier.fillMaxWidth().padding(horizontal = spacing.comfortable)
+            .padding(top = spacing.medium, bottom = spacing.comfortable),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
-        BasicText(
-            stringResource(Res.string.tab_profile),
-            Modifier.semantics { heading() },
-            style = AppTheme.typography.headingMedium.copy(color = colors.textPrimary),
-        )
+        AppScreenHeader(title = stringResource(Res.string.tab_profile))
         DestructiveButton(
             label = stringResource(Res.string.auth_logout),
             isEnabled = !status.isLoggingOut,

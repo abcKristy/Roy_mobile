@@ -28,6 +28,8 @@ import com.example.roy.presentation.map.MapMarker
 import com.example.roy.presentation.map.MapRenderStatus
 import com.example.roy.presentation.map.MapSurface
 import com.example.roy.presentation.map.MapSurfaceState
+import com.example.roy.presentation.components.feedback.LoadingMode
+import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
 
 /** Location context only: panning/zooming never selects, edits or joins a point. */
@@ -73,8 +75,14 @@ internal fun PointLocationPreview(
         }
         val status = when {
             surface == null || renderStatus == MapRenderStatus.Failed -> unavailableText
-            renderStatus == MapRenderStatus.Loading -> loadingText
             else -> null
+        }
+        if (surface != null && renderStatus == MapRenderStatus.Loading) {
+            LoadingState(
+                mode = LoadingMode.Inline,
+                contentDescription = loadingText,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
         }
         status?.let {
             BasicText(

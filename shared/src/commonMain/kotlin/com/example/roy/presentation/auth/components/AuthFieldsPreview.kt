@@ -97,7 +97,6 @@ private fun AuthFieldsPreviewContent() {
             isLoading = false,
             isEnabled = true,
             policyLabel = "Политика конфиденциальности",
-            loadingLabel = "Загружаем политику",
             retryLabel = "Политика недоступна. Повторить",
             onOpen = {},
             onRetry = {},
@@ -108,5 +107,40 @@ private fun AuthFieldsPreviewContent() {
             isSubmitting = true,
             onSubmit = {},
         )
+    }
+}
+
+@Preview(name = "Password states light")
+@Composable
+internal fun PasswordStatesLightPreview() = PasswordStatesPreviewContent(dark = false)
+
+@Preview(name = "Password states dark")
+@Composable
+internal fun PasswordStatesDarkPreview() = PasswordStatesPreviewContent(dark = true)
+
+@Composable
+private fun PasswordStatesPreviewContent(dark: Boolean) {
+    AppTheme(darkTheme = dark) {
+        Column(
+            Modifier.background(AppTheme.colors.background).padding(AppTheme.dimensions.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
+        ) {
+            listOf("", "demo-password", "0123456789abcdef").forEach { sample ->
+                PasswordField(
+                    value = sample, label = "Password", errorText = null, isEnabled = true,
+                    imeAction = ImeAction.Done, onValueChange = {}, onImeAction = {},
+                    placeholder = "Enter password", isCompact = true,
+                )
+            }
+            PasswordField(
+                value = "demo-password", label = "Password", errorText = null, isEnabled = true,
+                imeAction = ImeAction.Done, onValueChange = {}, onImeAction = {}, isVisible = true,
+                isCompact = true,
+            )
+            PasswordField(
+                value = "demo-password", label = "Password", errorText = null, isEnabled = false,
+                imeAction = ImeAction.Done, onValueChange = {}, onImeAction = {}, isCompact = true,
+            )
+        }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,9 +78,14 @@ import com.example.roy.domain.profile.ProfileRepository
 import com.example.roy.domain.notifications.NotificationRepository
 import com.example.roy.domain.notifications.NotificationTarget
 import com.example.roy.domain.notifications.PushPermission
+import com.example.roy.presentation.notifications.NotificationEvent
 import com.example.roy.presentation.notifications.NotificationMode
 import com.example.roy.presentation.notifications.NotificationScreen
 import com.example.roy.presentation.notifications.NotificationViewModel
+import com.example.roy.presentation.profile.ProfilePage
+import com.example.roy.presentation.profile.ProfileSettingsSection
+import com.example.roy.presentation.profile.ProfileViewEvent
+import com.example.roy.presentation.about.AboutScreen
 import com.example.roy.presentation.profile.ProfileScreen
 import com.example.roy.presentation.profile.ProfileViewModel
 import com.example.roy.push.PushRuntime
@@ -136,8 +142,9 @@ internal fun AppRootScreen(
     legalDocuments: LegalDocumentLoader,
     nearbyMeetings: NearbyMeetingRepository,
     guestProfile: (@Composable () -> Unit)? = null,
+    appVersion: String? = null,
 ) {
-    if (OnboardingGate()) return
+    if (OnboardingGate(location = location, pushRuntime = pushRuntime)) return
     val owner = remember {
         object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()
@@ -166,6 +173,17 @@ internal fun AppRootScreen(
     val profileModel = activeChatScope?.let { scopeId ->
         viewModel(viewModelStoreOwner = chatsOwner) {
             ProfileViewModel(scopeId, session, profiles, connectivity, location = location) { registration?.logout(scopeId) ?: session.logout(scopeId) }
+        }
+    }
+    val appLifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(appLifecycle, activeChatScope, notificationModel) {
+        val scopeId = activeChatScope ?: return@LaunchedEffect
+        appLifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            chatRealtime.events(scopeId).collect { event ->
+                if (event == ChatRealtimeEvent.NotificationsChanged || event == ChatRealtimeEvent.Resync) {
+                    notificationModel?.handleEvent(NotificationEvent.OnInvalidated)
+                }
+            }
         }
     }
     val latestNotificationModel by rememberUpdatedState(notificationModel)
@@ -326,6 +344,9 @@ internal fun AppRootScreen(
             is AppRootViewAction.OpenTab -> {
                 val current = navController.currentDestination
                 if (!isProfileAuthConfirmationVisible &&
+                    current?.hasRoute<AppRoute.Settings>() != true &&
+                    current?.hasRoute<AppRoute.SettingsSection>() != true &&
+                    current?.hasRoute<AppRoute.About>() != true &&
                     current?.hasRoute<AppRoute.LegalDocument>() != true &&
                     current?.hasRoute<AppRoute.ProtectedAuth>() != true &&
                     current?.hasRoute<AppRoute.ProtectedTarget>() != true &&
@@ -338,13 +359,48 @@ internal fun AppRootScreen(
         }
     }
 
+    @Composable
+    fun ProfileDestination(page: ProfilePage) {
+        val model = profileModel
+        val notificationState = notificationModel?.viewState?.collectAsStateWithLifecycle()?.value
+        LifecycleResumeEffect(notificationModel, page) {
+            if (page == ProfilePage.Overview) notificationModel?.handleEvent(NotificationEvent.OnUnreadRefresh)
+            onPauseOrDispose { }
+        }
+        if (model == null) {
+            LaunchedEffect(Unit) { navController.popBackStack(AppRoute.Profile, false) }
+        } else ProfileScreen(
+            model = model,
+            unreadNotificationCount = notificationState?.unreadCount,
+            page = page,
+            onBack = { navController.popBackStack() },
+            onOpenSettings = { navController.navigate(AppRoute.Settings) { launchSingleTop = true } },
+            onOpenSection = { navController.navigate(AppRoute.SettingsSection(it.name)) { launchSingleTop = true } },
+            onOpenAbout = { navController.navigate(AppRoute.About) { launchSingleTop = true } },
+            onOpenPolicy = { url, version -> navController.navigate(AppRoute.LegalDocument(url, version)) },
+            onOpenNotifications = { navController.navigate(AppRoute.Notifications()) },
+            onOpenNotificationSettings = { navController.navigate(AppRoute.Notifications(settings = true)) },
+        )
+    }
+    LaunchedEffect(backStackEntry, profileModel) {
+        val destination = backStackEntry?.destination ?: return@LaunchedEffect
+        if (!destination.hasRoute<AppRoute.Profile>() && !destination.hasRoute<AppRoute.Settings>() &&
+            !destination.hasRoute<AppRoute.SettingsSection>() && !destination.hasRoute<AppRoute.About>() &&
+            !destination.hasRoute<AppRoute.LegalDocument>() && !destination.hasRoute<AppRoute.Notifications>()) {
+            profileModel?.handleEvent(ProfileViewEvent.OnScreenClosed)
+        }
+    }
     AppShellLayout(
         snackbar = snackbar,
+        isSnackbarAtTop = backStackEntry?.destination?.hasRoute<AppRoute.Map>() == true,
         tabs = {
             val destination = backStackEntry?.destination
             val isGuestProfileVisible = sessionStatus == SessionStatus.Guest &&
                 destination?.hasRoute<AppRoute.Profile>() == true
             if (!isProfileAuthConfirmationVisible && !isGuestProfileVisible &&
+                destination?.hasRoute<AppRoute.Settings>() != true &&
+                destination?.hasRoute<AppRoute.SettingsSection>() != true &&
+                destination?.hasRoute<AppRoute.About>() != true &&
                 destination?.hasRoute<AppRoute.LegalDocument>() != true &&
                 destination?.hasRoute<AppRoute.ProtectedAuth>() != true &&
                 destination?.hasRoute<AppRoute.ProtectedTarget>() != true &&
@@ -399,16 +455,31 @@ internal fun AppRootScreen(
                                 navController.openTab(MainTab.Map)
                             },
                         )
-                        profileModel != null -> ProfileScreen(
-                            profileModel,
-                            onOpenPolicy = { url, version ->
-                                navController.navigate(AppRoute.LegalDocument(url, version)) { launchSingleTop = true }
-                            },
-                            onOpenNotifications = { navController.navigate(AppRoute.Notifications()) },
-                            onOpenNotificationSettings = { navController.navigate(AppRoute.Notifications(settings = true)) },
-                        )
+                        profileModel != null -> ProfileDestination(ProfilePage.Overview)
                         else -> ProfileSessionView(operations, eventHandler)
                     }
+                },
+                settings = { ProfileDestination(ProfilePage.Settings) },
+                settingsSection = { route ->
+                    val page = ProfilePage.entries.firstOrNull { it.name == route.section } ?: ProfilePage.Settings
+                    ProfileDestination(page)
+                },
+                about = {
+                    val aboutProfile = profileModel?.viewState?.collectAsStateWithLifecycle()?.value
+                    val policy = aboutProfile?.policy
+                    if (profileModel == null) {
+                        LaunchedEffect(Unit) { navController.popBackStack(AppRoute.Profile, false) }
+                    } else
+                    AboutScreen(
+                        appVersion = appVersion,
+                        policy = policy,
+                        onBack = { navController.popBackStack() },
+                        onOpenLegal = { url, version, isTerms ->
+                            navController.navigate(AppRoute.LegalDocument(url, version, isTerms))
+                        },
+                        isPolicyRefreshing = aboutProfile?.isPolicyRefreshing == true,
+                        onRefreshPolicy = { profileModel?.handleEvent(ProfileViewEvent.OnRefreshPolicy) },
+                    )
                 },
                 map = {
                     MapScreen(
@@ -682,22 +753,17 @@ internal fun AppRootScreen(
                     if (notificationModel == null) {
                         LaunchedEffect(sessionStatus) { navController.popBackStack() }
                     } else {
-                        val lifecycle = LocalLifecycleOwner.current.lifecycle
-                        LaunchedEffect(lifecycle, activeChatScope, route.settings) {
-                            val scopeId = activeChatScope ?: return@LaunchedEffect
-                            if (!route.settings) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                                chatRealtime.events(scopeId).collect { event ->
-                                    if (event == ChatRealtimeEvent.NotificationsChanged || event == ChatRealtimeEvent.Resync) {
-                                        notificationModel.invalidateCenter()
-                                    }
-                                }
-                            }
-                        }
                         NotificationScreen(
                             notificationModel,
                             if (route.settings) NotificationMode.Settings else NotificationMode.Center,
                             permission,
-                            onRequestPermission = { pushRuntime?.requestPermission() },
+                            onRequestPermission = {
+                                when (permission) {
+                                    PushPermission.Denied, PushPermission.Allowed -> pushRuntime?.openSettings()
+                                    PushPermission.NotAsked -> pushRuntime?.requestPermission()
+                                    else -> Unit
+                                }
+                            },
                             onBack = { navController.popBackStack() },
                             onOpenTarget = ::openNotification,
                         )

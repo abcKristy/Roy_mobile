@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -26,7 +25,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -37,6 +35,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -126,26 +126,24 @@ private fun MeetingCreationDialogLayout(
                 .verticalScroll(rememberScrollState()).padding(spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.compact),
         ) {
-            Box(Modifier.fillMaxWidth()) {
-                BasicText(
-                    text = title,
-                    modifier = Modifier.padding(top = spacing.extraSmall, end = spacing.large).semantics { heading() },
-                    style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-                )
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = spacing.medium, y = -spacing.medium)
-                        .size(dimensions.minimumTouchTarget)
-                        .clickable(enabled = !isBusy, role = Role.Button, onClick = onDismiss)
-                        .semantics { contentDescription = dismissLabel },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Canvas(Modifier.size(dimensions.iconSize)) {
-                        val inset = size.width / 4
-                        drawLine(iconColor, Offset(inset, inset), Offset(size.width - inset, size.height - inset), 2.dp.toPx())
-                        drawLine(iconColor, Offset(size.width - inset, inset), Offset(inset, size.height - inset), 2.dp.toPx())
+            AppScreenHeader(
+                title = title,
+                format = AppHeaderFormat.Dialog,
+                actions = {
+                    Box(
+                        modifier = Modifier.size(dimensions.minimumTouchTarget)
+                            .clickable(enabled = !isBusy, role = Role.Button, onClick = onDismiss)
+                            .semantics { contentDescription = dismissLabel },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Canvas(Modifier.size(dimensions.iconSize)) {
+                            val inset = size.width / 4
+                            drawLine(iconColor, Offset(inset, inset), Offset(size.width - inset, size.height - inset), 2.dp.toPx())
+                            drawLine(iconColor, Offset(size.width - inset, inset), Offset(inset, size.height - inset), 2.dp.toPx())
+                        }
                     }
-                }
-            }
+                },
+            )
             content()
         }
     }

@@ -55,6 +55,7 @@ internal class CreatePointViewModel(
     private var attempt: CreatePointAttempt? = null
     private var hasAcceptedLastSlot = false
     private var hasReportedSessionExpiry = false
+    private var hasInteractedWithAddress = false
 
     init {
         loadPresets()
@@ -156,7 +157,17 @@ internal class CreatePointViewModel(
         viewModelScope.launch {
             when (val result = useCase.getAddress(position)) {
                 is AuthResult.Success -> updateForm {
+                    if (it.draft.position != position) return@updateForm it
+                    val address = result.value
+                    val canApply = address != null && !hasInteractedWithAddress &&
+                        it.draft.address.isEmpty() && it.draft.addressSource == null &&
+                        it.dialog !is CreatePointDialog.Address && !it.isSubmitting &&
+                        !it.isCreated && !it.hasUncertainAttempt
                     it.copy(
+                        draft = if (canApply) it.draft.copy(
+                            address = requireNotNull(address),
+                            addressSource = PointAddressSource.Provider,
+                        ) else it.draft,
                         suggestion = result.value,
                         suggestionStatus = if (result.value == null) AddressSuggestionStatus.None
                             else AddressSuggestionStatus.Found,
@@ -184,10 +195,12 @@ internal class CreatePointViewModel(
 
     private fun onAcceptSuggestion() {
         val suggestion = viewState.value.suggestion ?: return
+        hasInteractedWithAddress = true
         editDraft(CreatePointField.Address) { copy(address = suggestion, addressSource = PointAddressSource.Provider) }
     }
 
     private fun openAddressEditor() {
+        hasInteractedWithAddress = true
         val state = viewState.value
         val initial = state.draft.address.ifBlank { state.suggestion.orEmpty() }
         updateForm { it.copy(dialog = CreatePointDialog.Address(initial)) }

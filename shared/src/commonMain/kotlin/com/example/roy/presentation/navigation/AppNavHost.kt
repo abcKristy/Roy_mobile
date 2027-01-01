@@ -57,6 +57,9 @@ internal fun AppNavHost(
     navController: NavHostController,
     legalDocuments: LegalDocumentLoader,
     profile: @Composable () -> Unit,
+    settings: @Composable () -> Unit,
+    settingsSection: @Composable (AppRoute.SettingsSection) -> Unit,
+    about: @Composable () -> Unit,
     map: @Composable () -> Unit,
     mapFilters: @Composable () -> Unit,
     pointDetails: @Composable (AppRoute.PointDetails) -> Unit,
@@ -121,6 +124,9 @@ internal fun AppNavHost(
             }
         }
         composable<AppRoute.Profile> { latestProfile() }
+        composable<AppRoute.Settings> { settings() }
+        composable<AppRoute.SettingsSection> { settingsSection(it.toRoute<AppRoute.SettingsSection>()) }
+        composable<AppRoute.About> { about() }
         composable<AppRoute.Chats> { latestChats() }
         composable<AppRoute.Notifications> { latestNotifications(it.toRoute<AppRoute.Notifications>()) }
     }

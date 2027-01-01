@@ -4,7 +4,6 @@ import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.content.Intent
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +17,7 @@ class MainActivity : ComponentActivity() {
     private val meetingTargetFlow = meetingTargets.receiveAsFlow()
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         PushNotificationRuntime.refreshPermission()
+        PushNotificationRuntime.runtime.completePermissionRequest()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,13 +43,13 @@ class MainActivity : ComponentActivity() {
 
     private fun requestPushPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
-            (PushNotificationRuntime.runtime.authorization.value == com.example.roy.push.PushAuthorization.NotAsked ||
-                shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+            PushNotificationRuntime.runtime.authorization.value == com.example.roy.push.PushAuthorization.NotAsked
         ) {
             PushNotificationRuntime.markRequested()
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            PushNotificationRuntime.refreshPermission()
+            PushNotificationRuntime.runtime.completePermissionRequest()
         }
     }
 

@@ -25,12 +25,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.roy.domain.chat.ChatMessage
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
-import com.example.roy.presentation.components.feedback.LoadingMode
-import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.chat_history_loading
 import roy.shared.generated.resources.chat_history_more
 
 @Composable
@@ -98,10 +95,7 @@ internal fun ChatHistoryList(
             item(key = "older-page") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
-                        viewState.isLoadingOlder -> LoadingState(
-                            LoadingMode.Inline, stringResource(Res.string.chat_history_loading),
-                        )
-                        viewState.olderIssue != null -> ErrorState(
+                        viewState.olderIssue != null && !viewState.isLoadingOlder -> ErrorState(
                             safeMessage = stringResource(viewState.olderIssue.stringResource),
                             isRetryEnabled = viewState.canInteract,
                             onRetry = { eventHandler(TopicChatViewEvent.OnLoadOlder) },
@@ -109,7 +103,7 @@ internal fun ChatHistoryList(
                         else -> SecondaryButton(
                             text = stringResource(Res.string.chat_history_more),
                             onClick = { eventHandler(TopicChatViewEvent.OnLoadOlder) },
-                            isEnabled = viewState.canInteract,
+                            isEnabled = viewState.canInteract && !viewState.isLoadingOlder,
                         )
                     }
                 }

@@ -47,3 +47,27 @@ private fun LegalPreviewContent(section: LegalSection, dark: Boolean) {
         )
     }
 }
+
+@Preview(name = "Long privacy light")
+@Composable
+internal fun LegalLongPrivacyLightPreview() = LegalLongContentPreview(false)
+
+@Preview(name = "Long privacy dark", fontScale = 2f)
+@Composable
+internal fun LegalLongPrivacyDarkPreview() = LegalLongContentPreview(true)
+
+@Composable
+private fun LegalLongContentPreview(dark: Boolean) {
+    AppTheme(darkTheme = dark) {
+        LegalView(
+            viewState = LegalViewState(
+                section = LegalSection.Privacy,
+                publishedVersion = "preview",
+                isPublishedAvailable = true,
+                document = List(40) { "## Раздел ${it + 1}\n\nТекст политики доступен для чтения и выделения." }.joinToString("\n\n"),
+            ),
+            copy = legalCopy(LegalSection.Privacy, "preview"),
+            eventHandler = {},
+        )
+    }
+}

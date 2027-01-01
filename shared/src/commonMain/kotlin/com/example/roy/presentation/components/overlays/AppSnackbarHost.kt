@@ -89,7 +89,11 @@ class AppSnackbarHostState {
 }
 
 @Composable
-fun AppSnackbarHost(state: AppSnackbarHostState, modifier: Modifier = Modifier) {
+fun AppSnackbarHost(
+    state: AppSnackbarHostState,
+    modifier: Modifier = Modifier,
+    isOpaque: Boolean = false,
+) {
     val current by state.messages.collectAsState(initial = null)
     val message = current ?: return
     val accessibility = LocalAccessibilityManager.current
@@ -115,7 +119,7 @@ fun AppSnackbarHost(state: AppSnackbarHostState, modifier: Modifier = Modifier) 
             .heightIn(min = spacing.space64)
             .offset { IntOffset(drag.roundToInt(), 0) }
             .shadow(spacing.small, shape)
-            .background(colors.glass, shape)
+            .background(if (isOpaque) colors.surfaceElevated else colors.glass, shape)
             .border(1.dp, colors.outline, shape)
             .semantics {
                 liveRegion = LiveRegionMode.Polite

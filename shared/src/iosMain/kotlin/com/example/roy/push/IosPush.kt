@@ -39,10 +39,13 @@ object IosPush {
         installation, "ios", initiallyRegistered = preferences.boolForKey("royPushRegistration"),
         persistRegistration = { preferences.setBool(it, forKey = "royPushRegistration") },
         onAccountChanged = ::updateAccount,
+        openAuthorizationSettings = ::openSettings,
         requestAuthorization = ::requestPermission,
     )
 
-    fun refreshPermission() {
+    fun refreshPermission() = refreshPermission(completesRequest = false)
+
+    private fun refreshPermission(completesRequest: Boolean) {
         center.getNotificationSettingsWithCompletionHandler { settings ->
             val status = when (settings?.authorizationStatus) {
                 UNAuthorizationStatusAuthorized, UNAuthorizationStatusProvisional -> PushAuthorization.Allowed
@@ -50,6 +53,7 @@ object IosPush {
                 else -> PushAuthorization.Denied
             }
             runtime.updateAuthorization(status)
+            if (completesRequest) runtime.completePermissionRequest()
             if (status == PushAuthorization.Allowed) register()
         }
     }
@@ -83,14 +87,20 @@ object IosPush {
     }
 
     private fun requestPermission() {
-        if (runtime.authorization.value == PushAuthorization.Denied) {
-            NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
-                UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
-            }
+        if (runtime.authorization.value != PushAuthorization.NotAsked) {
+            runtime.completePermissionRequest()
             return
         }
         val options = UNAuthorizationOptionAlert or UNAuthorizationOptionBadge or UNAuthorizationOptionSound
-        center.requestAuthorizationWithOptions(options) { _, _ -> refreshPermission() }
+        center.requestAuthorizationWithOptions(options) { _, _ -> refreshPermission(completesRequest = true) }
+    }
+
+    private fun openSettings() {
+        dispatch_async(dispatch_get_main_queue()) {
+            NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
+                UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
+            }
+        }
     }
 
     private fun register() {

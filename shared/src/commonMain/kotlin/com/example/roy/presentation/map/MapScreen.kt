@@ -25,6 +25,7 @@ import roy.shared.generated.resources.map_create_question_body
 import roy.shared.generated.resources.map_create_confirm
 import roy.shared.generated.resources.map_create_cancel
 import roy.shared.generated.resources.map_empty
+import roy.shared.generated.resources.map_filter_empty_title
 import roy.shared.generated.resources.map_link_open_error
 import roy.shared.generated.resources.map_point_gone
 import roy.shared.generated.resources.map_single_pin_label
@@ -46,6 +47,7 @@ internal fun MapScreen(
     val linkFailure = stringResource(Res.string.map_link_open_error)
     val gone = stringResource(Res.string.map_point_gone)
     val empty = stringResource(Res.string.map_empty)
+    val filteredEmpty = stringResource(Res.string.map_filter_empty_title)
     val eventHandler: (MapViewEvent) -> Unit = remember(viewModel) { viewModel::handleEvent }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { eventHandler(MapViewEvent.OnScreenResumed) }
     DisposableEffect(viewModel) {
@@ -82,6 +84,7 @@ internal fun MapScreen(
                 if (!onCreatePoint(action.position)) eventHandler(MapViewEvent.OnCreateNavigationDeclined)
             }
             MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), empty))
+            MapViewAction.ShowFilteredEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), filteredEmpty))
             MapViewAction.PointGone -> snackbar.show(AppSnackbarMessage(nextMessageId(), gone))
         }
     }

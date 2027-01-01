@@ -36,6 +36,54 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
     @Test
+    fun settingsUseNavigationActionsAndBackDiscardsSensitiveDrafts() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            val actions = mutableListOf<ProfileViewAction>()
+            backgroundScope.launch { fixture.model.viewAction.collect { actions += it } }
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsOpened)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Security))
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Security))
+            fixture.model.handleEvent(ProfileViewEvent.OnCurrentPasswordChanged("current-secret"))
+            fixture.model.handleEvent(ProfileViewEvent.OnNewPasswordChanged("new-secret"))
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
+            runCurrent()
+            assertEquals(listOf(ProfileViewAction.OpenSettings,
+                ProfileViewAction.OpenSection(ProfileSettingsSection.Security), ProfileViewAction.GoBack), actions)
+            assertEquals("", fixture.model.viewState.value.currentPassword)
+            assertEquals("", fixture.model.viewState.value.newPassword)
+            assertEquals(null, fixture.model.viewState.value.editor)
+        } finally { Dispatchers.resetMain() }
+    }
+
+    @Test
+    fun pendingAvatarPickerBlocksBackAndKeepsDraftUntilCancelled() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            val actions = mutableListOf<ProfileViewAction>()
+            backgroundScope.launch { fixture.model.viewAction.collect { actions += it } }
+            fixture.model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Identity))
+            fixture.model.handleEvent(ProfileViewEvent.OnNameChanged("Unsaved name"))
+            fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
+            runCurrent()
+            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenImagePicker), actions)
+            assertEquals("Unsaved name", fixture.model.viewState.value.nameDraft)
+            fixture.model.handleEvent(ProfileViewEvent.OnAvatarPicked(PickImageResult.Cancelled))
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
+            runCurrent()
+            assertEquals(ProfileViewAction.GoBack, actions.last())
+            assertEquals(fixture.model.viewState.value.user?.displayName, fixture.model.viewState.value.nameDraft)
+        } finally { Dispatchers.resetMain() }
+    }
+
+    @Test
     fun policyMetadataLoadsIndependentlyWhenProfileRequestFails() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
@@ -196,6 +244,35 @@ class ProfileViewModelTest {
             assertEquals("", model.viewState.value.currentPassword)
             assertEquals("", model.viewState.value.newPassword)
             assertEquals(user, model.viewState.value.user)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun profileBellAndNotificationSettingsKeepSeparateNavigationActions() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val fixture = Fixture.create()
+            val actions = mutableListOf<ProfileViewAction>()
+            backgroundScope.launch { fixture.model.viewAction.collect { actions += it } }
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Overview))
+            fixture.model.handleEvent(ProfileViewEvent.OnNotificationsRequested)
+            runCurrent()
+            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenNotifications), actions)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsOpened)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnNotificationSettingsRequested)
+            fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
+            runCurrent()
+            assertEquals(listOf(
+                ProfileViewAction.OpenNotifications,
+                ProfileViewAction.OpenSettings,
+                ProfileViewAction.OpenSection(ProfileSettingsSection.Notifications),
+                ProfileViewAction.OpenNotificationSettings,
+                ProfileViewAction.GoBack,
+            ), actions)
         } finally {
             Dispatchers.resetMain()
         }

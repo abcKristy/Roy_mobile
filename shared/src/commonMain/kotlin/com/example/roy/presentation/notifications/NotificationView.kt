@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationChannel
 import com.example.roy.domain.notifications.PushPermission
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -51,7 +52,11 @@ internal fun NotificationView(
     val spacing = AppTheme.dimensions.spacing
     Box(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable)
-            .padding(top = if (viewState.isSettingsSaved) spacing.extraLarge else spacing.space40)) {
+            .padding(top = spacing.medium)) {
+            ScreenBackButton(
+                onClick = { eventHandler(NotificationEvent.OnBack) },
+                contentDescription = stringResource(Res.string.notifications_back),
+            )
             if (viewState.isSettingsSaved) {
                 NotificationSavedContent(Modifier.weight(1f))
                 NotificationSettingsAction(
@@ -68,10 +73,8 @@ internal fun NotificationView(
                 ) {
                     item(key = "heading") {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                            BasicText(
-                                stringResource(Res.string.notification_settings_title),
-                                Modifier.semantics { heading() },
-                                style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary),
+                            AppScreenHeader(
+                                title = stringResource(Res.string.notification_settings_title),
                             )
                             BasicText(
                                 stringResource(Res.string.notification_settings_hint),
@@ -140,11 +143,6 @@ internal fun NotificationView(
                 )
             }
         }
-        ScreenBackButton(
-            onClick = { eventHandler(NotificationEvent.OnBack) },
-            contentDescription = stringResource(Res.string.notifications_back),
-            modifier = Modifier.padding(start = spacing.comfortable),
-        )
     }
 }
 
@@ -161,9 +159,9 @@ private fun ColumnScope.NotificationPermissionExplanation(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                BasicText(stringResource(Res.string.notification_permission_title),
-                    Modifier.semantics { heading() },
-                    style = AppTheme.typography.headingLarge.copy(color = AppTheme.colors.textPrimary))
+                AppScreenHeader(
+                    title = stringResource(Res.string.notification_permission_title),
+                )
                 BasicText(stringResource(Res.string.notification_permission_hint),
                     style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
                         color = AppTheme.colors.textSecondary))

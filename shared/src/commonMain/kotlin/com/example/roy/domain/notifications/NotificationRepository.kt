@@ -84,6 +84,7 @@ internal data class NotificationPage(val items: List<NotificationEntry>, val nex
 internal interface NotificationRepository {
     suspend fun settings(token: String): AuthResult<NotificationSettings>
     suspend fun update(value: NotificationSettings, token: String): AuthResult<NotificationSettingsWrite>
+    suspend fun unreadCount(token: String): AuthResult<Long>
     suspend fun list(cursor: String?, token: String): AuthResult<NotificationPage>
     suspend fun markRead(id: String, token: String): AuthResult<NotificationEntry>
     suspend fun setLocation(latitude: Double, longitude: Double, token: String): AuthResult<Unit>

@@ -47,6 +47,7 @@ internal fun PhoneField(
         modifier = modifier.focusRequester(focusRequester),
         errorText = errorText, isEnabled = isEnabled, placeholder = "+7",
         isCompact = isCompact, valueTextStyle = valueTextStyle, labelTextStyle = labelTextStyle,
+        visualTransformation = PhoneNumberVisualTransformation,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         onImeAction = { onImeNext() },
     )

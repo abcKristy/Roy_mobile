@@ -12,7 +12,6 @@ import io.github.alexzhirkevich.compottie.DotLottie
 import io.github.alexzhirkevich.compottie.LottieCancellationBehavior
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
 import io.github.alexzhirkevich.compottie.rememberLottieComposition
-import io.github.alexzhirkevich.compottie.rememberLottiePainter
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -57,15 +56,10 @@ internal fun StartupScreen(viewModel: StartupViewModel) {
             }
         }
     }
-    val painter = if (composition != null) rememberLottiePainter(
-        composition = composition,
-        progress = { viewModel.animation.progress },
-    ) else null
     StartupView(
         title = stringResource(Res.string.startup_title),
         tagline = stringResource(Res.string.startup_tagline),
         subtitle = stringResource(Res.string.startup_subtitle),
         loadingDescription = stringResource(Res.string.startup_loading),
-        logoPainter = painter,
     )
 }

@@ -29,6 +29,8 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppHeaderActionPlacement
 import com.example.roy.presentation.theme.AppTheme
 
 @Composable
@@ -63,7 +65,7 @@ internal fun AddTopicCatalogue(
     val visiblePresets = state.presets.filter { it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
     Column(
         modifier = Modifier.fillMaxSize().background(AppTheme.colors.background)
-            .safeDrawingPadding().imePadding().padding(horizontal = spacing.comfortable),
+            .safeDrawingPadding().imePadding().padding(start = spacing.comfortable, end = spacing.comfortable, top = spacing.medium),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
@@ -73,6 +75,8 @@ internal fun AddTopicCatalogue(
         ) {
             PointDetailHeader(
                 title = strings.topicsTitle,
+                format = AppHeaderFormat.Sheet,
+                actionPlacement = AppHeaderActionPlacement.Below,
                 backLabel = strings.back,
                 isEnabled = !isSubmitting,
                 onBack = { eventHandler(PointDetailEvent.OnDialogDismissed) },

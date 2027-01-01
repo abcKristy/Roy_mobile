@@ -1,28 +1,86 @@
 package com.example.roy.presentation.onboarding
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.roy.domain.location.DeviceLocation
+import com.example.roy.domain.location.LocationPermission
+import com.example.roy.presentation.core.CollectMviActions
+import com.example.roy.push.PushRuntime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 /** Returns true while the introduction owns the app content. */
 @Composable
-internal fun OnboardingGate(): Boolean {
+internal fun OnboardingGate(location: DeviceLocation, pushRuntime: PushRuntime?): Boolean {
     val store = rememberOnboardingStore()
     val model = viewModel { OnboardingViewModel(store, createSavedStateHandle()) }
     val state by model.viewState.collectAsStateWithLifecycle()
     if (state.hasCompleted) return false
-    OnboardingScreen(model, state)
+    OnboardingScreen(model, state, location, pushRuntime)
     return true
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun OnboardingScreen(model: OnboardingViewModel, state: OnboardingViewState) {
-    val eventHandler: (OnboardingViewEvent) -> Unit = model::handleEvent
+private fun OnboardingScreen(
+    model: OnboardingViewModel,
+    state: OnboardingViewState,
+    location: DeviceLocation,
+    pushRuntime: PushRuntime?,
+) {
+    val eventHandler = remember(model) { model::handleEvent }
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(model, location) {
+        eventHandler(OnboardingViewEvent.OnLocationStatus(location.permissionStatus()))
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(model, pushRuntime) {
+        if (pushRuntime == null) {
+            eventHandler(OnboardingViewEvent.OnPushStatus(null, false))
+        } else {
+            combine(pushRuntime.authorization, pushRuntime.isRequestingPermission) { authorization, isRequesting ->
+                OnboardingViewEvent.OnPushStatus(authorization, isRequesting)
+            }.collect(eventHandler)
+        }
+    }
+    CollectMviActions(model.viewAction) { action ->
+        // A consumed action is never replayed on resume or recreation.
+        when (action) {
+            OnboardingViewAction.RequestLocation -> scope.launch {
+                var permission = LocationPermission.Unavailable
+                try {
+                    permission = location.requestPermission()
+                } catch (cancelled: CancellationException) {
+                    // Disposal must not replace real access with a synthetic failure.
+                    permission = location.permissionStatus()
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Keep the optional permission recoverable through settings or skip.
+                } finally {
+                    eventHandler(OnboardingViewEvent.OnLocationFinished(permission))
+                }
+            }
+            OnboardingViewAction.RequestPush -> {
+                pushRuntime?.requestPermission()
+                eventHandler(OnboardingViewEvent.OnPushStatus(
+                    pushRuntime?.authorization?.value, pushRuntime?.isRequestingPermission?.value == true,
+                ))
+            }
+            OnboardingViewAction.OpenLocationSettings -> location.openSettings()
+            OnboardingViewAction.OpenPushSettings -> pushRuntime?.openSettings()
+        }
+    }
     BackHandler(enabled = state.step > 0) { eventHandler(OnboardingViewEvent.OnBack) }
     OnboardingView(viewState = state, eventHandler = eventHandler)
 }

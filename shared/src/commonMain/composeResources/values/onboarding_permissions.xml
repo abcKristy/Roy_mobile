@@ -1,0 +1,20 @@
+<resources>
+    <string name="onboarding_permissions_title">Будьте в курсе встреч рядом</string>
+    <string name="onboarding_permissions_body">Разрешения необязательны. Выберите нужные или начните без них — изменить выбор можно позже в настройках устройства.</string>
+    <string name="onboarding_permissions_step">Шаг %1$d из 4</string>
+    <string name="onboarding_permissions_later">Позже</string>
+    <string name="onboarding_permissions_location_title">Геолокация</string>
+    <string name="onboarding_permissions_location_body">Поможет найти ваше место на карте и встречи поблизости. Без доступа можно выбрать место вручную.</string>
+    <string name="onboarding_permissions_location_allowed">Доступ разрешён. На карте можно определить своё местоположение по кнопке.</string>
+    <string name="onboarding_permissions_location_denied">Доступ не разрешён. Картой можно пользоваться вручную; разрешение можно изменить в настройках приложения.</string>
+    <string name="onboarding_permissions_location_unavailable">Доступ к геолокации недоступен. Картой можно пользоваться вручную или проверить разрешение в настройках приложения.</string>
+    <string name="onboarding_permissions_push_title">Уведомления</string>
+    <string name="onboarding_permissions_push_body">Сообщат о новых сообщениях и изменениях встреч, чтобы не пропустить важное.</string>
+    <string name="onboarding_permissions_push_allowed">Уведомления разрешены. Настроить их можно в приложении.</string>
+    <string name="onboarding_permissions_push_denied">Уведомления не разрешены. Сообщения и встречи доступны в приложении; разрешение можно изменить в настройках.</string>
+    <string name="onboarding_permissions_push_unavailable">Уведомления сейчас недоступны. Сообщения и встречи можно просматривать в приложении.</string>
+    <string name="onboarding_permissions_allow_location">Разрешить геолокацию</string>
+    <string name="onboarding_permissions_allow_push">Разрешить уведомления</string>
+    <string name="onboarding_permissions_allowed">Разрешено</string>
+    <string name="onboarding_permissions_settings">Настройки приложения</string>
+</resources>

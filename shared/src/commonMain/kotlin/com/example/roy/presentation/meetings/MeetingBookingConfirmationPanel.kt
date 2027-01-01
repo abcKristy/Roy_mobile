@@ -15,14 +15,14 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -94,11 +94,7 @@ internal fun MeetingBookingConfirmationLayout(
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
         ) {
-            BasicText(
-                text = title,
-                modifier = Modifier.semantics { heading() },
-                style = AppTheme.typography.headingMedium.copy(color = AppTheme.colors.textPrimary),
-            )
+            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             content()
             issue?.let { MeetingIssueText(it) }
             // Long booking labels and large fonts always get the full available width.

@@ -16,19 +16,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthField
@@ -41,7 +38,7 @@ import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
-/** Registration has its own layout so login keeps its existing native phone and password controls. */
+/** Registration composes the shared authentication fields in its own form layout. */
 @Composable
 internal fun RegistrationView(
     viewState: AuthViewState,
@@ -134,20 +131,17 @@ internal fun RegistrationView(
                     labelTextStyle = fieldLabelStyle,
                     onImeNext = { passwordFocus.requestFocus() },
                 )
-                AppTextField(
+                PasswordField(
                     value = password,
-                    maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
                     onValueChange = { eventHandler(AuthViewEvent.OnPasswordChanged(it)) },
                     modifier = Modifier.focusRequester(passwordFocus),
                     errorText = errors[AuthField.Password], isEnabled = enabled,
                     placeholder = stringResource(Res.string.registration_placeholder), isCompact = true,
-                    valueTextStyle = fieldTextStyle.copy(
-                        letterSpacing = if (password.isNotEmpty() && !viewState.isPasswordVisible) 12.sp else 0.sp,
-                    ),
+                    valueTextStyle = fieldTextStyle,
                     labelTextStyle = fieldLabelStyle,
-                    visualTransformation = if (viewState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingContent = if (password.isEmpty()) null else ({
+                    isVisible = viewState.isPasswordVisible,
+                    visibilityButton = if (password.isEmpty()) null else ({
                         PasswordVisibilityButton(
                             isVisible = viewState.isPasswordVisible, isEnabled = enabled,
                             showLabel = stringResource(Res.string.auth_show_password),
@@ -155,8 +149,7 @@ internal fun RegistrationView(
                             onToggle = { eventHandler(AuthViewEvent.OnTogglePasswordVisibility) },
                         )
                     }),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password,
-                        autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    imeAction = ImeAction.Next,
                     onImeAction = { openDate() },
                 )
                 val birthDateLabel = stringResource(Res.string.registration_birth_date)
@@ -229,7 +222,7 @@ private fun RegistrationConsent(state: AuthViewState, enabled: Boolean, eventHan
                 ))
         } else {
             PolicyLink(state.policy?.url, state.isPolicyLoading, enabled,
-                stringResource(Res.string.registration_policy), stringResource(Res.string.auth_policy_loading),
+                stringResource(Res.string.registration_policy),
                 stringResource(Res.string.auth_policy_retry),
                 { eventHandler(AuthViewEvent.OnOpenPolicy) }, { eventHandler(AuthViewEvent.OnRetryPolicy) },
                 Modifier.weight(1f))

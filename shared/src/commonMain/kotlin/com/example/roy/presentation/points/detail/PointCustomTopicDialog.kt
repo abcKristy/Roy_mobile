@@ -28,11 +28,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 
 @Composable
@@ -58,7 +59,7 @@ internal fun PointCustomTopicContent(
     val dimensions = AppTheme.dimensions
     val isSubmitting = state.operation == PointDetailOperation.Add
     val canSubmit = state.isOnline && !state.isBusy
-    BasicText(strings.add, Modifier.semantics { heading() }, typography.headingSmall.copy(color = colors.textPrimary))
+    AppScreenHeader(title = strings.add, format = AppHeaderFormat.Dialog)
     BasicText(strings.customHint, style = typography.bodySmall.copy(color = colors.textSecondary))
     val shape = RoundedCornerShape(dimensions.radii.textField)
     val interactions = remember { MutableInteractionSource() }

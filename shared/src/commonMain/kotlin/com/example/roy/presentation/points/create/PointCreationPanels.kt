@@ -21,8 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -31,6 +29,8 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 
 @Composable
@@ -41,7 +41,6 @@ internal fun EditCreatePointFieldDialog(
     text: String,
     maxLength: Int,
     fieldError: String?,
-    count: String,
     confirm: String,
     cancel: String,
     eventHandler: (CreatePointViewEvent) -> Unit,
@@ -59,10 +58,6 @@ internal fun EditCreatePointFieldDialog(
             isCompact = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             onImeAction = { eventHandler(CreatePointViewEvent.OnConfirmDialog) },
-        )
-        BasicText(
-            text = count,
-            style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
         )
         LaunchedEffect(focus) { focus.requestFocus() }
     }
@@ -111,11 +106,7 @@ private fun PointCreationPanelFrame(
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
         ) {
-            BasicText(
-                text = title,
-                modifier = Modifier.semantics { heading() },
-                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-            )
+            AppScreenHeader(title = title, format = AppHeaderFormat.Dialog)
             content()
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val fontScale = LocalDensity.current.fontScale

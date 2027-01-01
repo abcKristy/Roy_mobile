@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
@@ -60,27 +62,26 @@ internal fun MapFilterView(
     val hasSelection = viewState.topicKey != null || viewState.peopleMin != "0" || viewState.peopleMax != "50"
     Column(
         Modifier.fillMaxSize().background(colors.background).navigationBarsPadding()
-            .padding(horizontal = spacing.comfortable),
+            .padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                stringResource(Res.string.map_filter_title),
-                Modifier.weight(1f).semantics { heading() },
-                style = AppTheme.typography.headingMedium.copy(color = colors.textPrimary),
-            )
-            Box(
-                Modifier.size(AppTheme.dimensions.minimumTouchTarget)
-                    .clickable(enabled = isEnabled, role = Role.Button) { eventHandler(MapFilterEvent.OnBack) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painterResource(Res.drawable.registration_close),
-                    stringResource(Res.string.map_filter_close),
-                    Modifier.size(AppTheme.dimensions.iconSize),
-                    colorFilter = ColorFilter.tint(colors.textPrimary),
-                )
-            }
-        }
+        AppScreenHeader(
+            title = stringResource(Res.string.map_filter_title),
+            format = AppHeaderFormat.Sheet,
+            actions = {
+                Box(
+                    Modifier.size(AppTheme.dimensions.minimumTouchTarget)
+                        .clickable(enabled = isEnabled, role = Role.Button) { eventHandler(MapFilterEvent.OnBack) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painterResource(Res.drawable.registration_close),
+                        stringResource(Res.string.map_filter_close),
+                        Modifier.size(AppTheme.dimensions.iconSize),
+                        colorFilter = ColorFilter.tint(colors.textPrimary),
+                    )
+                }
+            },
+        )
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(top = spacing.medium),

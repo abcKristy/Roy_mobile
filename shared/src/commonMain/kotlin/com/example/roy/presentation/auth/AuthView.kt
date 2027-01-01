@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -16,17 +15,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
@@ -93,16 +88,15 @@ internal fun AuthView(
                     isCompact = true,
                     onImeNext = { passwordFocus.requestFocus() },
                 )
-                AppTextField(
+                PasswordField(
                     value = password,
-                    maxLength = AuthInputLimits.Password,
                     label = stringResource(Res.string.auth_password),
                     onValueChange = { eventHandler(AuthViewEvent.OnPasswordChanged(it)) },
                     modifier = Modifier.focusRequester(passwordFocus),
                     errorText = errors[AuthField.Password], isEnabled = enabled,
                     placeholder = stringResource(Res.string.login_placeholder), isCompact = true,
-                    visualTransformation = if (viewState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingContent = if (password.isEmpty()) null else ({
+                    isVisible = viewState.isPasswordVisible,
+                    visibilityButton = if (password.isEmpty()) null else ({
                         PasswordVisibilityButton(
                             isVisible = viewState.isPasswordVisible, isEnabled = enabled,
                             showLabel = stringResource(Res.string.auth_show_password),
@@ -110,8 +104,7 @@ internal fun AuthView(
                             onToggle = { eventHandler(AuthViewEvent.OnTogglePasswordVisibility) },
                         )
                     }),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password,
-                        autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    imeAction = ImeAction.Done,
                     onImeAction = { submit() },
                 )
             }

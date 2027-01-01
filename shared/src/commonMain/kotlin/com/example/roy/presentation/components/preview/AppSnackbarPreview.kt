@@ -33,7 +33,7 @@ fun AppSnackbarDarkPreview() {
 }
 
 @Composable
-private fun SnackbarPreviewContent(initialDark: Boolean) {
+private fun SnackbarPreviewContent(initialDark: Boolean, isAtTop: Boolean = false) {
     val state = remember { AppSnackbarHostState() }
     var dark by remember { mutableStateOf(initialDark) }
     var isActionHandled by remember { mutableStateOf(false) }
@@ -48,7 +48,7 @@ private fun SnackbarPreviewContent(initialDark: Boolean) {
     AppTheme(darkTheme = dark) {
         val spacing = AppTheme.dimensions.spacing
         val colors = AppTheme.colors
-        AppShellLayout(snackbar = state, tabs = { MainTabs(MainTab.Map, onTabSelected = {}) }) {
+        AppShellLayout(snackbar = state, isSnackbarAtTop = isAtTop, tabs = { MainTabs(MainTab.Map, onTabSelected = {}) }) {
             Column(
                 modifier = Modifier.padding(spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -64,3 +64,11 @@ private fun SnackbarPreviewContent(initialDark: Boolean) {
         }
     }
 }
+
+@Preview(name = "Opaque map snackbar light")
+@Composable
+fun MapSnackbarLightPreview() = SnackbarPreviewContent(initialDark = false, isAtTop = true)
+
+@Preview(name = "Opaque map snackbar dark")
+@Composable
+fun MapSnackbarDarkPreview() = SnackbarPreviewContent(initialDark = true, isAtTop = true)

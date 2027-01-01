@@ -87,7 +87,7 @@ internal fun PointDetailView(
     val spacing = AppTheme.dimensions.spacing
     val point = viewState.point
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable),
+        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
         verticalArrangement = Arrangement.spacedBy(spacing.compact),
     ) {
         Column(
