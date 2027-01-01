@@ -12,6 +12,7 @@ import com.example.roy.domain.map.PointError
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.core.formatLocalDateTime
+import com.example.roy.presentation.core.russianCountResource
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -27,6 +28,9 @@ import roy.shared.generated.resources.map_location_unavailable
 import roy.shared.generated.resources.map_offline
 import roy.shared.generated.resources.map_retry
 import roy.shared.generated.resources.map_summary_count
+import roy.shared.generated.resources.map_nearby_count_one
+import roy.shared.generated.resources.map_nearby_count_few
+import roy.shared.generated.resources.map_nearby_count_many
 import roy.shared.generated.resources.map_summary_title
 import roy.shared.generated.resources.offline_fetched_at
 import roy.shared.generated.resources.offline_no_basemap
@@ -72,7 +76,7 @@ internal fun MapSummaryCard(state: MapViewState) {
                     MapSummaryText(stringResource(Res.string.offline_fetched_at, formatLocalDateTime(it)))
                 }
                 MapSummaryText(stringResource(Res.string.offline_no_basemap))
-                MapSummaryCount(state.points.size)
+                MapSummaryCount(state.points.size, isCached = true)
             }
             location != null -> {
                 MapSummaryTitle(stringResource(Res.string.map_location_area))
@@ -99,9 +103,15 @@ private fun MapSummaryText(text: String) {
 }
 
 @Composable
-private fun MapSummaryCount(count: Int) {
+private fun MapSummaryCount(count: Int, isCached: Boolean = false) {
+    val label = if (isCached) Res.string.map_summary_count else russianCountResource(
+        count.toLong(),
+        one = Res.string.map_nearby_count_one,
+        few = Res.string.map_nearby_count_few,
+        many = Res.string.map_nearby_count_many,
+    )
     BasicText(
-        stringResource(Res.string.map_summary_count, count),
+        stringResource(label, count),
         style = AppTheme.typography.caption.copy(
             color = if (AppTheme.isDark) AppTheme.colors.primaryHover else AppTheme.colors.primaryPressed,
         ),

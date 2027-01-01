@@ -21,6 +21,9 @@
     <string name="map_location_title">Локация</string>
     <string name="map_summary_title">Рядом на карте</string>
     <string name="map_summary_count">Точек в области: %1$d</string>
+    <string name="map_nearby_count_one">Поблизости есть %1$d встреча</string>
+    <string name="map_nearby_count_few">Поблизости есть %1$d встречи</string>
+    <string name="map_nearby_count_many">Поблизости есть %1$d встреч</string>
     <string name="map_cached_title">Сохранённые точки</string>
     <string name="map_location_area">Показываем область карты</string>
     <string name="map_location_hint">Включите геолокацию для точного положения</string>

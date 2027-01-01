@@ -42,9 +42,9 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.meetings.meetingLocalFields
+import com.example.roy.presentation.core.russianCountResource
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.profile_age_years_few
@@ -303,17 +303,4 @@ internal fun ProfileOverviewText(text: String, live: Boolean = false) {
         if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
         style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 17.sp, color = AppTheme.colors.textSecondary),
     )
-}
-
-/** The current profile copy is Russian, including when it is the device-language fallback. */
-private fun russianCountResource(
-    count: Long,
-    one: StringResource,
-    few: StringResource,
-    many: StringResource,
-): StringResource = when {
-    count % 100 in 11L..14L -> many
-    count % 10 == 1L -> one
-    count % 10 in 2L..4L -> few
-    else -> many
 }
