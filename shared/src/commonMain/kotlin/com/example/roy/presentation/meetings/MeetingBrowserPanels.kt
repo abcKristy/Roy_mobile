@@ -22,12 +22,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -35,7 +38,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
@@ -45,55 +47,43 @@ import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.meeting_browser_close
-import roy.shared.generated.resources.meeting_browser_open_proposal
 import roy.shared.generated.resources.meetings_create
 import roy.shared.generated.resources.meetings_empty
-import roy.shared.generated.resources.meetings_history
-import roy.shared.generated.resources.meetings_history_empty
 import roy.shared.generated.resources.meetings_loading
 import roy.shared.generated.resources.meetings_more
-import roy.shared.generated.resources.meetings_pinned
 import roy.shared.generated.resources.meetings_refresh_list
 import roy.shared.generated.resources.meetings_title
 
-// Dedicated browser chrome; shared proposal cards, actions and avatar loading stay unchanged.
+import kotlin.time.Clock
+import kotlin.time.Instant
+
 @Composable
 internal fun MeetingBrowserListPanel(state: MeetingViewState, eventHandler: (MeetingViewEvent) -> Unit) {
     val spacing = AppTheme.dimensions.spacing
-    val pinned = state.currentProposal
-    val history = state.proposals.filterNot { it.id == pinned?.id }
+    val proposals = orderedMeetingProposals(state, Clock.System.now())
+    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val hasExpandedProposal = proposals.any { it.id == expandedId }
     val isBusy = state.isCreating || state.busyProposalId != null
     MeetingBrowserPanelFrame(
         title = stringResource(Res.string.meetings_title),
         isBusy = isBusy,
         onDismiss = { eventHandler(MeetingViewEvent.OnDismiss) },
     ) {
-        PrimaryButton(
-            text = stringResource(Res.string.meetings_create),
-            onClick = { eventHandler(MeetingViewEvent.OnCreateRequested) },
-            modifier = Modifier.fillMaxWidth(),
-            isEnabled = state.canCreate && state.isOnline && !isBusy,
-        )
         LazyColumn(
-            modifier = Modifier.weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(spacing.medium),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            if (pinned != null) {
-                item(key = "meeting-pinned") {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                        MeetingBrowserHeading(stringResource(Res.string.meetings_pinned))
-                        MeetingBrowserProposal(pinned, state, eventHandler)
-                    }
-                }
+            items(proposals, key = MeetingProposal::id) { proposal ->
+                MeetingProposalCard(
+                    proposal = proposal,
+                    state = state,
+                    isExpanded = expandedId == proposal.id,
+                    onToggle = { expandedId = proposal.id.takeUnless { it == expandedId } },
+                    eventHandler = eventHandler,
+                )
             }
-            if (history.isNotEmpty()) {
-                item(key = "meeting-history-title") {
-                    MeetingBrowserHeading(stringResource(Res.string.meetings_history))
-                }
-            }
-            items(history, key = { it.id }) { proposal -> MeetingBrowserProposal(proposal, state, eventHandler) }
-            item(key = "meeting-history-footer") {
-                val issue = state.issue
+            item(key = "meeting-list-status") {
+                val issue = state.issue?.takeIf { !hasExpandedProposal || it == MeetingIssue.InvalidCursor }
                 when {
                     state.isLoading -> LoadingState(LoadingMode.Inline, stringResource(Res.string.meetings_loading))
                     issue == MeetingIssue.Unavailable -> Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
@@ -106,18 +96,17 @@ internal fun MeetingBrowserListPanel(state: MeetingViewState, eventHandler: (Mee
                         )
                     }
                     issue != null && (issue == MeetingIssue.InvalidCursor ||
-                        (issue != MeetingIssue.Cancelled && history.isEmpty() && pinned == null)) -> ErrorState(
+                        (issue != MeetingIssue.Cancelled && proposals.isEmpty())) -> ErrorState(
                         safeMessage = stringResource(issue.resource),
                         isRetryEnabled = state.isOnline && !isBusy,
                         onRetry = { eventHandler(MeetingViewEvent.OnRefresh) },
                     )
                     issue != null -> MeetingIssueText(issue)
-                    pinned == null && history.isEmpty() -> MeetingBrowserBody(stringResource(Res.string.meetings_empty))
-                    !state.hasMore && history.isEmpty() -> MeetingBrowserBody(stringResource(Res.string.meetings_history_empty))
+                    proposals.isEmpty() -> MeetingBrowserBody(stringResource(Res.string.meetings_empty))
                 }
             }
             if (state.hasMore && !state.isLoading) {
-                item(key = "meeting-history-more") {
+                item(key = "meeting-list-more") {
                     SecondaryButton(
                         text = stringResource(Res.string.meetings_more),
                         onClick = { eventHandler(MeetingViewEvent.OnProposalsLoadMore) },
@@ -127,25 +116,18 @@ internal fun MeetingBrowserListPanel(state: MeetingViewState, eventHandler: (Mee
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun MeetingBrowserProposal(
-    proposal: MeetingProposal,
-    state: MeetingViewState,
-    eventHandler: (MeetingViewEvent) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.extraSmall)) {
-        MeetingProposalCard(proposal, state, eventHandler)
-        TertiaryButton(
-            label = stringResource(Res.string.meeting_browser_open_proposal),
-            onClick = { eventHandler(MeetingViewEvent.OnProposalSelected(proposal.id)) },
+        PrimaryButton(
+            text = stringResource(Res.string.meetings_create),
+            onClick = { eventHandler(MeetingViewEvent.OnCreateRequested) },
             modifier = Modifier.fillMaxWidth(),
-            isEnabled = !state.isCreating && state.busyProposalId == null,
+            isEnabled = state.canCreate && state.isOnline && !isBusy,
         )
     }
 }
+
+internal fun orderedMeetingProposals(state: MeetingViewState, now: Instant): List<MeetingProposal> =
+    (state.proposals + listOfNotNull(state.currentProposal)).distinctBy(MeetingProposal::id)
+        .sortedWith(compareBy<MeetingProposal> { it.startsAt < now }.thenBy { it.startsAt }.thenBy { it.id })
 
 @Composable
 internal fun MeetingBrowserPanelFrame(
@@ -206,15 +188,6 @@ internal fun MeetingBrowserPanelFrame(
             }
         }
     }
-}
-
-@Composable
-private fun MeetingBrowserHeading(text: String) {
-    BasicText(
-        text = text,
-        modifier = Modifier.semantics { heading() },
-        style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary),
-    )
 }
 
 @Composable

@@ -5,10 +5,16 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.time.Instant
 
 internal actual fun meetingLocalDate(instant: Instant): String =
     instant.inDeviceZone().toLocalDate().toString()
+
+private val meetingDateLabelFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("ru-RU"))
+
+internal actual fun meetingLocalDateLabel(instant: Instant): String = meetingDateLabelFormat.format(instant.inDeviceZone())
 
 internal actual fun meetingLocalClockTime(instant: Instant): String =
     instant.inDeviceZone().toLocalTime().toString().take(5)

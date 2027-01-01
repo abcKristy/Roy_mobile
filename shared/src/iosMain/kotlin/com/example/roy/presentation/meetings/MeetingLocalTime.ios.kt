@@ -13,6 +13,9 @@ private val appleEpoch = Instant.parse("2001-01-01T00:00:00Z")
 internal actual fun meetingLocalDate(instant: Instant): String =
     formatter("yyyy-MM-dd").stringFromDate(instant.toNSDate())
 
+internal actual fun meetingLocalDateLabel(instant: Instant): String =
+    formatter("d MMM yyyy", localeIdentifier = "ru_RU").stringFromDate(instant.toNSDate())
+
 internal actual fun meetingLocalClockTime(instant: Instant): String = formatter("HH:mm").stringFromDate(instant.toNSDate())
 
 private fun Instant.toNSDate() = NSDate(timeIntervalSinceReferenceDate = (this - appleEpoch).inWholeSeconds.toDouble())
@@ -30,8 +33,8 @@ internal actual fun parsePlatformMeetingLocalTime(date: String, time: String): I
     return Instant.fromEpochSeconds(appleEpoch.epochSeconds + parsed.timeIntervalSinceReferenceDate.toLong())
 }
 
-private fun formatter(pattern: String) = NSDateFormatter().apply {
-    locale = NSLocale(localeIdentifier = "en_US_POSIX")
+private fun formatter(pattern: String, localeIdentifier: String = "en_US_POSIX") = NSDateFormatter().apply {
+    locale = NSLocale(localeIdentifier = localeIdentifier)
     timeZone = NSTimeZone.localTimeZone
     dateFormat = pattern
     lenient = false

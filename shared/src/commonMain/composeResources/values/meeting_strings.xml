@@ -22,6 +22,10 @@
     <string name="meetings_voters_empty">Пока никто не проголосовал.</string>
     <string name="meetings_voters_more">Показать ещё участников</string>
     <string name="meetings_interval">%1$s — %2$s</string>
+    <string name="meetings_list_same_day">%1$s, %2$s–%3$s</string>
+    <string name="meetings_list_across_days">%1$s, %2$s — %3$s, %4$s</string>
+    <string name="meetings_row_expanded">Развёрнуто</string>
+    <string name="meetings_row_collapsed">Свёрнуто</string>
     <string name="meetings_status_voting">Голосование открыто</string>
     <string name="meetings_status_ready">Можно забронировать</string>
     <string name="meetings_status_booked">Забронировано</string>
@@ -44,6 +48,8 @@
     <string name="meetings_booking_active">Действующая бронь</string>
     <string name="meetings_booking_number">Порядок брони: %1$d</string>
     <string name="meetings_booking_yours">Бронь оформлена вами</string>
+    <string name="meetings_booking_by_name">Бронь оформил участник %1$s</string>
+    <string name="meetings_booking_by_member">Бронь оформлена другим участником</string>
     <string name="meetings_booking_cancelled">Бронь отменена</string>
     <string name="meetings_booking_cancelled_at">Отменено %1$s</string>
     <string name="meetings_cancel_closed_by_author">Автор закрыл предложение.</string>

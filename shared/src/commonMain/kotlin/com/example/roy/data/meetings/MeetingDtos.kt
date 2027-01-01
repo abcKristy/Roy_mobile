@@ -47,13 +47,14 @@ internal data class MeetingBookingDto(
     val bookedAt: String,
     val cancelledAt: String?,
     val cancelReason: String?,
+    val bookedByDisplayName: String? = null,
 ) {
     fun toDomain(): MeetingBooking {
         require(MEETING_ID.matches(id) && bookingOrder > 0)
         return MeetingBooking(
             id, proposalId, bookedByUserId, status, bookingOrder,
             overlappingActive.map(MeetingOverlapDto::toDomain),
-            Instant.parse(bookedAt), cancelledAt?.let(Instant::parse), cancelReason,
+            Instant.parse(bookedAt), cancelledAt?.let(Instant::parse), cancelReason, bookedByDisplayName,
         )
     }
 }

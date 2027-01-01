@@ -29,7 +29,7 @@ internal class MeetingRemoteDataSource(
         token: String,
         cursor: String?,
     ): AuthResult<MeetingReply<MeetingPage<MeetingProposal>>> =
-        request(chatId, "chats/$chatId/proposals${pageQuery(cursor)}", token) { body ->
+        request(chatId, "chats/$chatId/proposals${pageQuery(cursor)}&order=startsAt", token) { body ->
             val page = AuthJson.decodeFromString<MeetingPageDto<MeetingProposalDto>>(body)
             require(page.items.all { it.chatId == chatId })
             require(page.nextCursor == null || page.nextCursor.isNotEmpty() && page.nextCursor != cursor)
