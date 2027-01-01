@@ -71,6 +71,7 @@ internal fun TopicChatView(
                     title = visibleDetail?.topicLabel ?: stringResource(Res.string.chat_title),
                     subtitle = visibleDetail?.address,
                     isCompact = true,
+                    isSubtitleInline = true,
                     onBack = { eventHandler(TopicChatViewEvent.OnBack) },
                     backLabel = stringResource(Res.string.protected_back),
                     actions = {
