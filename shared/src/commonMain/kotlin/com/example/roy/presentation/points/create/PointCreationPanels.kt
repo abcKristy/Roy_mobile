@@ -27,6 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.components.AppHeaderFormat
@@ -43,9 +44,10 @@ internal fun EditCreatePointFieldDialog(
     fieldError: String?,
     confirm: String,
     cancel: String,
+    useTertiaryCancel: Boolean = false,
     eventHandler: (CreatePointViewEvent) -> Unit,
 ) {
-    PointCreationPanelFrame(title, confirm, cancel, eventHandler) {
+    PointCreationPanelFrame(title, confirm, cancel, eventHandler, useTertiaryCancel = useTertiaryCancel) {
         if (body != null) PanelSupportingText(body)
         val focus = remember { FocusRequester() }
         AppTextField(
@@ -93,10 +95,16 @@ private fun PointCreationPanelFrame(
     cancel: String,
     eventHandler: (CreatePointViewEvent) -> Unit,
     hasFullWidthActions: Boolean = false,
+    useTertiaryCancel: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val onCancel = { eventHandler(CreatePointViewEvent.OnCancelDialog) }
+    val cancelButton: @Composable (Modifier) -> Unit = { modifier ->
+        if (useTertiaryCancel) TertiaryButton(cancel, onCancel, modifier)
+        else SecondaryButton(cancel, onCancel, modifier)
+    }
     Dialog(
-        onDismissRequest = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
+        onDismissRequest = onCancel,
         properties = DialogProperties(dismissOnClickOutside = false),
     ) {
         val dimensions = AppTheme.dimensions
@@ -113,11 +121,11 @@ private fun PointCreationPanelFrame(
                 if (hasFullWidthActions || maxWidth < 240.dp || fontScale > 1.3f) {
                     Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
                         PrimaryButton(confirm, { eventHandler(CreatePointViewEvent.OnConfirmDialog) }, Modifier.fillMaxWidth())
-                        SecondaryButton(cancel, { eventHandler(CreatePointViewEvent.OnCancelDialog) }, Modifier.fillMaxWidth())
+                        cancelButton(Modifier.fillMaxWidth())
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.compact)) {
-                        SecondaryButton(cancel, { eventHandler(CreatePointViewEvent.OnCancelDialog) }, Modifier.weight(1f))
+                        cancelButton(Modifier.weight(1f))
                         PrimaryButton(confirm, { eventHandler(CreatePointViewEvent.OnConfirmDialog) }, Modifier.weight(1f))
                     }
                 }

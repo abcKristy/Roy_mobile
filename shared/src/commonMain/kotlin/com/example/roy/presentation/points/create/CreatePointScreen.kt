@@ -131,6 +131,7 @@ internal fun CreatePointScreen(
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_topic_invalid) else null,
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
+            useTertiaryCancel = true,
             eventHandler = eventHandler,
         )
         is CreatePointDialog.Nearby -> {

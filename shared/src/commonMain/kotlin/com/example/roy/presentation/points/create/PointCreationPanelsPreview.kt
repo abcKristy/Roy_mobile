@@ -55,6 +55,7 @@ private fun PreviewTopicPanel(darkTheme: Boolean) {
             fieldError = null,
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
+            useTertiaryCancel = true,
             eventHandler = {},
         )
     }
