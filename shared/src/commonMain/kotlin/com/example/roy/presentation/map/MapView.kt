@@ -35,7 +35,8 @@ internal fun MapView(
     eventHandler: (MapViewEvent) -> Unit,
 ) {
     val surface = LocalMapSurface.current
-    val spacing = AppTheme.dimensions.spacing
+    val dimensions = AppTheme.dimensions
+    val spacing = dimensions.spacing
     val isOffline = !viewState.isOnline || viewState.isUsingCache
     val isEmpty = viewState.viewport == ViewportContent.Ready && viewState.points.isEmpty() &&
         viewState.renderStatus != MapRenderStatus.Failed && !isOffline
@@ -98,12 +99,6 @@ internal fun MapView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            MapCameraControls(
-                camera = viewState.cameraCommand?.camera ?: viewState.camera,
-                isLocating = viewState.isLocating,
-                eventHandler = eventHandler,
-                modifier = Modifier.align(Alignment.End),
-            )
             if (viewState.preview != null) FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.small, Alignment.End),
@@ -135,6 +130,23 @@ internal fun MapView(
                     null -> if (!isEmpty) MapSummaryCard(viewState)
                 }
             }
+        }
+
+        val controlsHeight = dimensions.minimumTouchTarget * 3 + spacing.small * 2
+        val controlsBottom = minOf(
+            previewHeight + dimensions.minimumTouchTarget + spacing.small * 3,
+            ((maxHeight - controlsHeight) / 2).coerceAtLeast(0.dp),
+        )
+        Box(
+            modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth()
+                .padding(start = spacing.comfortable, end = spacing.comfortable, bottom = controlsBottom),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            MapCameraControls(
+                camera = viewState.cameraCommand?.camera ?: viewState.camera,
+                isLocating = viewState.isLocating,
+                eventHandler = eventHandler,
+            )
         }
     }
 }
