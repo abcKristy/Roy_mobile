@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,9 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.painterResource
@@ -64,6 +61,7 @@ import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.fields.SearchGlyph
 import com.example.roy.presentation.core.pointTopicChoices
 import com.example.roy.presentation.theme.AppTheme
 
@@ -299,12 +297,7 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),
             ) {
-                Canvas(Modifier.size(20.dp)) {
-                    drawCircle(colors.textSecondary, radius = size.minDimension * 0.3f,
-                        center = Offset(size.width * 0.4f, size.height * 0.4f), style = Stroke(2.dp.toPx()))
-                    drawLine(colors.textSecondary, Offset(size.width * 0.62f, size.height * 0.62f),
-                        Offset(size.width * 0.9f, size.height * 0.9f), strokeWidth = 2.dp.toPx())
-                }
+                SearchGlyph()
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) BasicText(label, style = AppTheme.typography.body.copy(color = colors.textSecondary))
                     innerField()
