@@ -83,7 +83,9 @@ internal fun MapScreen(
             is MapViewAction.OpenCreate -> {
                 if (!onCreatePoint(action.position)) eventHandler(MapViewEvent.OnCreateNavigationDeclined)
             }
-            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), empty))
+            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(
+                AppSnackbarMessage(nextMessageId(), empty, durationMillis = 3_000),
+            )
             MapViewAction.ShowFilteredEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), filteredEmpty))
             MapViewAction.PointGone -> snackbar.show(AppSnackbarMessage(nextMessageId(), gone))
         }
