@@ -422,7 +422,6 @@ private fun topicPictogram(key: String): String = when (key) {
     "table_tennis" -> "🏓"
     "badminton" -> "🏸"
     "board_games" -> "🎲"
-    "mafia" -> "🕵️"
     else -> "🏅"
 }
 

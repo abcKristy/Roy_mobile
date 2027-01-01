@@ -10,6 +10,7 @@ import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 
 internal const val OTHER_TOPIC_KEY = "other"
+internal const val MAFIA_TOPIC_KEY = "mafia"
 internal const val MAX_CUSTOM_TOPIC_LENGTH = 40
 internal const val MAX_POINT_ADDRESS_LENGTH = 300
 
