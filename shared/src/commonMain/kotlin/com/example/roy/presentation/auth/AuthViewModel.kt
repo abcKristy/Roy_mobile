@@ -71,7 +71,7 @@ internal class AuthViewModel(
     private fun onPhoneChanged(event: AuthViewEvent.OnPhoneChanged) {
         updateState { state ->
             val phone = event.value ?: state.phone
-            val errors = if (event.value != null && MobilePhoneNumber.format(phone) != null) {
+            val errors = if (event.value != null && MobilePhoneNumber.isValid(phone)) {
                 state.fieldErrors - AuthField.Phone
             } else {
                 state.fieldErrors + (AuthField.Phone to AuthFieldError.InvalidPhone)

@@ -2,6 +2,7 @@ package com.example.roy.presentation.auth
 
 import androidx.compose.ui.text.AnnotatedString
 import com.example.roy.presentation.auth.components.PhoneNumberVisualTransformation
+import com.example.roy.presentation.auth.components.PhoneSuffixVisualTransformation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -21,6 +22,17 @@ class PhoneNumberVisualTransformationTest {
             assertEquals(expected, result.text.text, "Partial length $length")
             assertEquals(number.take(length), original.text)
         }
+    }
+
+    @Test
+    fun showsOnlyTheCountryCodeUntilTheUserTypesTheFirstDigit() {
+        val empty = PhoneSuffixVisualTransformation.filter(AnnotatedString(""))
+        assertEquals("+7", empty.text.text)
+        assertEquals(2, empty.offsetMapping.originalToTransformed(0))
+        val entered = PhoneSuffixVisualTransformation.filter(AnnotatedString("9"))
+        assertEquals("+7 9", entered.text.text)
+        assertEquals(4, entered.offsetMapping.originalToTransformed(1))
+        assertEquals(0, entered.offsetMapping.transformedToOriginal(3))
     }
 
     @Test

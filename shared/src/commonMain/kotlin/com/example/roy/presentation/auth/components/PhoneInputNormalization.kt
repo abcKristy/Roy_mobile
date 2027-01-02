@@ -4,7 +4,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.example.roy.domain.auth.MobilePhoneNumber
 
-/** The editable value contains only the nine digits after the fixed prefix. */
+/** Only the country code is fixed; the first mobile digit remains editable. */
 internal fun normalizePhoneInput(input: TextFieldValue, previous: TextFieldValue): TextFieldValue? {
     if (input.text == previous.text) return input
     val offsets = IntArray(input.text.length + 1)
@@ -22,8 +22,7 @@ internal fun normalizePhoneInput(input: TextFieldValue, previous: TextFieldValue
     val replacingAll = previous.text.isEmpty() || previous.selection.length == previous.text.length
     val prefixLength = when {
         replacingAll && compact.startsWith(MobilePhoneNumber.Prefix) -> MobilePhoneNumber.Prefix.length
-        replacingAll && compact.length == 11 && compact.startsWith("79") -> 2
-        replacingAll && compact.length == 10 && compact.startsWith("9") -> 1
+        replacingAll && compact.length == MobilePhoneNumber.SuffixLength + 1 && compact.startsWith("7") -> 1
         else -> 0
     }
     val suffix = compact.drop(prefixLength)

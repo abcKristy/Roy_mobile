@@ -24,5 +24,6 @@ internal data class AuthViewState(
     val formError: AuthErrorCode? = null,
     val phoneInputRejected: Boolean = false,
 ) {
+    val isPhoneValid: Boolean get() = !phoneInputRejected && MobilePhoneNumber.isValid(phone)
     val birthDate: BirthDate? get() = BirthDate.parse(birthDateInput)
 }
