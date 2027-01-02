@@ -51,15 +51,7 @@ import org.maplibre.compose.util.DelicateMaplibreComposeApi
 import org.maplibre.compose.util.VisibleBounds
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.map_selected
 import roy.shared.generated.resources.map_nearby
-import roy.shared.generated.resources.map_single
-import roy.shared.generated.resources.map_two
-import roy.shared.generated.resources.map_two_selected
-import roy.shared.generated.resources.map_three
-import roy.shared.generated.resources.map_three_selected
-import roy.shared.generated.resources.map_four
-import roy.shared.generated.resources.map_four_selected
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
@@ -116,16 +108,15 @@ internal class MapLibreSurface(
             state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
                 key(marker.pointId) {
                     val selected = marker.pointId == state.selectedPointId
-                    val resource = if (marker.isMuted && !selected) Res.drawable.map_nearby else when (marker.topicKeys.size) {
-                        2 -> if (selected) Res.drawable.map_two_selected else Res.drawable.map_two
-                        3 -> if (selected) Res.drawable.map_three_selected else Res.drawable.map_three
-                        4 -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four
-                        else -> if (selected) Res.drawable.map_selected else Res.drawable.map_single
+                    val resource = if (marker.isMuted && !selected) {
+                        Res.drawable.map_nearby
+                    } else {
+                        mapTopicPinImage(marker.topicKeys.size, selected)
                     }
                     val source = rememberGeoJsonSource(GeoJsonData.Features(
                         Point(marker.position.toLibrePosition())
                     ))
-                    val pinPainter = rememberCountedMapPin(painterResource(resource), marker.topicKeys.size, selected)
+                    val pinPainter = painterResource(resource)
                     SymbolLayer(
                         id = "point-${marker.pointId}",
                         source = source,
