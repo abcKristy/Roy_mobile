@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -134,8 +137,8 @@ internal fun ProfileOverviewContent(
                 )
             }
             state.overview?.let { overview ->
-                val nextMeetingContent: @Composable () -> Unit = {
-                    ProfileSummarySection(stringResource(Res.string.profile_next_meeting)) {
+                val nextMeetingCard: @Composable (Modifier) -> Unit = { modifier ->
+                    ProfileSummarySection(stringResource(Res.string.profile_next_meeting), modifier) {
                         val meeting = overview.nextMeeting
                         ProfileOverviewText(if (meeting == null) stringResource(Res.string.profile_next_meeting_empty) else {
                             val (date, time) = meetingLocalFields(meeting.startsAt)
@@ -148,27 +151,33 @@ internal fun ProfileOverviewContent(
                         })
                     }
                 }
-                val statisticsContent: @Composable () -> Unit = {
+                val meetingCountCard: @Composable (Modifier) -> Unit = { modifier ->
                     ProfileSummarySection(
                         stringResource(russianCountResource(
                             overview.meetingCount, Res.string.profile_meeting_count_one,
                             Res.string.profile_meeting_count_few, Res.string.profile_meeting_count_many,
                         ), overview.meetingCount),
+                        modifier,
                     ) {
                         ProfileOverviewText(stringResource(Res.string.profile_recent_meeting_count, overview.recentMeetingCount))
                     }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    // Each card must retain readable line lengths as the effective text size grows.
                     if (maxWidth >= 360.dp * LocalDensity.current.fontScale) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                            Box(Modifier.weight(2f)) { nextMeetingContent() }
-                            Box(Modifier.weight(1f)) { statisticsContent() }
+                        Row(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+                        ) {
+                            nextMeetingCard(Modifier.weight(2f).fillMaxHeight())
+                            meetingCountCard(Modifier.weight(1f).fillMaxHeight())
                         }
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                            nextMeetingContent()
-                            statisticsContent()
+                        Column(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            verticalArrangement = Arrangement.spacedBy(spacing.medium),
+                        ) {
+                            nextMeetingCard(Modifier.weight(1f))
+                            meetingCountCard(Modifier.weight(1f))
                         }
                     }
                 }
@@ -267,8 +276,8 @@ private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
 }
 
 @Composable
-internal fun ProfileSummarySection(title: String, content: @Composable () -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
+internal fun ProfileSummarySection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    AppCard(modifier = modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
         BasicText(
             title, Modifier.semantics { heading() },
             style = AppTheme.typography.body.copy(fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary),
