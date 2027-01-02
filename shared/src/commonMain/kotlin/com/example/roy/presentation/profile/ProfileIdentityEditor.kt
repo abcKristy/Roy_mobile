@@ -30,8 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
@@ -46,6 +46,7 @@ import com.example.roy.presentation.components.ForwardChevron
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
+import com.example.roy.presentation.theme.AppLightColors
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,7 +76,8 @@ internal fun ProfileIdentityEditor(state: ProfileViewState, eventHandler: (Profi
     state.user?.let { user ->
         Column(
             Modifier.fillMaxWidth().background(
-                Brush.linearGradient(listOf(colors.primaryGradient.start, colors.primaryGradient.end)),
+                AppLightColors.primaryGradient.start.copy(alpha = 0.16f)
+                    .compositeOver(AppLightColors.surfaceElevated),
                 RoundedCornerShape(AppTheme.dimensions.radii.large),
             ).padding(spacing.medium),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,7 +94,7 @@ internal fun ProfileIdentityEditor(state: ProfileViewState, eventHandler: (Profi
             })
             BasicText(
                 user.displayName,
-                style = AppTheme.typography.headingSmall.copy(color = colors.textOnPrimary, textAlign = TextAlign.Center),
+                style = AppTheme.typography.headingSmall.copy(color = AppLightColors.textPrimary, textAlign = TextAlign.Center),
             )
         }
     }
