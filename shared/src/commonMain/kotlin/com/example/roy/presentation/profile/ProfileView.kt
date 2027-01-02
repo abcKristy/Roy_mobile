@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.MobilePhoneNumber
@@ -51,14 +52,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
-import roy.shared.generated.resources.profile_settings_about
 import roy.shared.generated.resources.profile_settings_logout
-import roy.shared.generated.resources.profile_settings_edit_hint
-import roy.shared.generated.resources.profile_settings_notifications_hint
 import roy.shared.generated.resources.profile_settings_security
-import roy.shared.generated.resources.profile_settings_security_hint
 import roy.shared.generated.resources.profile_settings_account
-import roy.shared.generated.resources.profile_settings_account_hint
 import roy.shared.generated.resources.profile_settings_logout_hint
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
@@ -139,23 +135,7 @@ internal fun ProfileView(
                 { eventHandler(ProfileViewEvent.OnLoad) })
         }
         when (page) {
-            ProfilePage.Settings -> {
-                ProfileSettingsRow(stringResource(Res.string.profile_edit), stringResource(Res.string.profile_settings_edit_hint), viewState.canEdit) {
-                    eventHandler(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Identity))
-                }
-                ProfileSettingsRow(stringResource(Res.string.profile_notifications), stringResource(Res.string.profile_settings_notifications_hint)) {
-                    eventHandler(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications))
-                }
-                ProfileSettingsRow(stringResource(Res.string.profile_settings_security), stringResource(Res.string.profile_settings_security_hint), viewState.canEdit) {
-                    eventHandler(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Security))
-                }
-                ProfileSettingsRow(stringResource(Res.string.profile_settings_account), stringResource(Res.string.profile_settings_account_hint)) {
-                    eventHandler(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Account))
-                }
-                ProfileSettingsRow(stringResource(Res.string.profile_settings_about)) {
-                    eventHandler(ProfileViewEvent.OnAboutRequested)
-                }
-            }
+            ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
             ProfilePage.Identity -> {
                 ProfileEditorContent(viewState, ProfileEditor.Identity, eventHandler)
                 TertiaryButton(stringResource(Res.string.profile_favorite_sports),
@@ -329,7 +309,12 @@ private fun ProfileDeletionStatus(viewState: ProfileViewState) {
 private val ProfileAvatarSize = 82.dp
 
 @Composable
-internal fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?, isHero: Boolean = false) {
+internal fun ProfileAvatarImage(
+    name: String,
+    avatar: ProfileAvatar.Image?,
+    isHero: Boolean = false,
+    placeholder: (@Composable (Dp) -> Unit)? = null,
+) {
     val image by produceState<ImageBitmap?>(null, avatar) {
         value = avatar?.let {
             try { withContext(Dispatchers.Default) { it.bytes.decodeToImageBitmap() } }
@@ -342,6 +327,8 @@ internal fun ProfileAvatarImage(name: String, avatar: ProfileAvatar.Image?, isHe
     val bitmap = image
     if (bitmap != null) {
         Image(bitmap, stringResource(Res.string.profile_photo), Modifier.size(size).clip(shape), contentScale = ContentScale.Crop)
+    } else if (placeholder != null) {
+        placeholder(size)
     } else {
         val initials = name.split(Regex("\\s+")).mapNotNull { it.firstOrNull()?.uppercaseChar() }.take(2).joinToString("")
         Box(Modifier.size(size).background(if (isHero) AppTheme.colors.primaryGradient.start else AppTheme.colors.secondary, shape), contentAlignment = Alignment.Center) {
