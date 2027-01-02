@@ -28,7 +28,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.TertiaryButton
-import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
@@ -65,36 +64,13 @@ internal fun EditCreatePointFieldDialog(
     }
 }
 
-@Composable
-internal fun NearbyPointCreationPanel(
-    title: String,
-    body: String,
-    points: List<String>,
-    confirm: String,
-    cancel: String,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    PointCreationPanelFrame(title, confirm, cancel, eventHandler, hasFullWidthActions = true) {
-        PanelSupportingText(body)
-        for (point in points) {
-            AppCard(modifier = Modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
-                BasicText(
-                    text = point,
-                    style = AppTheme.typography.body.copy(color = AppTheme.colors.textPrimary),
-                )
-            }
-        }
-    }
-}
-
-// Only the three assigned panels use this frame. Quota/blocking dialogs retain their frame.
+// Address and custom topic editors share this frame.
 @Composable
 private fun PointCreationPanelFrame(
     title: String,
     confirm: String,
     cancel: String,
     eventHandler: (CreatePointViewEvent) -> Unit,
-    hasFullWidthActions: Boolean = false,
     useTertiaryCancel: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -118,7 +94,7 @@ private fun PointCreationPanelFrame(
             content()
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val fontScale = LocalDensity.current.fontScale
-                if (hasFullWidthActions || maxWidth < 240.dp || fontScale > 1.3f) {
+                if (maxWidth < 240.dp || fontScale > 1.3f) {
                     Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small)) {
                         PrimaryButton(confirm, { eventHandler(CreatePointViewEvent.OnConfirmDialog) }, Modifier.fillMaxWidth())
                         cancelButton(Modifier.fillMaxWidth())

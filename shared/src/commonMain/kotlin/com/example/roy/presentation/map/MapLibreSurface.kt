@@ -52,6 +52,7 @@ import org.maplibre.compose.util.VisibleBounds
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_selected
+import roy.shared.generated.resources.map_nearby
 import roy.shared.generated.resources.map_single
 import roy.shared.generated.resources.map_two
 import roy.shared.generated.resources.map_two_selected
@@ -114,7 +115,7 @@ internal class MapLibreSurface(
             state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
                 key(marker.pointId) {
                     val selected = marker.pointId == state.selectedPointId
-                    val resource = when (marker.topicKeys.size) {
+                    val resource = if (marker.isMuted && !selected) Res.drawable.map_nearby else when (marker.topicKeys.size) {
                         2 -> if (selected) Res.drawable.map_two_selected else Res.drawable.map_two
                         3 -> if (selected) Res.drawable.map_three_selected else Res.drawable.map_three
                         in 4..Int.MAX_VALUE -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four

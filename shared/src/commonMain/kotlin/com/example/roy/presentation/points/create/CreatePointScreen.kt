@@ -15,7 +15,6 @@ import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.MAX_POINT_ADDRESS_LENGTH
 import com.example.roy.presentation.core.CollectMviActions
 import kotlin.math.round
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.create_point_panel_address_title
@@ -48,9 +47,6 @@ import roy.shared.generated.resources.create_point_quota_last_slot_consequence
 import roy.shared.generated.resources.create_point_quota_blocked_title
 import roy.shared.generated.resources.create_point_quota_blocked_support
 import roy.shared.generated.resources.create_point_month_quota
-import roy.shared.generated.resources.create_point_nearby_body
-import roy.shared.generated.resources.create_point_nearby_item
-import roy.shared.generated.resources.create_point_nearby_title
 import roy.shared.generated.resources.create_point_network
 import roy.shared.generated.resources.create_point_ok
 import roy.shared.generated.resources.create_point_presets_failure
@@ -135,20 +131,11 @@ internal fun CreatePointScreen(
             useTertiaryCancel = true,
             eventHandler = eventHandler,
         )
-        is CreatePointDialog.Nearby -> {
-            val lines = mutableListOf<String>()
-            for (point in dialog.points) {
-                lines += stringResource(Res.string.create_point_nearby_item, point.address, point.distanceMeters.roundToInt())
-            }
-            NearbyPointCreationPanel(
-                title = stringResource(Res.string.create_point_nearby_title),
-                body = stringResource(Res.string.create_point_nearby_body),
-                points = lines,
-                confirm = stringResource(Res.string.create_point_continue),
-                cancel = stringResource(Res.string.create_point_cancel),
-                eventHandler = eventHandler,
-            )
-        }
+        is CreatePointDialog.Nearby -> NearbyPointCreationPanel(
+            position = viewState.draft.position,
+            points = dialog.points,
+            eventHandler = eventHandler,
+        )
         CreatePointDialog.LastSlot -> PointCreationQuotaPanel(
             title = stringResource(Res.string.create_point_last_slot_title),
             supportingText = stringResource(Res.string.create_point_quota_last_slot_support),
