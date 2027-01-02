@@ -17,6 +17,9 @@
     <string name="map_close">Закрыть</string>
     <string name="map_reset_filter">Сбросить фильтр</string>
     <string name="map_retry">Повторить</string>
+    <string name="map_preview_topics_one">%1$d тема</string>
+    <string name="map_preview_topics_few">%1$d темы</string>
+    <string name="map_preview_topics_many">%1$d тем</string>
     <string name="map_people_one">%1$d участник</string>
     <string name="map_people_few">%1$d участника</string>
     <string name="map_people_many">%1$d участников</string>

@@ -37,16 +37,17 @@ import roy.shared.generated.resources.map_details
 import roy.shared.generated.resources.map_people_few
 import roy.shared.generated.resources.map_people_many
 import roy.shared.generated.resources.map_people_one
+import roy.shared.generated.resources.map_preview_topics_few
+import roy.shared.generated.resources.map_preview_topics_many
+import roy.shared.generated.resources.map_preview_topics_one
 
 @Composable
-internal fun PointPreviewCard(point: Point, filterTopicKey: String?, isEnabled: Boolean, onOpen: () -> Unit) {
+internal fun PointPreviewCard(point: Point, isEnabled: Boolean, onOpen: () -> Unit) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
     val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val shape = RoundedCornerShape(dimensions.radii.medium)
-    val topic = point.topics.firstOrNull { it.presetKey == filterTopicKey } ?: point.topics.firstOrNull()
-    val people = russianCountResource(point.peopleCount.toLong(), Res.string.map_people_one, Res.string.map_people_few, Res.string.map_people_many)
     Row(
         modifier = Modifier.heightIn(min = dimensions.minimumTouchTarget)
             .shadow(spacing.extraSmall, shape).clip(shape).background(colors.surfaceElevated)
@@ -64,16 +65,29 @@ internal fun PointPreviewCard(point: Point, filterTopicKey: String?, isEnabled: 
                 overflow = TextOverflow.Ellipsis,
             )
             val labelStyle = typography.caption.copy(color = colors.textSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall), verticalAlignment = Alignment.CenterVertically) {
-                if (topic != null) {
-                    BasicText(topicPictogram(topic.presetKey), Modifier.clearAndSetSemantics {}, style = labelStyle)
-                    BasicText(
-                        topic.label, Modifier.weight(1f, fill = false),
-                        style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            val topicCount = point.topics.size
+            if (topicCount > 1) {
+                val countLabel = russianCountResource(
+                    topicCount.toLong(), Res.string.map_preview_topics_one,
+                    Res.string.map_preview_topics_few, Res.string.map_preview_topics_many,
+                )
+                BasicText(stringResource(countLabel, topicCount), style = labelStyle, maxLines = 1)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall), verticalAlignment = Alignment.CenterVertically) {
+                    val topic = point.topics.singleOrNull()
+                    if (topic != null) {
+                        BasicText(topicPictogram(topic.presetKey), Modifier.clearAndSetSemantics {}, style = labelStyle)
+                        BasicText(
+                            topic.label, Modifier.weight(1f, fill = false),
+                            style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        BasicText("·", style = labelStyle)
+                    }
+                    val people = russianCountResource(
+                        point.peopleCount.toLong(), Res.string.map_people_one, Res.string.map_people_few, Res.string.map_people_many,
                     )
-                    BasicText("·", style = labelStyle)
+                    BasicText(stringResource(people, point.peopleCount), style = labelStyle)
                 }
-                BasicText(stringResource(people, point.peopleCount), style = labelStyle)
             }
         }
         val arrowColor = if (isEnabled) colors.primaryActionBackground else colors.textDisabled
