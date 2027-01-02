@@ -8,5 +8,5 @@ internal sealed class ProfileViewAction {
     data object GoBack : ProfileViewAction()
     data object OpenNotifications : ProfileViewAction()
     data object OpenNotificationSettings : ProfileViewAction()
-    data object OpenImagePicker : ProfileViewAction()
+    data class OpenImagePicker(val source: ProfileImageSource) : ProfileViewAction()
 }

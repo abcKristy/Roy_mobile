@@ -5,8 +5,10 @@ import com.example.roy.domain.profile.MAX_PROFILE_AVATAR_BYTES
 import com.example.roy.domain.profile.PickImageResult
 import com.example.roy.domain.profile.ProfileProblem
 
+internal enum class ProfileImageSource { Camera, Gallery }
+
 @Composable
-internal expect fun rememberProfileImagePicker(onResult: (PickImageResult) -> Unit): () -> Unit
+internal expect fun rememberProfileImagePicker(onResult: (PickImageResult) -> Unit): (ProfileImageSource) -> Unit
 
 internal fun pickedProfileImage(bytes: ByteArray): PickImageResult {
     if (bytes.size > MAX_PROFILE_AVATAR_BYTES) return PickImageResult.Failure(ProfileProblem.TooLarge)

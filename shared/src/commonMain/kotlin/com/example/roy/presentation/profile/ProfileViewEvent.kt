@@ -24,7 +24,7 @@ internal sealed class ProfileViewEvent {
     data object OnScreenClosed : ProfileViewEvent()
     data class OnNameChanged(val value: String) : ProfileViewEvent()
     data object OnSaveName : ProfileViewEvent()
-    data object OnPickAvatarRequested : ProfileViewEvent()
+    data class OnPickAvatarRequested(val source: ProfileImageSource) : ProfileViewEvent()
     data class OnAvatarPicked(val result: PickImageResult) : ProfileViewEvent()
     data object OnDeleteAvatarRequested : ProfileViewEvent()
     class OnCurrentPasswordChanged(val value: String) : ProfileViewEvent()

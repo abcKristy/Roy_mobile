@@ -47,7 +47,7 @@ internal fun ProfileScreen(
             is ProfileViewAction.OpenSection -> onOpenSection(action.section)
             ProfileViewAction.OpenAbout -> onOpenAbout()
             ProfileViewAction.GoBack -> onBack()
-            ProfileViewAction.OpenImagePicker -> pickImage()
+            is ProfileViewAction.OpenImagePicker -> pickImage(action.source)
             ProfileViewAction.OpenNotifications -> onOpenNotifications()
             ProfileViewAction.OpenNotificationSettings -> onOpenNotificationSettings()
         }

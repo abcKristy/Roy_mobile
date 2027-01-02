@@ -1,13 +1,14 @@
 <resources>
     <string name="profile_account_name">Имя</string>
-    <string name="profile_name">Имя профиля</string>
     <string name="profile_save_name">Сохранить имя</string>
     <string name="profile_phone">Телефон</string>
     <string name="profile_age">Возраст</string>
     <string name="profile_photo">Фото профиля</string>
-    <string name="profile_pick_photo">Выбрать фото</string>
+    <string name="profile_pick_photo">Изменить фото</string>
+    <string name="profile_photo_camera">Камера</string>
+    <string name="profile_photo_gallery">Галерея</string>
     <string name="profile_remove_photo">Удалить фото</string>
-    <string name="profile_remove_photo_body">Вместо фото будут показаны инициалы.</string>
+    <string name="profile_remove_photo_body">Вместо фото будет показан стандартный аватар.</string>
     <string name="profile_password_heading">Пароль</string>
     <string name="profile_current_password">Текущий пароль</string>
     <string name="profile_new_password">Новый пароль</string>
