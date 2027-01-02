@@ -137,17 +137,7 @@ internal fun AppNavHost(
                 dismissOnClickOutside = false,
                 usePlatformDefaultWidth = false,
             ),
-        ) {
-            val radius = AppTheme.dimensions.radii.dialog
-            Box(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
-                Box(
-                    Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight(0.94f)
-                        .clip(RoundedCornerShape(topStart = radius, topEnd = radius)),
-                ) {
-                    latestTarget()
-                }
-            }
-        }
+        ) { latestTarget() }
         composable<AppRoute.Profile> { latestProfile() }
         composable<AppRoute.Settings> { settings() }
         composable<AppRoute.SettingsSection> { settingsSection(it.toRoute<AppRoute.SettingsSection>()) }
@@ -157,5 +147,26 @@ internal fun AppNavHost(
             exitTransition = { exitMapChatTab() },
         ) { latestChats() }
         composable<AppRoute.Notifications> { latestNotifications(it.toRoute<AppRoute.Notifications>()) }
+    }
+}
+
+@Composable
+internal fun ProtectedTargetPanel(
+    onScrimClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val latestScrimClick by rememberUpdatedState(onScrimClick)
+    val radius = AppTheme.dimensions.radii.dialog
+    Box(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
+        if (onScrimClick != null) {
+            Box(Modifier.matchParentSize().pointerInput(Unit) {
+                detectTapGestures { latestScrimClick?.invoke() }
+            })
+        }
+        Box(
+            Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight(0.94f)
+                .clip(RoundedCornerShape(topStart = radius, topEnd = radius))
+                .then(if (onScrimClick != null) Modifier.pointerInput(Unit) { detectTapGestures {} } else Modifier),
+        ) { content() }
     }
 }

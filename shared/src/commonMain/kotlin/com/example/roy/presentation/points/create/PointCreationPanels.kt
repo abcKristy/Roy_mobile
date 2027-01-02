@@ -1,10 +1,13 @@
 package com.example.roy.presentation.points.create
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -17,9 +20,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -45,8 +51,9 @@ internal fun EditCreatePointFieldDialog(
     cancel: String,
     useTertiaryCancel: Boolean = false,
     eventHandler: (CreatePointViewEvent) -> Unit,
+    onScrimClick: () -> Unit,
 ) {
-    PointCreationPanelFrame(title, confirm, cancel, eventHandler, useTertiaryCancel = useTertiaryCancel) {
+    PointCreationPanelFrame(title, confirm, cancel, eventHandler, useTertiaryCancel, onScrimClick) {
         if (body != null) PanelSupportingText(body)
         val focus = remember { FocusRequester() }
         AppTextField(
@@ -71,7 +78,8 @@ private fun PointCreationPanelFrame(
     confirm: String,
     cancel: String,
     eventHandler: (CreatePointViewEvent) -> Unit,
-    useTertiaryCancel: Boolean = false,
+    useTertiaryCancel: Boolean,
+    onScrimClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val onCancel = { eventHandler(CreatePointViewEvent.OnCancelDialog) }
@@ -79,13 +87,10 @@ private fun PointCreationPanelFrame(
         if (useTertiaryCancel) TertiaryButton(cancel, onCancel, modifier)
         else SecondaryButton(cancel, onCancel, modifier)
     }
-    Dialog(
-        onDismissRequest = onCancel,
-        properties = DialogProperties(dismissOnClickOutside = false),
-    ) {
+    PointCreationModal(onCancel = onCancel, onScrimClick = onScrimClick) { panelModifier ->
         val dimensions = AppTheme.dimensions
         Column(
-            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
+            modifier = panelModifier
                 .background(AppTheme.colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.compact),
@@ -105,6 +110,32 @@ private fun PointCreationPanelFrame(
                         PrimaryButton(confirm, { eventHandler(CreatePointViewEvent.OnConfirmDialog) }, Modifier.weight(1f))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PointCreationModal(
+    onCancel: () -> Unit,
+    onScrimClick: () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val latestScrimClick = rememberUpdatedState(onScrimClick)
+    Dialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+    ) {
+        Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
+            Box(Modifier.matchParentSize().pointerInput(Unit) {
+                detectTapGestures { latestScrimClick.value() }
+            })
+            Box(
+                Modifier.padding(horizontal = AppTheme.dimensions.spacing.large)
+                    .widthIn(max = 420.dp).fillMaxWidth()
+                    .pointerInput(Unit) { detectTapGestures {} },
+            ) {
+                content(Modifier.fillMaxWidth())
             }
         }
     }

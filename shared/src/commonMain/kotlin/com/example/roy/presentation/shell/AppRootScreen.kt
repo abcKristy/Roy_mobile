@@ -106,6 +106,7 @@ import com.example.roy.presentation.chats.ChatListViewEvent
 import com.example.roy.presentation.chats.EmptyChatList
 import com.example.roy.presentation.points.detail.PointDetailEvent
 import com.example.roy.presentation.navigation.AppNavHost
+import com.example.roy.presentation.navigation.ProtectedTargetPanel
 import com.example.roy.presentation.navigation.mainTab
 import com.example.roy.presentation.navigation.openTab
 import kotlinx.coroutines.flow.Flow
@@ -703,14 +704,16 @@ internal fun AppRootScreen(
                     if (current != null && meeting != null && sessionStatus == SessionStatus.Active(current.scopeId)) {
                         var retry by remember(current) { mutableLongStateOf(0L) }
                         var failed by remember(current) { mutableStateOf(false) }
-                        if (failed) {
-                            ErrorState(
-                                stringResource(Res.string.protected_unavailable),
-                                isRetryEnabled = true,
-                                onRetry = { failed = false; retry++ },
-                                mode = ErrorMode.Fullscreen,
-                            )
-                        } else LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.auth_restore))
+                        ProtectedTargetPanel {
+                            if (failed) {
+                                ErrorState(
+                                    stringResource(Res.string.protected_unavailable),
+                                    isRetryEnabled = true,
+                                    onRetry = { failed = false; retry++ },
+                                    mode = ErrorMode.Fullscreen,
+                                )
+                            } else LoadingState(LoadingMode.Fullscreen, stringResource(Res.string.auth_restore))
+                        }
                         LaunchedEffect(current, retry) {
                             val result = session.readProtected(current.scopeId) { chatHistory.detail(meeting.chatId, it) }
                             if (!isCurrentTarget(current) || session.state.value != SessionStatus.Active(current.scopeId)) {
