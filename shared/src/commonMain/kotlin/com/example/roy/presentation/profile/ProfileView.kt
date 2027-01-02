@@ -82,38 +82,50 @@ internal fun ProfileView(
         return
     }
     val spacing = AppTheme.dimensions.spacing
-    Column(
-        Modifier.fillMaxSize().background(AppTheme.colors.background)
-            .verticalScroll(rememberScrollState()).imePadding()
-            .padding(horizontal = spacing.comfortable)
-            .padding(top = spacing.medium, bottom = spacing.comfortable),
-        verticalArrangement = Arrangement.spacedBy(spacing.compact),
-    ) {
-        val title = when (page) {
-            ProfilePage.Settings -> Res.string.profile_settings_heading
-            ProfilePage.Identity -> Res.string.profile_edit
-            ProfilePage.Security -> Res.string.profile_settings_security
-            ProfilePage.Overview, ProfilePage.Account -> Res.string.profile_settings_heading
+    val isIdentity = page == ProfilePage.Identity
+    val pageModifier = Modifier.fillMaxSize().background(AppTheme.colors.background)
+    Column(if (isIdentity) pageModifier.imePadding() else pageModifier) {
+        val contentModifier = if (isIdentity) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxSize()
+        val scrollModifier = contentModifier.verticalScroll(rememberScrollState())
+        Column(
+            (if (isIdentity) scrollModifier else scrollModifier.imePadding())
+                .padding(horizontal = spacing.comfortable)
+                .padding(top = spacing.medium, bottom = spacing.comfortable),
+            verticalArrangement = Arrangement.spacedBy(spacing.compact),
+        ) {
+            val title = when (page) {
+                ProfilePage.Settings -> Res.string.profile_settings_heading
+                ProfilePage.Identity -> Res.string.profile_edit
+                ProfilePage.Security -> Res.string.profile_settings_security
+                ProfilePage.Overview, ProfilePage.Account -> Res.string.profile_settings_heading
+            }
+            val canGoBack = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
+                !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen
+            val onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) }
+            if (page == ProfilePage.Identity) {
+                ProfileSectionHeader(stringResource(title), canGoBack, onBack)
+            } else {
+                AppScreenHeader(
+                    title = stringResource(title),
+                    onBack = onBack,
+                    backLabel = stringResource(Res.string.profile_back),
+                    isBackEnabled = canGoBack,
+                )
+            }
+            ProfileLoadFeedback(viewState, eventHandler)
+            when (page) {
+                ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
+                ProfilePage.Identity -> ProfileIdentityEditor(viewState, eventHandler)
+                ProfilePage.Security -> ProfilePasswordEditor(viewState, eventHandler)
+                ProfilePage.Overview, ProfilePage.Account -> Unit
+            }
         }
-        val canGoBack = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
-            !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen
-        val onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) }
-        if (page == ProfilePage.Identity) {
-            ProfileSectionHeader(stringResource(title), canGoBack, onBack)
-        } else {
-            AppScreenHeader(
-                title = stringResource(title),
-                onBack = onBack,
-                backLabel = stringResource(Res.string.profile_back),
-                isBackEnabled = canGoBack,
+        if (isIdentity) {
+            ProfileIdentitySaveButton(
+                viewState,
+                eventHandler,
+                Modifier.padding(start = spacing.comfortable, end = spacing.comfortable, bottom = spacing.comfortable),
             )
-        }
-        ProfileLoadFeedback(viewState, eventHandler)
-        when (page) {
-            ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
-            ProfilePage.Identity -> ProfileIdentityEditor(viewState, eventHandler)
-            ProfilePage.Security -> ProfilePasswordEditor(viewState, eventHandler)
-            ProfilePage.Overview, ProfilePage.Account -> Unit
         }
     }
 }
@@ -137,8 +149,12 @@ internal fun ProfileEditorDialog(
     val busy = viewState.operation != null || viewState.isPickerPending
     ProfileEditPanelFrame(isBusy = busy, onDismiss = { eventHandler(ProfileViewEvent.OnEditorDismissed) }) {
         ProfileHeading(stringResource(if (editor == ProfileEditor.Identity) Res.string.profile_edit else Res.string.profile_new_password))
-        if (editor == ProfileEditor.Identity) ProfileIdentityEditor(viewState, eventHandler)
-        else ProfilePasswordEditor(viewState, eventHandler)
+        if (editor == ProfileEditor.Identity) {
+            ProfileIdentityEditor(viewState, eventHandler)
+            ProfileIdentitySaveButton(viewState, eventHandler)
+        } else {
+            ProfilePasswordEditor(viewState, eventHandler)
+        }
     }
 }
 

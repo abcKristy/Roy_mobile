@@ -62,7 +62,7 @@ import roy.shared.generated.resources.profile_photo_camera
 import roy.shared.generated.resources.profile_photo_gallery
 import roy.shared.generated.resources.profile_pick_photo
 import roy.shared.generated.resources.profile_remove_photo
-import roy.shared.generated.resources.profile_save_name
+import roy.shared.generated.resources.profile_save_changes
 import roy.shared.generated.resources.tab_profile
 
 @Composable
@@ -127,13 +127,6 @@ internal fun ProfileIdentityEditor(state: ProfileViewState, eventHandler: (Profi
     state.error?.takeIf { state.failedOperation == ProfileOperation.Avatar && state.dialog == null }
         ?.let { ProfileText(stringResource(it.resource), live = true) }
     ProfileEditorNameField(state, eventHandler)
-    PrimaryButton(
-        stringResource(Res.string.profile_save_name),
-        { eventHandler(ProfileViewEvent.OnSaveName) },
-        modifier = Modifier.fillMaxWidth(),
-        isEnabled = state.canSaveName,
-        isSubmitting = state.operation == ProfileOperation.Name,
-    )
     FavoriteSportPreview(state) { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) }
     val notice = when (state.notice) {
         ProfileNotice.NameSaved -> Res.string.profile_name_saved
@@ -149,6 +142,21 @@ internal fun ProfileIdentityEditor(state: ProfileViewState, eventHandler: (Profi
             eventHandler(ProfileViewEvent.OnPickAvatarRequested(source))
         }
     }
+}
+
+@Composable
+internal fun ProfileIdentitySaveButton(
+    state: ProfileViewState,
+    eventHandler: (ProfileViewEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PrimaryButton(
+        stringResource(Res.string.profile_save_changes),
+        { eventHandler(ProfileViewEvent.OnSaveName) },
+        modifier = modifier.fillMaxWidth(),
+        isEnabled = state.canSaveName,
+        isSubmitting = state.operation == ProfileOperation.Name,
+    )
 }
 
 @Composable
