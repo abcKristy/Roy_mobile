@@ -1,5 +1,6 @@
 package com.example.roy.presentation.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
@@ -22,9 +24,11 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.AuthInputLimits
+import com.example.roy.presentation.auth.components.BirthDateVisualTransformation
 import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
 import com.example.roy.presentation.components.ScreenBackButton
@@ -36,6 +40,7 @@ import com.example.roy.presentation.auth.components.PasswordVisibilityButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.theme.AppTheme
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.*
 
@@ -59,6 +64,7 @@ internal fun RegistrationView(
     val focus = LocalFocusManager.current
     val phoneFocus = remember { FocusRequester() }
     val passwordFocus = remember { FocusRequester() }
+    val birthDateFocus = remember { FocusRequester() }
     val hasErrors = errors.isNotEmpty()
     val isFilled = viewState.displayName.isNotBlank() && viewState.phone.length > MobilePhoneNumber.Prefix.length && password.isNotBlank() &&
         viewState.birthDate != null
@@ -101,7 +107,6 @@ internal fun RegistrationView(
                 if (isFilled && !hasErrors) {
                     stringResource(Res.string.registration_check_intro, viewState.displayName.trim())
                 } else stringResource(when {
-                    errors.containsKey(AuthField.AgeYears) -> Res.string.registration_minimum_age
                     hasErrors -> Res.string.registration_errors_intro
                     else -> Res.string.auth_create_intro
                 }),
@@ -151,26 +156,40 @@ internal fun RegistrationView(
                         )
                     }),
                     imeAction = ImeAction.Next,
-                    onImeAction = { openDate() },
+                    onImeAction = { birthDateFocus.requestFocus() },
                 )
                 val birthDateLabel = stringResource(Res.string.registration_birth_date)
-                Box {
-                    AppTextField(
-                        value = viewState.birthDate?.formatted.orEmpty(), label = birthDateLabel,
-                        onValueChange = {}, errorText = errors[AuthField.AgeYears],
-                        isEnabled = enabled, isReadOnly = true, isCompact = true,
-                        valueTextStyle = fieldTextStyle,
-                        labelTextStyle = fieldLabelStyle,
-                        placeholder = stringResource(Res.string.registration_date_placeholder),
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                    Box(Modifier.matchParentSize().clickable(enabled = enabled, role = Role.Button, onClick = openDate)
-                        .semantics {
-                            contentDescription = birthDateLabel
-                            stateDescription = viewState.birthDate?.formatted.orEmpty()
-                            errors[AuthField.AgeYears]?.let { error(it) }
-                        })
-                }
+                val calendarLabel = stringResource(Res.string.registration_open_birth_date_calendar)
+                AppTextField(
+                    value = viewState.birthDateInput,
+                    label = birthDateLabel,
+                    onValueChange = { eventHandler(AuthViewEvent.OnBirthDateInputChanged(it)) },
+                    modifier = Modifier.focusRequester(birthDateFocus),
+                    errorText = errors[AuthField.AgeYears],
+                    isEnabled = enabled,
+                    isCompact = true,
+                    valueTextStyle = fieldTextStyle,
+                    labelTextStyle = fieldLabelStyle,
+                    placeholder = stringResource(Res.string.registration_date_placeholder),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    visualTransformation = BirthDateVisualTransformation,
+                    onImeAction = { focus.clearFocus() },
+                    trailingContent = {
+                        Box(
+                            modifier = Modifier.size(dimensions.minimumTouchTarget)
+                                .clickable(enabled = enabled, role = Role.Button, onClick = openDate)
+                                .semantics { contentDescription = calendarLabel },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                painter = painterResource(Res.drawable.onboarding_ticket_calendar),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(if (enabled) colors.textSecondary else colors.textDisabled),
+                                modifier = Modifier.size(dimensions.iconSize),
+                            )
+                        }
+                    },
+                )
             }
             if (formError != null) {
                 Spacer(Modifier.height(spacing.compact))

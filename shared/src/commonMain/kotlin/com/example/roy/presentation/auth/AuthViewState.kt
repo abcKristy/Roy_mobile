@@ -11,8 +11,7 @@ internal data class AuthViewState(
     val mode: AuthMode,
     val phone: String = MobilePhoneNumber.Prefix,
     val displayName: String = "",
-    val ageInput: String = "",
-    val birthDate: BirthDate? = null,
+    val birthDateInput: String = "",
     val birthDateDraft: BirthDate = BirthDate(2002, 5, 14),
     val isBirthDatePickerVisible: Boolean = false,
     val policy: PrivacyPolicy? = null,
@@ -24,4 +23,6 @@ internal data class AuthViewState(
     val remoteFieldError: AuthField? = null,
     val formError: AuthErrorCode? = null,
     val phoneInputRejected: Boolean = false,
-)
+) {
+    val birthDate: BirthDate? get() = BirthDate.parse(birthDateInput)
+}

@@ -8,7 +8,7 @@ internal sealed class AuthViewEvent {
     data object OnBirthDatePickerDismissed : AuthViewEvent()
     data object OnBirthDateConfirmed : AuthViewEvent()
     data class OnBirthDateDraftChanged(val value: BirthDate) : AuthViewEvent()
-    data class OnAgeChanged(val value: String) : AuthViewEvent()
+    data class OnBirthDateInputChanged(val value: String) : AuthViewEvent()
     data class OnConsentChanged(val checked: Boolean) : AuthViewEvent()
     class OnSubmit(val password: String) : AuthViewEvent()
     class OnPasswordChanged(val value: String) : AuthViewEvent()

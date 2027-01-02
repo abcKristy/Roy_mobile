@@ -1,5 +1,7 @@
 package com.example.roy.domain.auth
 
+internal const val MINIMUM_REGISTRATION_AGE = 12
+
 internal enum class AuthMode {
     Login,
     Register,
@@ -74,7 +76,7 @@ internal class ValidateAuthInput {
             errors[AuthField.DisplayName] = AuthFieldError.DisplayNameLength
         }
         val age = input.ageInput.trim().toIntOrNull()
-        if (age == null || age !in 12..Short.MAX_VALUE.toInt()) {
+        if (age == null || age !in MINIMUM_REGISTRATION_AGE..Short.MAX_VALUE.toInt()) {
             errors[AuthField.AgeYears] = AuthFieldError.InvalidAge
         }
         val version = input.acceptedPrivacyPolicyVersion?.takeIf { it.isNotBlank() }

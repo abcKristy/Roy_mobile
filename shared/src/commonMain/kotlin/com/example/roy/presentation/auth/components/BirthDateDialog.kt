@@ -43,7 +43,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
     val spacing = dimensions.spacing
     val dayList = rememberLazyListState(initialFirstVisibleItemIndex = date.day - 1)
     val monthList = rememberLazyListState(initialFirstVisibleItemIndex = date.month - 1)
-    val yearList = rememberLazyListState(initialFirstVisibleItemIndex = date.year - 1900)
+    val yearList = rememberLazyListState(initialFirstVisibleItemIndex = date.year - BirthDate.FirstCalendarYear)
     val isScrolling = dayList.isScrollInProgress || monthList.isScrollInProgress || yearList.isScrollInProgress
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(horizontal = spacing.extraLarge, vertical = spacing.large)
@@ -73,8 +73,8 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                         { onChange(date.copy(day = it + 1)) }, dayList, wheelModifier)
                     DateWheel(stringResource(Res.string.registration_month), months, date.month - 1,
                         { onChange(date.copy(month = it + 1)) }, monthList, wheelModifier)
-                    DateWheel(stringResource(Res.string.registration_year), (1900..year).map(Int::toString), date.year - 1900,
-                        { onChange(date.copy(year = it + 1900)) }, yearList, wheelModifier)
+                    DateWheel(stringResource(Res.string.registration_year), (BirthDate.FirstCalendarYear..year).map(Int::toString), date.year - BirthDate.FirstCalendarYear,
+                        { onChange(date.copy(year = it + BirthDate.FirstCalendarYear)) }, yearList, wheelModifier)
                 }
                 // Reserve the header and action before measuring scrollable wheels, keeping Done reachable.
                 Column(Modifier.weight(1f, fill = false).fillMaxWidth()
@@ -92,7 +92,7 @@ internal fun BirthDateDialog(date: BirthDate, onChange: (BirthDate) -> Unit, onC
                 PrimaryButton(stringResource(Res.string.registration_done), {
                     // Capture every visible centre synchronously; a queued wheel event cannot confirm a stale date.
                     onChange(BirthDate(
-                        year = (yearList.centredIndex() ?: (date.year - 1900)) + 1900,
+                        year = (yearList.centredIndex() ?: (date.year - BirthDate.FirstCalendarYear)) + BirthDate.FirstCalendarYear,
                         month = (monthList.centredIndex() ?: (date.month - 1)) + 1,
                         day = (dayList.centredIndex() ?: (date.day - 1)) + 1,
                     ).coerceDay())
