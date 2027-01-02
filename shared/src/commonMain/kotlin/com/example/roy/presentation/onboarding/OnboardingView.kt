@@ -108,7 +108,7 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
             isEnabled = !viewState.isPermissionRequesting,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         )
-        Spacer(Modifier.height(spacing.space48))
+        Spacer(Modifier.height(spacing.compact))
     }
 }
 
