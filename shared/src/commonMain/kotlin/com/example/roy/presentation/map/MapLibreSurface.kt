@@ -34,14 +34,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
+import org.maplibre.compose.util.DpPadding
 import org.maplibre.compose.logging.MapLogLevel
 import org.maplibre.compose.logging.MapLogSource
 import org.maplibre.compose.logging.MapLogger
 import org.maplibre.compose.logging.MapLogging
 import org.maplibre.compose.map.MapEvent
+import org.maplibre.compose.map.MapUiOptions
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.RenderStats
 import org.maplibre.compose.map.StyleLoadState
@@ -52,6 +55,7 @@ import org.maplibre.compose.util.VisibleBounds
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_selected
+import roy.shared.generated.resources.map_nearby
 import roy.shared.generated.resources.map_single
 import roy.shared.generated.resources.map_two
 import roy.shared.generated.resources.map_two_selected
@@ -73,6 +77,7 @@ import org.maplibre.spatialk.geojson.Position as LibrePosition
 
 internal class MapLibreSurface(
     private val styleUrl: String?,
+    private val uiOptions: MapUiOptions = MapUiOptions.Standard,
 ) : MapSurface {
     @Composable
     override fun Content(
@@ -82,6 +87,7 @@ internal class MapLibreSurface(
         onMapTapped: (Position) -> Unit,
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier,
+        selectedPointOverlay: (@Composable () -> Unit)?,
     ) {
         var useEmptyStyle by remember(styleUrl) { mutableStateOf(false) }
         val colors = AppTheme.colors
@@ -113,7 +119,7 @@ internal class MapLibreSurface(
             state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
                 key(marker.pointId) {
                     val selected = marker.pointId == state.selectedPointId
-                    val resource = when (marker.topicKeys.size) {
+                    val resource = if (marker.isMuted && !selected) Res.drawable.map_nearby else when (marker.topicKeys.size) {
                         2 -> if (selected) Res.drawable.map_two_selected else Res.drawable.map_two
                         3 -> if (selected) Res.drawable.map_three_selected else Res.drawable.map_three
                         in 4..Int.MAX_VALUE -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four
@@ -147,7 +153,7 @@ internal class MapLibreSurface(
                     SymbolLayer(
                         id = "point-${marker.pointId}",
                         source = source,
-                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, 55.4654.dp) else DpSize(38.dp, 48.dp)),
+                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, SelectedMapPinHeight) else DpSize(38.dp, 48.dp)),
                         iconAnchor = const(SymbolAnchor.Bottom),
                         iconAllowOverlap = const(true),
                         iconIgnorePlacement = const(true),
@@ -215,9 +221,25 @@ internal class MapLibreSurface(
         }
         LaunchedEffect(map, state.cameraCommand?.requestId) {
             state.cameraCommand?.let {
-                val camera = if (it.isZoomOnly) map.cameraPosition.copy(zoom = it.camera.zoom)
-                    else it.camera.toLibreCamera()
+                val camera = when {
+                    it.isZoomOnly -> map.cameraPosition.copy(zoom = it.camera.zoom)
+                    it.fitPositions.isNotEmpty() -> {
+                        val positions = it.fitPositions.unwrappedCoordinates()
+                        try {
+                            val fit = CameraFit(fitPadding = DpPadding(left = 48.dp, top = 96.dp, right = 64.dp, bottom = 128.dp))
+                            val fitted = map.cameraForCoordinates(positions, fit)
+                            fitted.copy(zoom = fitted.zoom.coerceAtMost(17.0))
+                        } catch (_: IllegalStateException) {
+                            it.camera.toLibreCamera()
+                        }
+                    }
+                    else -> it.camera.toLibreCamera()
+                }
                 map.setCameraPosition(camera)
+                if (it.fitPositions.isNotEmpty()) {
+                    val longitude = ((camera.center.longitude + 540.0) % 360.0) - 180.0
+                    cameraSettled(MapCamera(Position(camera.center.latitude, longitude), camera.zoom))
+                }
                 state.onCameraApplied(it.requestId)
             }
         }
@@ -226,7 +248,7 @@ internal class MapLibreSurface(
         // only expose each point to accessibility; they do not intercept physical gestures.
         MaplibreMap(modifier = modifier.semantics {
             if (state.devicePosition != null) contentDescription = deviceLabel
-        }, state = map, interactions = interactions) {
+        }, state = map, interactions = interactions, uiOptions = uiOptions) {
             state.markers.forEach { marker ->
                 key(marker.pointId) {
                     Box(Modifier.placedAt(marker.position.toLibrePosition(), Alignment.BottomCenter)
@@ -238,6 +260,16 @@ internal class MapLibreSurface(
                             onClick { onPinSelected(marker.pointId); true }
                         })
                 }
+            }
+            val selected = state.markers.firstOrNull { it.pointId == state.selectedPointId }
+            if (selected != null && selectedPointOverlay != null) {
+                AnchoredPointPreview(
+                    modifier = Modifier.matchParentSize(),
+                    projectPoint = {
+                        if (map.viewport == null) null else map.screenLocationFromPosition(selected.position.toLibrePosition())
+                    },
+                    content = selectedPointOverlay,
+                )
             }
         }
     }
@@ -280,3 +312,11 @@ private fun VisibleBounds.toRoyBounds(): BoundingBox? {
 }
 
 private fun Position.toLibrePosition() = LibrePosition(longitude = longitude, latitude = latitude)
+
+private fun List<Position>.unwrappedCoordinates(): List<LibrePosition> {
+    val reference = first().longitude
+    return map { position ->
+        val longitude = reference + ((position.longitude - reference + 540.0) % 360.0) - 180.0
+        LibrePosition(longitude = longitude, latitude = position.latitude)
+    }
+}

@@ -1,11 +1,16 @@
 package com.example.roy.presentation.map
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.example.roy.domain.map.BoundingBox
 import com.example.roy.domain.map.Position
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MapSurfaceContractTest {
     @Test
@@ -55,5 +60,24 @@ class MapSurfaceContractTest {
         assertEquals(pointId, moved.pointId)
         assertNotEquals(first.pointId, colocated.pointId)
         assertFailsWith<IllegalArgumentException> { MapMarker(pointId = " ", position = position) }
+    }
+
+    @Test
+    fun previewMovesWithPinAndFitsBesideMapEdges() {
+        val viewport = IntSize(390, 800)
+        val card = IntSize(240, 60)
+        val pointer = IntSize(16, 8)
+        val centered = assertNotNull(pointPreviewPlacement(viewport, IntOffset(160, 400), card, pointer, 12, 64, 55, 4))
+        val moved = assertNotNull(pointPreviewPlacement(viewport, IntOffset(190, 450), card, pointer, 12, 64, 55, 4))
+        assertTrue(centered.isAboveMarker)
+        assertEquals(IntOffset(30, 50), moved.card - centered.card)
+        assertEquals(IntOffset(30, 50), moved.pointer - centered.pointer)
+
+        val edge = assertNotNull(pointPreviewPlacement(viewport, IntOffset(5, 90), card, pointer, 12, 64, 55, 4))
+        assertTrue(!edge.isAboveMarker)
+        assertEquals(IntOffset(12, 102), edge.card)
+        assertEquals(94, edge.pointer.y)
+        assertTrue(edge.pointer.x in edge.card.x..(edge.card.x + card.width / 2))
+        assertNull(pointPreviewPlacement(viewport, IntOffset(-1, 90), card, pointer, 12, 64, 55, 4))
     }
 }

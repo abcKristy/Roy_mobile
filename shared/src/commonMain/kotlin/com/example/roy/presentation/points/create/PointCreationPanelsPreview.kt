@@ -1,6 +1,8 @@
 package com.example.roy.presentation.points.create
 
 import androidx.compose.runtime.Composable
+import com.example.roy.domain.map.Position
+import com.example.roy.domain.points.NearbyPoint
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.roy.presentation.components.preview.AppPreviewSurface
 import org.jetbrains.compose.resources.stringResource
@@ -9,10 +11,6 @@ import roy.shared.generated.resources.create_point_add_topic
 import roy.shared.generated.resources.create_point_address_manual_help
 import roy.shared.generated.resources.create_point_cancel
 import roy.shared.generated.resources.create_point_confirm_address
-import roy.shared.generated.resources.create_point_continue
-import roy.shared.generated.resources.create_point_nearby_body
-import roy.shared.generated.resources.create_point_nearby_title
-import roy.shared.generated.resources.create_point_nearby_item
 import roy.shared.generated.resources.create_point_panel_address_label
 import roy.shared.generated.resources.create_point_panel_address_title
 import roy.shared.generated.resources.create_point_panel_save_topic
@@ -55,6 +53,7 @@ private fun PreviewTopicPanel(darkTheme: Boolean) {
             fieldError = null,
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
+            useTertiaryCancel = true,
             eventHandler = {},
         )
     }
@@ -81,12 +80,10 @@ private fun PreviewAddressPanel(darkTheme: Boolean) {
 private fun PreviewNearbyPanel(darkTheme: Boolean) {
     AppPreviewSurface(darkTheme = darkTheme) {
         NearbyPointCreationPanel(
-            title = stringResource(Res.string.create_point_nearby_title),
-            body = stringResource(Res.string.create_point_nearby_body),
-            points = listOf(stringResource(Res.string.create_point_nearby_item, "Тестовая улица, 10", 65)),
-            confirm = stringResource(Res.string.create_point_continue),
-            cancel = stringResource(Res.string.create_point_cancel),
+            position = Position(55.7558, 37.6176),
+            points = listOf(NearbyPoint("sample", Position(55.7563, 37.6176), "Тестовая улица, 10", 55.0)),
             eventHandler = {},
+            showMap = false,
         )
     }
 }

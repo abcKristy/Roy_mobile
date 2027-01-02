@@ -1,12 +1,14 @@
 <resources>
-    <string name="profile_name">Имя профиля</string>
+    <string name="profile_account_name">Имя</string>
     <string name="profile_save_name">Сохранить имя</string>
-    <string name="profile_phone">Телефон: %1$s</string>
-    <string name="profile_age">Возраст: %1$d</string>
+    <string name="profile_phone">Телефон</string>
+    <string name="profile_age">Возраст</string>
     <string name="profile_photo">Фото профиля</string>
-    <string name="profile_pick_photo">Выбрать фото</string>
+    <string name="profile_pick_photo">Изменить фото</string>
+    <string name="profile_photo_camera">Камера</string>
+    <string name="profile_photo_gallery">Галерея</string>
     <string name="profile_remove_photo">Удалить фото</string>
-    <string name="profile_remove_photo_body">Вместо фото будут показаны инициалы.</string>
+    <string name="profile_remove_photo_body">Вместо фото будет показан стандартный аватар.</string>
     <string name="profile_password_heading">Пароль</string>
     <string name="profile_current_password">Текущий пароль</string>
     <string name="profile_new_password">Новый пароль</string>
@@ -22,10 +24,7 @@
     <string name="profile_deletion_currently_available">Аккаунт пока доступен. Результат удаления ещё неизвестен.</string>
     <string name="profile_check_deletion">Проверить аккаунт</string>
     <string name="profile_cancel">Отмена</string>
-    <string name="profile_policy">Политика конфиденциальности · %1$s</string>
-    <string name="profile_policy_retry">Загрузить ссылку на политику</string>
     <string name="profile_notifications">Уведомления</string>
-    <string name="profile_notification_settings">Настройки уведомлений</string>
     <string name="profile_loading">Загрузка профиля</string>
     <string name="profile_offline">Нет сети. Изменения недоступны.</string>
     <string name="profile_cached">Сохранённые данные профиля</string>
@@ -42,7 +41,6 @@
     <string name="profile_edit_hint">Имя и фото видны участникам встреч.</string>
     <string name="profile_intro">Ваш спортивный район</string>
     <string name="profile_notifications_hint">События и напоминания о встречах</string>
-    <string name="profile_notification_settings_hint">Выберите, какие уведомления получать</string>
     <string name="profile_settings_heading">Настройки</string>
     <string name="profile_security_hint">Изменить пароль для защиты аккаунта</string>
     <string name="profile_close">Закрыть</string>
@@ -76,7 +74,7 @@
     <string name="profile_meeting_count_one">%1$d встреча</string>
     <string name="profile_meeting_count_few">%1$d встречи</string>
     <string name="profile_meeting_count_many">%1$d встреч</string>
-    <string name="profile_recent_meeting_count">%1$d за последний месяц</string>
+    <string name="profile_recent_meeting_count">%1$d за месяц</string>
     <string name="profile_nearby_group_count_one">%1$d группа рядом</string>
     <string name="profile_nearby_group_count_few">%1$d группы рядом</string>
     <string name="profile_nearby_group_count_many">%1$d групп рядом</string>
@@ -90,7 +88,6 @@
     <string name="profile_settings_language">Язык</string>
     <string name="profile_settings_language_hint">Русский · изменить нельзя</string>
     <string name="profile_settings_theme">Тема: как в системе</string>
-    <string name="profile_settings_logout_hint">Завершить текущую сессию</string>
     <string name="profile_settings_expanded">Развёрнуто</string>
     <string name="profile_settings_collapsed">Свёрнуто</string>
     <string name="profile_settings_identity">Имя и фото</string>

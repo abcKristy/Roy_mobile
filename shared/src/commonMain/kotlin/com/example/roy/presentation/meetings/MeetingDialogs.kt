@@ -46,8 +46,9 @@ internal fun MeetingDialogs(
         null -> Unit
         MeetingSheet.List -> MeetingBrowserListPanel(viewState, eventHandler)
         MeetingSheet.Create -> MeetingCreateDialog(viewState, eventHandler)
-        is MeetingSheet.Detail -> MeetingBrowserDetailPanel(sheet.proposalId, viewState, eventHandler)
-        is MeetingSheet.Voters -> MeetingBrowserVotersPanel(sheet.proposalId, viewState, eventHandler, avatarContent)
+        is MeetingSheet.Detail, is MeetingSheet.Voters -> MeetingProposalPanel(
+            requireNotNull(sheet.proposalId), viewState, eventHandler, avatarContent,
+        )
         is MeetingSheet.Booking -> if (proposal != null && proposal.id == sheet.proposalId) {
             MeetingBookingConfirmationPanel(
                 proposal = proposal,

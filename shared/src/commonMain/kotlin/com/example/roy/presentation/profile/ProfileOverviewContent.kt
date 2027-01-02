@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -42,9 +45,9 @@ import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.meetings.meetingLocalFields
+import com.example.roy.presentation.core.russianCountResource
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.profile_age_years_few
@@ -134,8 +137,8 @@ internal fun ProfileOverviewContent(
                 )
             }
             state.overview?.let { overview ->
-                val nextMeetingContent: @Composable () -> Unit = {
-                    ProfileSummarySection(stringResource(Res.string.profile_next_meeting)) {
+                val nextMeetingCard: @Composable (Modifier) -> Unit = { modifier ->
+                    ProfileSummarySection(stringResource(Res.string.profile_next_meeting), modifier) {
                         val meeting = overview.nextMeeting
                         ProfileOverviewText(if (meeting == null) stringResource(Res.string.profile_next_meeting_empty) else {
                             val (date, time) = meetingLocalFields(meeting.startsAt)
@@ -148,27 +151,33 @@ internal fun ProfileOverviewContent(
                         })
                     }
                 }
-                val statisticsContent: @Composable () -> Unit = {
+                val meetingCountCard: @Composable (Modifier) -> Unit = { modifier ->
                     ProfileSummarySection(
                         stringResource(russianCountResource(
                             overview.meetingCount, Res.string.profile_meeting_count_one,
                             Res.string.profile_meeting_count_few, Res.string.profile_meeting_count_many,
                         ), overview.meetingCount),
+                        modifier,
                     ) {
                         ProfileOverviewText(stringResource(Res.string.profile_recent_meeting_count, overview.recentMeetingCount))
                     }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    // Each card must retain readable line lengths as the effective text size grows.
                     if (maxWidth >= 360.dp * LocalDensity.current.fontScale) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                            Box(Modifier.weight(2f)) { nextMeetingContent() }
-                            Box(Modifier.weight(1f)) { statisticsContent() }
+                        Row(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+                        ) {
+                            nextMeetingCard(Modifier.weight(2f).fillMaxHeight())
+                            meetingCountCard(Modifier.weight(1f).fillMaxHeight())
                         }
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                            nextMeetingContent()
-                            statisticsContent()
+                        Column(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            verticalArrangement = Arrangement.spacedBy(spacing.medium),
+                        ) {
+                            nextMeetingCard(Modifier.weight(1f))
+                            meetingCountCard(Modifier.weight(1f))
                         }
                     }
                 }
@@ -198,6 +207,9 @@ internal fun ProfileOverviewContent(
                         nearby.count, Res.string.profile_nearby_group_count_one,
                         Res.string.profile_nearby_group_count_few, Res.string.profile_nearby_group_count_many,
                     ), nearby.count),
+                    onClick = if (nearby?.points.isNullOrEmpty()) null else {
+                        { eventHandler(ProfileViewEvent.OnNearbyGroupsRequested) }
+                    },
                 ) {
                     if (nearby != null) {
                         ProfileOverviewText(
@@ -267,8 +279,10 @@ private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
 }
 
 @Composable
-internal fun ProfileSummarySection(title: String, content: @Composable () -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
+internal fun ProfileSummarySection(
+    title: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
+) {
+    AppCard(modifier = modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface, onClick = onClick) {
         BasicText(
             title, Modifier.semantics { heading() },
             style = AppTheme.typography.body.copy(fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary),
@@ -303,17 +317,4 @@ internal fun ProfileOverviewText(text: String, live: Boolean = false) {
         if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
         style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 17.sp, color = AppTheme.colors.textSecondary),
     )
-}
-
-/** The current profile copy is Russian, including when it is the device-language fallback. */
-private fun russianCountResource(
-    count: Long,
-    one: StringResource,
-    few: StringResource,
-    many: StringResource,
-): StringResource = when {
-    count % 100 in 11L..14L -> many
-    count % 10 == 1L -> one
-    count % 10 in 2L..4L -> few
-    else -> many
 }

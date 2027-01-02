@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.roy.domain.location.LocationPermission
 import com.example.roy.presentation.core.BaseViewModel
+import com.example.roy.presentation.media.MediaAuthorization
+import com.example.roy.presentation.media.MediaPermission
 import com.example.roy.push.PushAuthorization
 import kotlinx.coroutines.launch
 
@@ -22,8 +24,10 @@ internal data class OnboardingViewState(
     val pushAuthorization: PushAuthorization? = null,
     val isLocationRequesting: Boolean = false,
     val isPushRequesting: Boolean = false,
+    val mediaAuthorizations: Map<MediaPermission, MediaAuthorization> = emptyMap(),
+    val requestingMedia: MediaPermission? = null,
 ) {
-    val isPermissionRequesting: Boolean get() = isLocationRequesting || isPushRequesting
+    val isPermissionRequesting: Boolean get() = isLocationRequesting || isPushRequesting || requestingMedia != null
 }
 
 internal sealed class OnboardingViewEvent {
@@ -32,6 +36,11 @@ internal sealed class OnboardingViewEvent {
     data object OnSkip : OnboardingViewEvent()
     data object OnLocationPermission : OnboardingViewEvent()
     data object OnPushPermission : OnboardingViewEvent()
+    data class OnMediaPermission(val permission: MediaPermission) : OnboardingViewEvent()
+    data class OnMediaStatus(
+        val authorizations: Map<MediaPermission, MediaAuthorization>,
+        val finished: MediaPermission? = null,
+    ) : OnboardingViewEvent()
     data class OnLocationStatus(val permission: LocationPermission) : OnboardingViewEvent()
     data class OnLocationFinished(val permission: LocationPermission) : OnboardingViewEvent()
     data class OnPushStatus(val authorization: PushAuthorization?, val isRequesting: Boolean) : OnboardingViewEvent()
@@ -40,6 +49,8 @@ internal sealed class OnboardingViewEvent {
 internal sealed class OnboardingViewAction {
     data object RequestLocation : OnboardingViewAction()
     data object RequestPush : OnboardingViewAction()
+    data class RequestMedia(val permission: MediaPermission) : OnboardingViewAction()
+    data object OpenMediaSettings : OnboardingViewAction()
     data object OpenLocationSettings : OnboardingViewAction()
     data object OpenPushSettings : OnboardingViewAction()
 }
@@ -62,6 +73,10 @@ internal class OnboardingViewModel(
             OnboardingViewEvent.OnSkip -> onSkip()
             OnboardingViewEvent.OnLocationPermission -> onLocationPermission()
             OnboardingViewEvent.OnPushPermission -> onPushPermission()
+            is OnboardingViewEvent.OnMediaPermission -> onMediaPermission(event.permission)
+            is OnboardingViewEvent.OnMediaStatus -> updateState {
+                it.copy(mediaAuthorizations = event.authorizations, requestingMedia = it.requestingMedia.takeUnless { request -> request == event.finished })
+            }
             is OnboardingViewEvent.OnLocationStatus -> onLocationStatus(event.permission, false)
             is OnboardingViewEvent.OnLocationFinished -> onLocationStatus(event.permission, true)
             is OnboardingViewEvent.OnPushStatus -> onPushStatus(event)
@@ -99,15 +114,26 @@ internal class OnboardingViewModel(
 
     private fun onPushPermission() {
         val state = viewState.value
-        if (state.step != LastStep || state.isPermissionRequesting || state.pushAuthorization == null ||
-            state.pushAuthorization == PushAuthorization.Allowed
-        ) return
-        if (state.pushAuthorization == PushAuthorization.Denied || savedState.get<Boolean>(PushAskedKey) == true) {
+        if (state.step != LastStep || state.isPermissionRequesting || state.pushAuthorization == PushAuthorization.Allowed) return
+        if (state.pushAuthorization != PushAuthorization.NotAsked || savedState.get<Boolean>(PushAskedKey) == true) {
             emit(OnboardingViewAction.OpenPushSettings)
         } else {
             savedState[PushAskedKey] = true
             updateState { it.copy(isPushRequesting = true) }
             emit(OnboardingViewAction.RequestPush)
+        }
+    }
+
+    private fun onMediaPermission(permission: MediaPermission) {
+        val state = viewState.value
+        if (state.step != LastStep || state.isPermissionRequesting) return
+        when (state.mediaAuthorizations[permission] ?: MediaAuthorization.NotAsked) {
+            MediaAuthorization.Allowed -> Unit
+            MediaAuthorization.Denied -> emit(OnboardingViewAction.OpenMediaSettings)
+            MediaAuthorization.NotAsked -> {
+                updateState { it.copy(requestingMedia = permission) }
+                emit(OnboardingViewAction.RequestMedia(permission))
+            }
         }
     }
 

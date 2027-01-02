@@ -15,9 +15,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
-import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.presentation.auth.components.PasswordVisibilityButton
@@ -53,25 +55,20 @@ internal fun AuthView(
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding().imePadding()) {
         val viewportHeight = maxHeight
+        val headerFormat = if (maxWidth < 360.dp) AppHeaderFormat.Sheet else AppHeaderFormat.Screen
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .heightIn(min = viewportHeight)
                 .padding(horizontal = spacing.comfortable)
                 .padding(top = spacing.comfortable, bottom = spacing.medium),
         ) {
-            if (canGoBack) {
-                ScreenBackButton(
-                    onClick = { eventHandler(AuthViewEvent.OnBack) },
-                    isEnabled = enabled,
-                    contentDescription = stringResource(Res.string.login_back),
-                )
-            } else {
-                Spacer(Modifier.height(dimensions.minimumTouchTarget))
-            }
-            BasicText(
-                stringResource(if (errors.isNotEmpty()) Res.string.login_errors_title else Res.string.auth_login_title),
-                Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary),
+            AppScreenHeader(
+                title = stringResource(if (errors.isNotEmpty()) Res.string.login_errors_title else Res.string.auth_login_title),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                onBack = if (canGoBack) ({ eventHandler(AuthViewEvent.OnBack) }) else null,
+                backLabel = stringResource(Res.string.login_back),
+                isBackEnabled = enabled,
+                format = headerFormat,
             )
             Spacer(Modifier.height(spacing.compact))
             BasicText(

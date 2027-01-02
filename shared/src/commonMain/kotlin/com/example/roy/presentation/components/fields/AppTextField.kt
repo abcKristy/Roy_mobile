@@ -90,7 +90,6 @@ fun AppTextField(
     valueTextStyle: TextStyle? = null,
     labelTextStyle: TextStyle? = null,
     maxLength: Int? = null,
-    errorBelow: Boolean = !isCompact,
 ) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
@@ -100,14 +99,15 @@ fun AppTextField(
     val isFocused by interactions.collectIsFocusedAsState()
     val borderColor = when {
         !isEnabled -> colors.outline
-        errorText != null && errorBelow -> colors.error
+        errorText != null -> colors.error
         isFocused -> colors.accent
         else -> colors.surface
     }
-    val borderWidth = if (isEnabled && (isFocused || (errorText != null && errorBelow))) 2.dp else 1.dp
+    val borderWidth = if (isEnabled && (isFocused || errorText != null)) 2.dp else 1.dp
     val valueColor = if (isEnabled) colors.textPrimary else colors.textDisabled
     val labelColor = if (isEnabled) colors.textSecondary else colors.textDisabled
     val fieldTextStyle = valueTextStyle ?: if (isCompact) typography.bodySmall else typography.body
+    val verticalPadding = if (isCompact && label.isEmpty()) dimensions.spacing.none else dimensions.spacing.small
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
         BasicTextField(
@@ -137,18 +137,20 @@ fun AppTextField(
                         .heightIn(min = if (isCompact) dimensions.minimumTouchTarget else dimensions.textFieldMinHeight)
                         .background(colors.surface, shape)
                         .border(borderWidth, borderColor, shape)
-                        .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.small),
-                    verticalAlignment = if (trailingContent == null) Alignment.Top else Alignment.CenterVertically,
+                        .padding(horizontal = dimensions.spacing.medium, vertical = verticalPadding),
+                    verticalAlignment = if (trailingContent == null && label.isNotEmpty()) Alignment.Top else Alignment.CenterVertically,
                 ) {
                     Column(
                         Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
                     ) {
-                        BasicText(
-                            text = label,
-                            modifier = Modifier.clearAndSetSemantics {},
-                            style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
-                        )
+                        if (label.isNotEmpty()) {
+                            BasicText(
+                                text = label,
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = (labelTextStyle ?: typography.caption).copy(color = labelColor),
+                            )
+                        }
                         androidx.compose.foundation.layout.Box {
                             if (value.text.isEmpty() && placeholder != null) BasicText(
                                 text = placeholder,
@@ -157,16 +159,12 @@ fun AppTextField(
                             )
                             innerField()
                         }
-                        if (!errorBelow && errorText != null) BasicText(
-                            text = errorText,
-                            style = typography.caption.copy(color = colors.error),
-                        )
                     }
                     trailingContent?.invoke()
                 }
             },
         )
-        if (errorText != null && errorBelow) {
+        if (errorText != null) {
             BasicText(
                 text = errorText,
                 modifier = Modifier.padding(horizontal = dimensions.spacing.medium),

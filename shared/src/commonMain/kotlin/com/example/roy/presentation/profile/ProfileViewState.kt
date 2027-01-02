@@ -9,8 +9,8 @@ import com.example.roy.domain.profile.ProfileOverview
 import com.example.roy.domain.location.DeviceLocationResult
 
 internal enum class ProfileEditor { Identity, Password }
-internal enum class ProfileSettingsSection { Identity, Notifications, Account, Security }
-internal enum class ProfilePage { Overview, Settings, Identity, Notifications, Account, Security }
+internal enum class ProfileSettingsSection { Identity, Account, Security }
+internal enum class ProfilePage { Overview, Settings, Identity, Account, Security }
 
 internal data class ProfileViewState(
     val overview: ProfileOverview? = null,

@@ -1,55 +1,90 @@
 package com.example.roy.presentation.map
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.example.roy.domain.map.Point
-import com.example.roy.presentation.components.cards.AppCard
-import com.example.roy.presentation.components.AppScreenHeader
-import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.core.russianCountResource
+import com.example.roy.presentation.core.topicPictogram
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
-import roy.shared.generated.resources.map_location_title
+import roy.shared.generated.resources.map_details
+import roy.shared.generated.resources.map_people_few
+import roy.shared.generated.resources.map_people_many
+import roy.shared.generated.resources.map_people_one
 
 @Composable
-internal fun PointPreviewCard(
-    point: Point,
-    peopleLabel: String,
-    modifier: Modifier = Modifier,
-    actions: @Composable () -> Unit,
-) {
+internal fun PointPreviewCard(point: Point, filterTopicKey: String?, isEnabled: Boolean, onOpen: () -> Unit) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
-    val spacing = AppTheme.dimensions.spacing
-    AppCard(modifier = modifier.fillMaxWidth()) {
-        AppScreenHeader(title = stringResource(Res.string.map_location_title), format = AppHeaderFormat.Dialog)
-        BasicText(point.address, style = typography.bodySmall.copy(color = colors.textSecondary))
-        BasicText(peopleLabel, style = typography.bodySmall.copy(color = colors.textSecondary))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
-            verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
-        ) {
-            for (topic in point.topics.take(6)) {
-                BasicText(
-                    topic.label,
-                    modifier = Modifier.background(colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.pill))
-                        .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
-                    style = typography.caption.copy(color = colors.textPrimary),
-                )
-            }
-            if (point.topics.size > 6) {
-                BasicText("+${point.topics.size - 6}", style = typography.caption.copy(color = colors.textSecondary))
+    val dimensions = AppTheme.dimensions
+    val spacing = dimensions.spacing
+    val shape = RoundedCornerShape(dimensions.radii.medium)
+    val topic = point.topics.firstOrNull { it.presetKey == filterTopicKey } ?: point.topics.firstOrNull()
+    val people = russianCountResource(point.peopleCount.toLong(), Res.string.map_people_one, Res.string.map_people_few, Res.string.map_people_many)
+    Row(
+        modifier = Modifier.heightIn(min = dimensions.minimumTouchTarget)
+            .shadow(spacing.extraSmall, shape).clip(shape).background(colors.surfaceElevated)
+            .clickable(enabled = isEnabled, onClickLabel = stringResource(Res.string.map_details), role = Role.Button, onClick = onOpen)
+            .padding(start = spacing.compact, end = spacing.small, top = spacing.small, bottom = spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.small),
+    ) {
+        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
+            BasicText(
+                point.address,
+                modifier = Modifier.semantics { heading() },
+                style = typography.body.copy(color = colors.textPrimary, fontWeight = typography.button.fontWeight),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val labelStyle = typography.caption.copy(color = colors.textSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall), verticalAlignment = Alignment.CenterVertically) {
+                if (topic != null) {
+                    BasicText(topicPictogram(topic.presetKey), Modifier.clearAndSetSemantics {}, style = labelStyle)
+                    BasicText(
+                        topic.label, Modifier.weight(1f, fill = false),
+                        style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    BasicText("·", style = labelStyle)
+                }
+                BasicText(stringResource(people, point.peopleCount), style = labelStyle)
             }
         }
-        actions()
+        val arrowColor = if (isEnabled) colors.primaryActionBackground else colors.textDisabled
+        Canvas(Modifier.size(dimensions.iconSize)) {
+            val unit = size.width / 24f
+            fun x(value: Float) = if (layoutDirection == LayoutDirection.Ltr) value * unit else size.width - value * unit
+            drawPath(Path().apply {
+                moveTo(x(9f), 5f * unit)
+                lineTo(x(16f), 12f * unit)
+                lineTo(x(9f), 19f * unit)
+            }, arrowColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
     }
 }

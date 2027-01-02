@@ -22,12 +22,13 @@
     <string name="chat_message_report">Пожаловаться</string>
     <string name="chat_system_default">Событие чата</string>
     <string name="chat_system_member_joined">Участник присоединился</string>
+    <string name="chat_system_member_joined_named">%1$s присоединился</string>
     <string name="chat_system_member_left">Участник вышел</string>
     <string name="chat_system_meeting_proposed">Предложена встреча</string>
     <string name="chat_system_meeting_ready">Встреча готова к бронированию</string>
     <string name="chat_system_meeting_booked">Встреча забронирована</string>
     <string name="chat_system_booking_cancelled">Бронь встречи отменена</string>
-    <string name="chat_system_meeting_closed">Встреча закрыта</string>
+    <string name="chat_system_meeting_closed">Встреча отменена</string>
     <string name="chat_system_point_deleted">Точка удалена</string>
     <string name="chat_composer">Сообщение</string>
     <string name="chat_read_only">Только чтение</string>

@@ -29,6 +29,7 @@ internal data class ChatMessageDto(
             createdAt = Instant.parse(createdAt),
             systemProposalId = system?.proposalId,
             systemReason = system?.reason,
+            systemActorDisplayName = system?.actorDisplayName,
         )
     }
 }
@@ -41,4 +42,5 @@ internal data class ChatMessageSystemDto(
     val kind: String? = null,
     val proposalId: String? = null,
     val reason: String? = null,
+    val actorDisplayName: String? = null,
 )

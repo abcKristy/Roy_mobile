@@ -69,6 +69,7 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnOverviewRetry -> loadOverview()
             ProfileViewEvent.OnResumed -> onResumed()
             ProfileViewEvent.OnLocationRequested -> onLocationRequested()
+            ProfileViewEvent.OnNearbyGroupsRequested -> onNearbyGroupsRequested()
             ProfileViewEvent.OnFavoritesEditorOpened -> onFavoritesEditorOpened()
             ProfileViewEvent.OnFavoritesEditorDismissed -> onFavoritesEditorDismissed()
             is ProfileViewEvent.OnFavoriteSportToggled -> onFavoriteSportToggled(event.key)
@@ -82,7 +83,7 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnScreenClosed -> onScreenClosed()
             is ProfileViewEvent.OnNameChanged -> onNameChanged(event)
             ProfileViewEvent.OnSaveName -> onSaveName()
-            ProfileViewEvent.OnPickAvatarRequested -> onPickAvatarRequested()
+            is ProfileViewEvent.OnPickAvatarRequested -> pickAvatar(event.source)
             is ProfileViewEvent.OnAvatarPicked -> onAvatarPicked(event.result)
             ProfileViewEvent.OnDeleteAvatarRequested -> onDeleteAvatarRequested()
             is ProfileViewEvent.OnCurrentPasswordChanged -> onCurrentPasswordChanged(event)
@@ -94,7 +95,6 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnDialogConfirmed -> onDialogConfirmed()
             ProfileViewEvent.OnDialogDismissed -> onDialogDismissed()
             ProfileViewEvent.OnCheckDeletion -> onCheckDeletion()
-            ProfileViewEvent.OnOpenPolicy -> onOpenPolicy()
         }
     }
 
@@ -176,6 +176,16 @@ internal class ProfileViewModel(
                 }
             } finally { if (isCurrent) updateState { it.copy(isFavoritesSaving = false) } }
         }
+    }
+
+    private fun onNearbyGroupsRequested() {
+        if (!canNavigate()) return
+        if (location?.accessProblem() != null) {
+            loadOverview()
+            return
+        }
+        val points = viewState.value.overview?.nearbyGroups?.points.orEmpty()
+        if (points.isNotEmpty()) viewModelScope.launch { sendAction(ProfileViewAction.OpenNearbyGroups(points)) }
     }
 
     private fun onLocationRequested() {
@@ -273,10 +283,6 @@ internal class ProfileViewModel(
         edit(ProfileOperation.Name) { it.copy(nameDraft = event.value) }
     }
 
-    private fun onPickAvatarRequested() {
-        pickAvatar()
-    }
-
     private fun onDeleteAvatarRequested() {
         openDialog(ProfileDialog.AvatarRemoval)
     }
@@ -316,13 +322,6 @@ internal class ProfileViewModel(
         val state = viewState.value
         if (state.operation == null) {
             updateState { it.copy(dialog = null, deletionPassword = "", error = null, failedOperation = null) }
-        }
-    }
-
-    private fun onOpenPolicy() {
-        val state = viewState.value
-        state.policy?.let { policy ->
-            viewModelScope.launch { sendAction(ProfileViewAction.OpenPublishedPolicy(policy.url)) }
         }
     }
 
@@ -417,10 +416,10 @@ internal class ProfileViewModel(
         }
     }
 
-    private fun pickAvatar() {
+    private fun pickAvatar(source: ProfileImageSource) {
         if (!viewState.value.canSubmit || viewState.value.dialog != null) return
         updateState { it.copy(isPickerPending = true, error = null, failedOperation = null, notice = null) }
-        viewModelScope.launch { sendAction(ProfileViewAction.OpenImagePicker) }
+        viewModelScope.launch { sendAction(ProfileViewAction.OpenImagePicker(source)) }
     }
 
     private fun onAvatarPicked(result: PickImageResult) {

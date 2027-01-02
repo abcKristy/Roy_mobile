@@ -42,6 +42,7 @@ import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.fields.AppTextField
+import com.example.roy.presentation.core.pointTopicChoices
 import com.example.roy.presentation.theme.AppTheme
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
@@ -60,6 +61,7 @@ internal fun MapFilterView(
     val isEnabled = !viewState.isSubmitting
     val canApply = viewState.isRangeValid && viewState.isLabelValid && isEnabled
     val hasSelection = viewState.topicKey != null || viewState.peopleMin != "0" || viewState.peopleMax != "50"
+    val topics = pointTopicChoices(viewState.presets, stringResource(Res.string.point_own_topic))
     Column(
         Modifier.fillMaxSize().background(colors.background).navigationBarsPadding()
             .padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
@@ -99,7 +101,7 @@ internal fun MapFilterView(
                 BoxWithConstraints(Modifier.selectableGroup()) {
                     val columns = if (maxWidth >= 320.dp && LocalDensity.current.fontScale < 1.3f) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                        viewState.presets.chunked(columns).forEach { row ->
+                        topics.chunked(columns).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                                 row.forEach { preset ->
                                     FilterTopicChoice(
@@ -139,12 +141,14 @@ internal fun MapFilterView(
                 }
             }
             Column {
+                val rangeError = if (viewState.isRangeValid) null else stringResource(Res.string.map_filter_range_error)
                 FilterSectionTitle(stringResource(Res.string.map_filter_people))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.medium)) {
                     FilterPeopleInput(
                         value = viewState.peopleMin,
                         label = stringResource(Res.string.map_filter_min),
                         description = stringResource(Res.string.map_filter_min_description),
+                        errorText = rangeError,
                         enabled = isEnabled,
                         modifier = Modifier.weight(1f),
                         onValueChange = { eventHandler(MapFilterEvent.OnPeopleMin(it)) },
@@ -153,13 +157,14 @@ internal fun MapFilterView(
                         value = viewState.peopleMax,
                         label = stringResource(Res.string.map_filter_max),
                         description = stringResource(Res.string.map_filter_max_description),
+                        errorText = rangeError,
                         enabled = isEnabled,
                         modifier = Modifier.weight(1f),
                         alignEnd = true,
                         onValueChange = { eventHandler(MapFilterEvent.OnPeopleMax(it)) },
                     )
                 }
-                if (viewState.isRangeValid) {
+                if (rangeError == null) {
                     FilterPeopleRange(
                         min = viewState.peopleMin.toInt(),
                         max = viewState.peopleMax.toInt(),
@@ -168,7 +173,7 @@ internal fun MapFilterView(
                     )
                 } else {
                     BasicText(
-                        stringResource(Res.string.map_filter_range_error),
+                        rangeError,
                         style = AppTheme.typography.bodySmall.copy(color = colors.error),
                     )
                 }
@@ -178,6 +183,13 @@ internal fun MapFilterView(
             Modifier.fillMaxWidth().padding(top = spacing.small, bottom = spacing.large),
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
+            PrimaryButton(
+                text = stringResource(Res.string.map_filter_apply),
+                onClick = { eventHandler(MapFilterEvent.OnApply) },
+                modifier = Modifier.fillMaxWidth(),
+                isEnabled = canApply,
+                isSubmitting = viewState.isSubmitting,
+            )
             if (hasSelection) {
                 TertiaryButton(
                     stringResource(Res.string.map_filter_reset),
@@ -186,13 +198,6 @@ internal fun MapFilterView(
                     isEnabled = isEnabled,
                 )
             }
-            PrimaryButton(
-                text = stringResource(Res.string.map_filter_apply),
-                onClick = { eventHandler(MapFilterEvent.OnApply) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = canApply,
-                isSubmitting = viewState.isSubmitting,
-            )
         }
     }
 }
@@ -233,6 +238,7 @@ private fun FilterPeopleInput(
     value: String,
     label: String,
     description: String,
+    errorText: String?,
     enabled: Boolean,
     modifier: Modifier,
     alignEnd: Boolean = false,
@@ -259,7 +265,10 @@ private fun FilterPeopleInput(
             },
             enabled = enabled, singleLine = true,
             modifier = Modifier.width(56.dp).heightIn(min = AppTheme.dimensions.minimumTouchTarget)
-                .semantics { contentDescription = description },
+                .semantics {
+                    contentDescription = description
+                    errorText?.let { error(it) }
+                },
             textStyle = AppTheme.typography.bodySmall.copy(
                 color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold,
                 textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,

@@ -14,6 +14,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.domain.location.DeviceLocation
 import com.example.roy.domain.location.LocationPermission
 import com.example.roy.presentation.core.CollectMviActions
+import com.example.roy.presentation.media.MediaPermission
+import com.example.roy.presentation.media.rememberMediaPermissions
 import com.example.roy.push.PushRuntime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
@@ -41,9 +43,19 @@ private fun OnboardingScreen(
 ) {
     val eventHandler = remember(model) { model::handleEvent }
     val scope = rememberCoroutineScope()
-    LifecycleResumeEffect(model, location) {
+    val media = rememberMediaPermissions()
+    val syncMedia = remember(media, eventHandler) {
+        { finished: MediaPermission? ->
+            eventHandler(OnboardingViewEvent.OnMediaStatus(MediaPermission.entries.associateWith(media::authorization), finished))
+        }
+    }
+    LifecycleResumeEffect(model, location, media) {
         eventHandler(OnboardingViewEvent.OnLocationStatus(location.permissionStatus()))
+        syncMedia(null)
         onPauseOrDispose { }
+    }
+    LaunchedEffect(state.step, media) {
+        if (state.step == 3) syncMedia(null)
     }
     LaunchedEffect(model, pushRuntime) {
         if (pushRuntime == null) {
@@ -77,8 +89,19 @@ private fun OnboardingScreen(
                     pushRuntime?.authorization?.value, pushRuntime?.isRequestingPermission?.value == true,
                 ))
             }
-            OnboardingViewAction.OpenLocationSettings -> location.openSettings()
-            OnboardingViewAction.OpenPushSettings -> pushRuntime?.openSettings()
+            is OnboardingViewAction.RequestMedia -> scope.launch {
+                try {
+                    media.request(action.permission)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // The row stays available after an interrupted request.
+                } finally {
+                    syncMedia(action.permission)
+                }
+            }
+            OnboardingViewAction.OpenLocationSettings, OnboardingViewAction.OpenMediaSettings -> location.openSettings()
+            OnboardingViewAction.OpenPushSettings -> pushRuntime?.openSettings() ?: location.openSettings()
         }
     }
     BackHandler(enabled = state.step > 0) { eventHandler(OnboardingViewEvent.OnBack) }

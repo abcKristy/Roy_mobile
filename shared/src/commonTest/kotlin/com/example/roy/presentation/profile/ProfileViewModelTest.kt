@@ -70,10 +70,10 @@ class ProfileViewModelTest {
             runCurrent()
             fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Identity))
             fixture.model.handleEvent(ProfileViewEvent.OnNameChanged("Unsaved name"))
-            fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested)
+            fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested(ProfileImageSource.Gallery))
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
             runCurrent()
-            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenImagePicker), actions)
+            assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenImagePicker(ProfileImageSource.Gallery)), actions)
             assertEquals("Unsaved name", fixture.model.viewState.value.nameDraft)
             fixture.model.handleEvent(ProfileViewEvent.OnAvatarPicked(PickImageResult.Cancelled))
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
@@ -261,15 +261,13 @@ class ProfileViewModelTest {
             runCurrent()
             assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenNotifications), actions)
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsOpened)
-            fixture.model.handleEvent(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications))
-            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Settings))
             fixture.model.handleEvent(ProfileViewEvent.OnNotificationSettingsRequested)
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
             runCurrent()
             assertEquals(listOf(
                 ProfileViewAction.OpenNotifications,
                 ProfileViewAction.OpenSettings,
-                ProfileViewAction.OpenSection(ProfileSettingsSection.Notifications),
                 ProfileViewAction.OpenNotificationSettings,
                 ProfileViewAction.GoBack,
             ), actions)
@@ -307,7 +305,7 @@ class ProfileViewModelTest {
             fixture.model.handleEvent(ProfileViewEvent.OnLoad)
             runCurrent()
             val avatar = fixture.model.viewState.value.avatar
-            fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested)
+            fixture.model.handleEvent(ProfileViewEvent.OnPickAvatarRequested(ProfileImageSource.Camera))
             assertTrue(fixture.model.viewState.value.isPickerPending)
             fixture.model.handleEvent(ProfileViewEvent.OnAvatarPicked(PickImageResult.Cancelled))
             assertFalse(fixture.model.viewState.value.isPickerPending)

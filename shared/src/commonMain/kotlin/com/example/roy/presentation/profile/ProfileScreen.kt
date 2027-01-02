@@ -12,18 +12,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.roy.domain.profile.ProfileNearbyPoint
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ProfileScreen(
     model: ProfileViewModel,
-    onOpenPolicy: (String, String) -> Unit,
     onOpenNotifications: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
     page: ProfilePage = ProfilePage.Overview,
     onOpenSettings: () -> Unit = {},
     onOpenSection: (ProfileSettingsSection) -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenNearbyGroups: (List<ProfileNearbyPoint>) -> Unit = {},
     onBack: () -> Unit = {},
     unreadNotificationCount: Long? = null,
 ) {
@@ -47,15 +48,11 @@ internal fun ProfileScreen(
             ProfileViewAction.OpenSettings -> onOpenSettings()
             is ProfileViewAction.OpenSection -> onOpenSection(action.section)
             ProfileViewAction.OpenAbout -> onOpenAbout()
+            is ProfileViewAction.OpenNearbyGroups -> onOpenNearbyGroups(action.points)
             ProfileViewAction.GoBack -> onBack()
-            ProfileViewAction.OpenImagePicker -> pickImage()
+            is ProfileViewAction.OpenImagePicker -> pickImage(action.source)
             ProfileViewAction.OpenNotifications -> onOpenNotifications()
             ProfileViewAction.OpenNotificationSettings -> onOpenNotificationSettings()
-            is ProfileViewAction.OpenPublishedPolicy -> {
-                viewState.policy?.takeIf { it.url == action.url }?.let {
-                    onOpenPolicy(it.url, it.version)
-                }
-            }
         }
     }
     // A session model is shared across destinations; only the resumed destination consumes its effects.

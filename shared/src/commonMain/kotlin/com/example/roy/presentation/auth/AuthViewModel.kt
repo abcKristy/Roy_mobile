@@ -10,6 +10,7 @@ import com.example.roy.domain.auth.AuthFormInput
 import com.example.roy.domain.auth.AuthMode
 import com.example.roy.domain.auth.AuthResult
 import com.example.roy.domain.auth.AuthValidationResult
+import com.example.roy.domain.auth.MINIMUM_REGISTRATION_AGE
 import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.auth.SessionCoordinator
 import com.example.roy.domain.auth.ValidateAuthInput
@@ -34,7 +35,7 @@ internal class AuthViewModel(
             is AuthViewEvent.OnBirthDateDraftChanged -> onBirthDateDraftChanged(event)
             is AuthViewEvent.OnPhoneChanged -> onPhoneChanged(event)
             is AuthViewEvent.OnDisplayNameChanged -> onDisplayNameChanged(event)
-            is AuthViewEvent.OnAgeChanged -> onAgeChanged(event)
+            is AuthViewEvent.OnBirthDateInputChanged -> onBirthDateInputChanged(event.value)
             is AuthViewEvent.OnConsentChanged -> onConsentChanged(event)
             is AuthViewEvent.OnSubmit -> onSubmit(event.password)
             is AuthViewEvent.OnPasswordChanged -> onPasswordChanged()
@@ -47,7 +48,10 @@ internal class AuthViewModel(
     }
 
     private fun onBirthDatePickerOpened() {
-        updateState { it.copy(isBirthDatePickerVisible = true, birthDateDraft = it.birthDate ?: it.birthDateDraft) }
+        val year = currentBirthDate().year
+        updateState {
+            it.copy(isBirthDatePickerVisible = true, birthDateDraft = it.birthDate?.takeIf { date -> date.year <= year } ?: it.birthDateDraft)
+        }
     }
 
     private fun onBirthDatePickerDismissed() {
@@ -59,10 +63,9 @@ internal class AuthViewModel(
     }
 
     private fun onBirthDateConfirmed() {
-        edit(AuthField.AgeYears) {
-            copy(birthDate = birthDateDraft, ageInput = birthDateDraft.ageOn(currentBirthDate()).toString(),
-                isBirthDatePickerVisible = false)
-        }
+        val date = viewState.value.birthDateDraft
+        onBirthDateInputChanged(date.digits)
+        onBirthDatePickerDismissed()
     }
 
     private fun onPhoneChanged(event: AuthViewEvent.OnPhoneChanged) {
@@ -88,8 +91,15 @@ internal class AuthViewModel(
         edit(AuthField.DisplayName) { copy(displayName = event.value) }
     }
 
-    private fun onAgeChanged(event: AuthViewEvent.OnAgeChanged) {
-        edit(AuthField.AgeYears) { copy(ageInput = event.value) }
+    private fun onBirthDateInputChanged(value: String) {
+        if (value.any { it != '.' && it !in '0'..'9' }) return
+        val digits = value.replace(".", "")
+        if (digits.length > BirthDate.InputLength) return
+        val invalid = digits.length == BirthDate.InputLength &&
+            BirthDate.parse(digits)?.ageOn(currentBirthDate())?.let { it >= MINIMUM_REGISTRATION_AGE } != true
+        edit(AuthField.AgeYears, AuthFieldError.InvalidAge.takeIf { invalid }) {
+            copy(birthDateInput = digits)
+        }
     }
 
     private fun onConsentChanged(event: AuthViewEvent.OnConsentChanged) {
@@ -126,10 +136,14 @@ internal class AuthViewModel(
         viewModelScope.launch { sendAction(AuthViewAction.SwitchMode) }
     }
 
-    private fun edit(field: AuthField, change: AuthViewState.() -> AuthViewState) {
+    private fun edit(
+        field: AuthField,
+        error: AuthFieldError? = null,
+        change: AuthViewState.() -> AuthViewState,
+    ) {
         updateState {
             it.change().copy(
-                fieldErrors = it.fieldErrors - field,
+                fieldErrors = if (error == null) it.fieldErrors - field else it.fieldErrors + (field to error),
                 remoteFieldError = it.remoteFieldError?.takeUnless { previous -> previous == field },
                 formError = null,
             )
@@ -145,7 +159,7 @@ internal class AuthViewModel(
                 phone = if (state.phoneInputRejected) "" else state.phone,
                 password = password,
                 displayName = state.displayName,
-                ageInput = state.birthDate?.ageOn(currentBirthDate())?.toString() ?: state.ageInput,
+                ageInput = state.birthDate?.ageOn(currentBirthDate())?.toString().orEmpty(),
                 acceptedPrivacyPolicyVersion = state.acceptedPrivacyPolicyVersion,
             ),
         )

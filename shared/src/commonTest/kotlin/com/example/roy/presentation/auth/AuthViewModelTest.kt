@@ -112,7 +112,7 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun registrationConvertsSelectedCalendarDateToFullYearsAndRejectsUnderageBeforeRequest() = runTest {
+    fun registrationRejectsInvalidAndUnderageDatesAndSubmitsOnlyFullYears() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val fixture = SessionTestRepository()
@@ -139,9 +139,15 @@ class AuthViewModelTest {
             assertEquals(null, submitted)
             assertEquals(com.example.roy.domain.auth.AuthFieldError.InvalidAge,
                 model.viewState.value.fieldErrors[com.example.roy.domain.auth.AuthField.AgeYears])
-            model.handleEvent(AuthViewEvent.OnBirthDateDraftChanged(today.copy(year = today.year - 20)))
-            model.handleEvent(AuthViewEvent.OnBirthDateConfirmed)
-            model.handleEvent(AuthViewEvent.OnAgeChanged("99"))
+            model.handleEvent(AuthViewEvent.OnBirthDateInputChanged("31.02.1999"))
+            assertEquals(null, model.viewState.value.birthDate)
+            model.handleEvent(AuthViewEvent.OnSubmit("password"))
+            runCurrent()
+            assertEquals(null, submitted)
+            val adult = today.copy(year = today.year - 20).coerceDay()
+            model.handleEvent(AuthViewEvent.OnBirthDateInputChanged(adult.formatted))
+            assertEquals(adult, model.viewState.value.birthDate)
+            assertTrue(model.viewState.value.fieldErrors.isEmpty())
             model.handleEvent(AuthViewEvent.OnSubmit("password"))
             runCurrent()
             assertEquals(20, submitted?.ageYears)

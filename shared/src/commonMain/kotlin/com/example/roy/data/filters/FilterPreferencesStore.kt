@@ -2,6 +2,8 @@ package com.example.roy.data.filters
 
 import com.example.roy.domain.map.PointFilter
 import com.example.roy.domain.map.PointFilterStore
+import com.example.roy.domain.points.MAFIA_TOPIC_KEY
+import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import kotlinx.serialization.json.Json
 
 internal class FilterPreferencesStore(
@@ -11,11 +13,16 @@ internal class FilterPreferencesStore(
     override fun read(): PointFilter {
         val value = readValue() ?: return PointFilter()
         return try {
-            val filter = Json.decodeFromString<PointFilter>(value)
+            val saved = Json.decodeFromString<PointFilter>(value)
+            val filter = if (saved.topicKey == MAFIA_TOPIC_KEY) {
+                saved.copy(topicKey = null, customTopicLabel = null)
+            } else {
+                saved
+            }
             val min = filter.peopleMin ?: 0
             val max = filter.peopleMax ?: 50
             if (min in 0..max && max <= 50 &&
-                (filter.customTopicLabel == null || filter.topicKey == "other")
+                (filter.customTopicLabel == null || filter.topicKey == OTHER_TOPIC_KEY)
             ) filter else PointFilter()
         } catch (_: IllegalArgumentException) {
             PointFilter()

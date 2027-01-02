@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -32,7 +31,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -44,12 +42,10 @@ import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.profile_account_name
 import roy.shared.generated.resources.profile_cancel
 import roy.shared.generated.resources.profile_current_password
-import roy.shared.generated.resources.profile_editor_phone_label
-import roy.shared.generated.resources.profile_editor_phone_read_only
 import roy.shared.generated.resources.profile_invalid_name
-import roy.shared.generated.resources.profile_name
 import roy.shared.generated.resources.profile_new_password
 import roy.shared.generated.resources.profile_offline
 import roy.shared.generated.resources.profile_remove_photo
@@ -94,31 +90,13 @@ internal fun ProfileEditPanelHeading(title: String, subtitle: String) {
 }
 
 @Composable
-internal fun ProfileEditorIdentitySummary(viewState: ProfileViewState) {
-    val user = viewState.user ?: return
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = AppTheme.dimensions.spacing.compact),
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ProfileAvatarImage(user.displayName, viewState.avatar)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.extraSmall)) {
-            BasicText(
-                text = user.displayName,
-                style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-            )
-        }
-    }
-}
-
-@Composable
 internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     AppTextField(
         value = viewState.nameDraft,
         maxLength = AuthInputLimits.DisplayName,
-        label = stringResource(Res.string.profile_name),
+        label = stringResource(Res.string.profile_account_name),
         onValueChange = { eventHandler(ProfileViewEvent.OnNameChanged(it)) },
         modifier = Modifier.fillMaxWidth(),
         errorText = viewState.editorError(ProfileOperation.Name) ?: if (viewState.isNameInvalid) {
@@ -130,23 +108,6 @@ internal fun ProfileEditorNameField(viewState: ProfileViewState, eventHandler: (
             focus.clearFocus(force = true)
             keyboard?.hide()
         },
-    )
-}
-
-@Composable
-internal fun ProfileEditorPhoneField(viewState: ProfileViewState) {
-    val user = viewState.user ?: return
-    AppTextField(
-        value = MobilePhoneNumber.display(user.phone),
-        label = stringResource(Res.string.profile_editor_phone_label),
-        onValueChange = {},
-        modifier = Modifier.fillMaxWidth(),
-        isEnabled = false,
-        isReadOnly = true,
-    )
-    BasicText(
-        text = stringResource(Res.string.profile_editor_phone_read_only),
-        style = AppTheme.typography.caption.copy(color = AppTheme.colors.textSecondary),
     )
 }
 

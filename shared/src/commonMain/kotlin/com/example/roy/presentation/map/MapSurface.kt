@@ -15,6 +15,7 @@ interface MapSurface {
         onMapTapped: (Position) -> Unit,
         onRenderStatusChanged: (MapRenderStatus) -> Unit,
         modifier: Modifier = Modifier,
+        selectedPointOverlay: (@Composable () -> Unit)? = null,
     )
 }
 
@@ -38,6 +39,7 @@ data class MapCameraCommand(
     val requestId: Long,
     val camera: MapCamera,
     val isZoomOnly: Boolean = false,
+    val fitPositions: List<Position> = emptyList(),
 )
 
 enum class MapRenderStatus {
@@ -52,6 +54,7 @@ data class MapMarker(
     val position: Position,
     val label: String = "",
     val topicKeys: List<String> = emptyList(),
+    val isMuted: Boolean = false,
 ) {
     init {
         require(pointId.isNotBlank()) { "Point ID must not be blank" }

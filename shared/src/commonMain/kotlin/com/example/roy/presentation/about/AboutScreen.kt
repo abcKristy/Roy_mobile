@@ -16,14 +16,15 @@ import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.about_back
 import roy.shared.generated.resources.about_contact
-import roy.shared.generated.resources.about_osm_credit
+import roy.shared.generated.resources.about_documents
 import roy.shared.generated.resources.about_map_data
 import roy.shared.generated.resources.about_open_error
+import roy.shared.generated.resources.about_osm_credit
 import roy.shared.generated.resources.about_policy_retry
 import roy.shared.generated.resources.about_privacy
 import roy.shared.generated.resources.about_terms
-import roy.shared.generated.resources.about_version
 import roy.shared.generated.resources.about_version_unavailable
+import roy.shared.generated.resources.app_name
 import roy.shared.generated.resources.profile_settings_about
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -40,6 +41,9 @@ internal fun AboutScreen(
     val state by model.viewState.collectAsStateWithLifecycle()
     val eventHandler = remember(model) { model::handleEvent }
     val uriHandler = LocalUriHandler.current
+    LaunchedEffect(Unit) {
+        if (policy == null && !isPolicyRefreshing) onRefreshPolicy()
+    }
     LaunchedEffect(policy, isPolicyRefreshing) {
         eventHandler(AboutViewEvent.OnPolicyChanged(policy, isPolicyRefreshing))
     }
@@ -65,9 +69,10 @@ internal fun AboutScreen(
 internal fun aboutCopy() = AboutCopy(
     title = stringResource(Res.string.profile_settings_about),
     back = stringResource(Res.string.about_back),
-    version = stringResource(Res.string.about_version),
+    appName = stringResource(Res.string.app_name),
     versionUnavailable = stringResource(Res.string.about_version_unavailable),
     contact = stringResource(Res.string.about_contact),
+    documents = stringResource(Res.string.about_documents),
     privacy = stringResource(Res.string.about_privacy),
     terms = stringResource(Res.string.about_terms),
     mapData = stringResource(Res.string.about_map_data),

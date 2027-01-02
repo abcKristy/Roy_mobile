@@ -15,7 +15,6 @@ import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.MAX_POINT_ADDRESS_LENGTH
 import com.example.roy.presentation.core.CollectMviActions
 import kotlin.math.round
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.create_point_panel_address_title
@@ -37,6 +36,7 @@ import roy.shared.generated.resources.create_point_cancel
 import roy.shared.generated.resources.create_point_confirm_address
 import roy.shared.generated.resources.create_point_continue
 import roy.shared.generated.resources.create_point_coordinates
+import roy.shared.generated.resources.create_point_coordinates_title
 import roy.shared.generated.resources.create_point_edit_address
 import roy.shared.generated.resources.create_point_enter_address
 import roy.shared.generated.resources.create_point_invalid
@@ -47,12 +47,8 @@ import roy.shared.generated.resources.create_point_quota_last_slot_consequence
 import roy.shared.generated.resources.create_point_quota_blocked_title
 import roy.shared.generated.resources.create_point_quota_blocked_support
 import roy.shared.generated.resources.create_point_month_quota
-import roy.shared.generated.resources.create_point_nearby_body
-import roy.shared.generated.resources.create_point_nearby_item
-import roy.shared.generated.resources.create_point_nearby_title
 import roy.shared.generated.resources.create_point_network
 import roy.shared.generated.resources.create_point_ok
-import roy.shared.generated.resources.create_point_other
 import roy.shared.generated.resources.create_point_presets_failure
 import roy.shared.generated.resources.create_point_presets_loading
 import roy.shared.generated.resources.create_point_publish
@@ -62,7 +58,6 @@ import roy.shared.generated.resources.create_point_quota_loading
 import roy.shared.generated.resources.create_point_retry
 import roy.shared.generated.resources.create_point_retry_publish
 import roy.shared.generated.resources.create_point_session_expired
-import roy.shared.generated.resources.create_point_topics_subtitle
 import roy.shared.generated.resources.create_point_search_topics
 import roy.shared.generated.resources.create_point_no_topics
 import roy.shared.generated.resources.create_point_add_topic
@@ -73,6 +68,7 @@ import roy.shared.generated.resources.create_point_publishing
 import roy.shared.generated.resources.create_point_creation_failed
 import roy.shared.generated.resources.create_point_retry_creation
 import roy.shared.generated.resources.create_point_previous
+import roy.shared.generated.resources.point_own_topic
 import roy.shared.generated.resources.create_point_title
 import roy.shared.generated.resources.create_point_topic
 import roy.shared.generated.resources.create_point_topic_invalid
@@ -132,22 +128,14 @@ internal fun CreatePointScreen(
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_topic_invalid) else null,
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
+            useTertiaryCancel = true,
             eventHandler = eventHandler,
         )
-        is CreatePointDialog.Nearby -> {
-            val lines = mutableListOf<String>()
-            for (point in dialog.points) {
-                lines += stringResource(Res.string.create_point_nearby_item, point.address, point.distanceMeters.roundToInt())
-            }
-            NearbyPointCreationPanel(
-                title = stringResource(Res.string.create_point_nearby_title),
-                body = stringResource(Res.string.create_point_nearby_body),
-                points = lines,
-                confirm = stringResource(Res.string.create_point_continue),
-                cancel = stringResource(Res.string.create_point_cancel),
-                eventHandler = eventHandler,
-            )
-        }
+        is CreatePointDialog.Nearby -> NearbyPointCreationPanel(
+            position = viewState.draft.position,
+            points = dialog.points,
+            eventHandler = eventHandler,
+        )
         CreatePointDialog.LastSlot -> PointCreationQuotaPanel(
             title = stringResource(Res.string.create_point_last_slot_title),
             supportingText = stringResource(Res.string.create_point_quota_last_slot_support),
@@ -190,21 +178,20 @@ internal fun resolveCreatePointText(viewState: CreatePointViewState): CreatePoin
     val quota = viewState.context?.quota
     return CreatePointText(
         title = stringResource(Res.string.create_point_title),
-        topicsSubtitle = stringResource(Res.string.create_point_topics_subtitle),
         searchTopics = stringResource(Res.string.create_point_search_topics),
         noTopics = stringResource(Res.string.create_point_no_topics),
-        addTopic = stringResource(Res.string.create_point_add_topic),
+        ownTopic = stringResource(Res.string.point_own_topic),
         changeTopic = stringResource(Res.string.create_point_change_topic),
         reviewTitle = stringResource(Res.string.create_point_review_title),
         reviewSubtitle = stringResource(Res.string.create_point_review_subtitle),
         publishing = stringResource(Res.string.create_point_publishing),
         creationFailed = stringResource(Res.string.create_point_creation_failed),
         retryCreation = stringResource(Res.string.create_point_retry_creation),
+        coordinatesTitle = stringResource(Res.string.create_point_coordinates_title),
         coordinates = stringResource(Res.string.create_point_coordinates, formatCoordinate(viewState.draft.position.latitude), formatCoordinate(viewState.draft.position.longitude)),
         topicTitle = stringResource(Res.string.create_point_topic),
         presetsLoading = stringResource(Res.string.create_point_presets_loading),
         presetsFailure = stringResource(Res.string.create_point_presets_failure),
-        other = stringResource(Res.string.create_point_other),
         topicError = if (viewState.fieldError == CreatePointField.Topic) stringResource(Res.string.create_point_topic_rejected) else null,
         addressTitle = stringResource(Res.string.create_point_address),
         addressSuggestionStatus = suggestion,

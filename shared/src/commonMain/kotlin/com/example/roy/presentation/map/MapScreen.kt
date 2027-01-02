@@ -21,7 +21,7 @@ import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.map_create_question
-import roy.shared.generated.resources.map_create_question_body
+import roy.shared.generated.resources.map_create_close
 import roy.shared.generated.resources.map_create_confirm
 import roy.shared.generated.resources.map_create_cancel
 import roy.shared.generated.resources.map_empty
@@ -56,8 +56,17 @@ internal fun MapScreen(
     BackHandler(enabled = viewState.selectedPointId != null) { eventHandler(MapViewEvent.OnPreviewClosed) }
     val dark = AppTheme.isDark
     val isOffline = !viewState.isOnline || viewState.isUsingCache
-    val surface = remember(dark, isOffline) { MapLibreSurface(if (isOffline) null else MapStyleConfig.url(dark)) }
-    val markers = viewState.points.map { point ->
+    val surface = remember(dark, isOffline) {
+        MapLibreSurface(
+            styleUrl = if (isOffline) null else MapStyleConfig.url(dark),
+            uiOptions = tabMapUiOptions,
+        )
+    }
+    val selectedPoint = (viewState.preview as? PointPreview.Ready)?.point
+    val renderedPoints = if (selectedPoint != null && viewState.points.none { it.id == selectedPoint.id }) {
+        viewState.points + selectedPoint
+    } else viewState.points
+    val mapMarkers = renderedPoints.map { point ->
         val topic = point.topics.singleOrNull()
         val label = if (topic == null) {
             point.address
@@ -71,6 +80,10 @@ internal fun MapScreen(
             topicKeys = point.topics.map { it.presetKey },
         )
     }
+    val mapIds = mapMarkers.mapTo(mutableSetOf(), MapMarker::pointId)
+    val profileMarkers = viewState.profilePoints.mapNotNull { point ->
+        if (point.id in mapIds) null else MapMarker(point.id, point.position, point.address)
+    }
     CollectMviActions(viewModel.viewAction) { action ->
         when (action) {
             is MapViewAction.OpenAttribution -> {
@@ -83,23 +96,25 @@ internal fun MapScreen(
             is MapViewAction.OpenCreate -> {
                 if (!onCreatePoint(action.position)) eventHandler(MapViewEvent.OnCreateNavigationDeclined)
             }
-            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), empty))
+            MapViewAction.ShowEmptyViewportSnackbar -> snackbar.show(
+                AppSnackbarMessage(nextMessageId(), empty, durationMillis = 3_000),
+            )
             MapViewAction.ShowFilteredEmptyViewportSnackbar -> snackbar.show(AppSnackbarMessage(nextMessageId(), filteredEmpty))
             MapViewAction.PointGone -> snackbar.show(AppSnackbarMessage(nextMessageId(), gone))
         }
     }
     CompositionLocalProvider(LocalMapSurface provides surface) {
-        MapView(viewState, markers, eventHandler)
+        MapView(viewState, mapMarkers + profileMarkers, eventHandler)
     }
     if (viewState.createPosition != null) {
         AppDialog(
             title = stringResource(Res.string.map_create_question),
-            body = stringResource(Res.string.map_create_question_body),
             confirmText = stringResource(Res.string.map_create_confirm),
             cancelText = stringResource(Res.string.map_create_cancel),
             onConfirm = { eventHandler(MapViewEvent.OnCreateRequested) },
             onCancel = { eventHandler(MapViewEvent.OnCreateCancelled) },
             dismissOnOutsideClick = true,
+            closeLabel = stringResource(Res.string.map_create_close),
         )
     }
 }

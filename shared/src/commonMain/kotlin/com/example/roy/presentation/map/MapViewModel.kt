@@ -14,6 +14,7 @@ import com.example.roy.domain.map.LoadPoint
 import com.example.roy.domain.map.PointResult
 import com.example.roy.domain.map.Position
 import com.example.roy.domain.map.ViewportQuery
+import com.example.roy.domain.profile.ProfileNearbyPoint
 import com.example.roy.presentation.core.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -78,6 +79,7 @@ internal class MapViewModel(
     override fun handleEvent(event: MapViewEvent) {
         when (event) {
             is MapViewEvent.OnAttributionRequested -> onAttributionRequested(event.url)
+            is MapViewEvent.OnShowProfileGroups -> showProfileGroups(event.points)
             is MapViewEvent.OnViewportChanged -> onViewportChanged(event.bounds)
             MapViewEvent.OnOpenFilters -> onOpenFilters()
             is MapViewEvent.OnFilterChanged -> onFilterChanged(event.filter)
@@ -101,6 +103,15 @@ internal class MapViewModel(
             MapViewEvent.OnRetryPreview -> onRetryPreview()
             MapViewEvent.OnRetryBasemap -> onRetryBasemap()
         }
+    }
+
+    private fun showProfileGroups(points: List<ProfileNearbyPoint>) {
+        if (points.isEmpty()) return
+        onPreviewClosed()
+        val positions = points.map(ProfileNearbyPoint::position).distinct()
+        val command = MapCameraCommand(++cameraGeneration, MapCamera(positions.first(), zoom = 16.0),
+            fitPositions = positions.takeIf { it.size > 1 }.orEmpty())
+        updateState { it.copy(profilePoints = points, cameraCommand = command, createPosition = null) }
     }
 
     private fun onOpenFilters() {
@@ -157,11 +168,14 @@ internal class MapViewModel(
     }
 
     private fun onFilterChanged(newFilter: PointFilter) {
-        if (viewState.value.appliedFilter == newFilter) return
+        if (viewState.value.appliedFilter == newFilter) {
+            if (viewState.value.profilePoints.isNotEmpty()) updateState { it.copy(profilePoints = emptyList()) }
+            return
+        }
         hasAnnouncedEmptyViewport = false
         filterStore?.save(newFilter)
         onPreviewClosed()
-        updateState { it.copy(appliedFilter = newFilter, points = emptyList(), createPosition = null) }
+        updateState { it.copy(appliedFilter = newFilter, points = emptyList(), profilePoints = emptyList(), createPosition = null) }
         viewState.value.query?.let { requestViewport(it.copy(filter = newFilter)) }
     }
 
@@ -201,7 +215,7 @@ internal class MapViewModel(
         val state = viewState.value
         if (hasAnnouncedEmptyViewport || !state.isOnline || state.isUsingCache ||
             state.renderStatus != MapRenderStatus.Ready || state.viewport != ViewportContent.Ready ||
-            state.points.isNotEmpty()
+            state.points.isNotEmpty() || state.profilePoints.isNotEmpty()
         ) return
         // Loading and camera changes do not reset this latch: one notice per empty episode.
         hasAnnouncedEmptyViewport = true
@@ -217,7 +231,10 @@ internal class MapViewModel(
         if (isGone) {
             viewModelScope.launch { offlineCache?.evictPoint(pointId) }
             if (viewState.value.selectedPointId == pointId) onPreviewClosed()
-            updateState { state -> state.copy(points = state.points.filterNot { it.id == pointId }) }
+            updateState { state -> state.copy(
+                points = state.points.filterNot { it.id == pointId },
+                profilePoints = state.profilePoints.filterNot { it.id == pointId },
+            ) }
         } else if (viewState.value.selectedPointId == pointId) {
             requestPoint(pointId)
         }
@@ -248,7 +265,12 @@ internal class MapViewModel(
                         coroutineContext.ensureActive()
                         if (generation != detailGeneration) return@launch
                         updateState { state ->
-                            state.copy(points = state.points.filterNot { it.id == pointId }, selectedPointId = null, preview = null)
+                            state.copy(
+                                points = state.points.filterNot { it.id == pointId },
+                                profilePoints = state.profilePoints.filterNot { it.id == pointId },
+                                selectedPointId = null,
+                                preview = null,
+                            )
                         }
                         viewState.value.query?.let(::requestViewport)
                         sendAction(MapViewAction.PointGone)
@@ -341,13 +363,14 @@ internal class MapViewModel(
     private fun onScreenLeft() {
         locationJob?.cancel()
         onPreviewClosed()
-        updateState { it.copy(isLocating = false, cameraCommand = null, createPosition = null) }
+        updateState { it.copy(isLocating = false, cameraCommand = null, profilePoints = emptyList(), createPosition = null) }
     }
 
     private fun onCameraApplied(requestId: Long) {
         updateState {
             val command = it.cameraCommand
-            if (command?.requestId == requestId) it.copy(camera = command.camera, cameraCommand = null) else it
+            if (command?.requestId != requestId) it
+            else it.copy(camera = if (command.fitPositions.isEmpty()) command.camera else it.camera, cameraCommand = null)
         }
     }
 }

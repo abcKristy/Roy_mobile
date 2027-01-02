@@ -12,6 +12,7 @@ import com.example.roy.domain.map.PointError
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.core.formatLocalDateTime
+import com.example.roy.presentation.core.russianCountResource
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -27,6 +28,9 @@ import roy.shared.generated.resources.map_location_unavailable
 import roy.shared.generated.resources.map_offline
 import roy.shared.generated.resources.map_retry
 import roy.shared.generated.resources.map_summary_count
+import roy.shared.generated.resources.map_nearby_count_one
+import roy.shared.generated.resources.map_nearby_count_few
+import roy.shared.generated.resources.map_nearby_count_many
 import roy.shared.generated.resources.map_summary_title
 import roy.shared.generated.resources.offline_fetched_at
 import roy.shared.generated.resources.offline_no_basemap
@@ -51,7 +55,7 @@ internal fun MapFeedback(state: MapViewState, eventHandler: (MapViewEvent) -> Un
         }
     }
     // The bottom summary owns location feedback unless a selected point occupies that space.
-    if (state.preview != null || (state.viewport == ViewportContent.Ready && state.points.isEmpty())) {
+    if (state.preview != null || (state.viewport == ViewportContent.Ready && state.visiblePointCount() == 0)) {
         locationProblemLabel(state)?.let { MapStatus(it, null, eventHandler) }
     }
 }
@@ -59,7 +63,8 @@ internal fun MapFeedback(state: MapViewState, eventHandler: (MapViewEvent) -> Un
 @Composable
 internal fun MapSummaryCard(state: MapViewState) {
     // No confirmed points yet: pending must not look like a successful empty result.
-    if (state.viewport == ViewportContent.Loading && state.points.isEmpty()) return
+    val pointCount = state.visiblePointCount()
+    if (state.viewport == ViewportContent.Loading && pointCount == 0) return
     val isOffline = !state.isOnline || state.isUsingCache
     if (isOffline && state.viewport is ViewportContent.Failed && state.fetchedAt == null) return
     val location = locationProblemLabel(state)
@@ -72,17 +77,17 @@ internal fun MapSummaryCard(state: MapViewState) {
                     MapSummaryText(stringResource(Res.string.offline_fetched_at, formatLocalDateTime(it)))
                 }
                 MapSummaryText(stringResource(Res.string.offline_no_basemap))
-                MapSummaryCount(state.points.size)
+                MapSummaryCount(pointCount, isCached = true)
             }
             location != null -> {
                 MapSummaryTitle(stringResource(Res.string.map_location_area))
                 MapSummaryText(location)
                 MapSummaryText(stringResource(Res.string.map_location_hint))
-                MapSummaryCount(state.points.size)
+                MapSummaryCount(pointCount)
             }
             else -> {
                 MapSummaryTitle(stringResource(Res.string.map_summary_title))
-                MapSummaryCount(state.points.size)
+                MapSummaryCount(pointCount)
             }
         }
     }
@@ -99,9 +104,15 @@ private fun MapSummaryText(text: String) {
 }
 
 @Composable
-private fun MapSummaryCount(count: Int) {
+private fun MapSummaryCount(count: Int, isCached: Boolean = false) {
+    val label = if (isCached) Res.string.map_summary_count else russianCountResource(
+        count.toLong(),
+        one = Res.string.map_nearby_count_one,
+        few = Res.string.map_nearby_count_few,
+        many = Res.string.map_nearby_count_many,
+    )
     BasicText(
-        stringResource(Res.string.map_summary_count, count),
+        stringResource(label, count),
         style = AppTheme.typography.caption.copy(
             color = if (AppTheme.isDark) AppTheme.colors.primaryHover else AppTheme.colors.primaryPressed,
         ),
@@ -135,3 +146,13 @@ internal fun MapStatus(text: String, retry: MapViewEvent?, eventHandler: (MapVie
 @Composable
 internal fun pointErrorLabel(error: PointError): String =
     stringResource(if (error == PointError.Network) Res.string.map_offline else Res.string.map_api_failed)
+
+private fun MapViewState.visiblePointCount(): Int {
+    val loadedIds = points.mapTo(mutableSetOf()) { it.id }
+    val bounds = query?.bbox
+    val focusedCount = profilePoints.count { point ->
+        point.id !in loadedIds && (bounds == null ||
+            point.position.latitude in bounds.south..bounds.north && point.position.longitude in bounds.west..bounds.east)
+    }
+    return points.size + focusedCount
+}

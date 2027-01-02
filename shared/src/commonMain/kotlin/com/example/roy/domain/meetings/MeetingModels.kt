@@ -27,6 +27,7 @@ internal data class MeetingBooking(
     val bookedAt: Instant,
     val cancelledAt: Instant?,
     val cancelReason: String?,
+    val bookedByDisplayName: String? = null,
 )
 
 internal data class MeetingOverlap(

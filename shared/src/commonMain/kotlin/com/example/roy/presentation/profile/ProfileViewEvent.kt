@@ -10,6 +10,7 @@ internal sealed class ProfileViewEvent {
     data object OnSettingsDismissed : ProfileViewEvent()
     data object OnOverviewRetry : ProfileViewEvent()
     data object OnResumed : ProfileViewEvent()
+    data object OnNearbyGroupsRequested : ProfileViewEvent()
     data object OnLocationRequested : ProfileViewEvent()
     data object OnFavoritesEditorOpened : ProfileViewEvent()
     data object OnFavoritesEditorDismissed : ProfileViewEvent()
@@ -24,7 +25,7 @@ internal sealed class ProfileViewEvent {
     data object OnScreenClosed : ProfileViewEvent()
     data class OnNameChanged(val value: String) : ProfileViewEvent()
     data object OnSaveName : ProfileViewEvent()
-    data object OnPickAvatarRequested : ProfileViewEvent()
+    data class OnPickAvatarRequested(val source: ProfileImageSource) : ProfileViewEvent()
     data class OnAvatarPicked(val result: PickImageResult) : ProfileViewEvent()
     data object OnDeleteAvatarRequested : ProfileViewEvent()
     class OnCurrentPasswordChanged(val value: String) : ProfileViewEvent()
@@ -36,5 +37,4 @@ internal sealed class ProfileViewEvent {
     data object OnDialogConfirmed : ProfileViewEvent()
     data object OnDialogDismissed : ProfileViewEvent()
     data object OnCheckDeletion : ProfileViewEvent()
-    data object OnOpenPolicy : ProfileViewEvent()
 }

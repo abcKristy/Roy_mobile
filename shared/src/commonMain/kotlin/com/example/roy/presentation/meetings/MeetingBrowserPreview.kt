@@ -70,8 +70,7 @@ private fun MeetingBrowserPreview(darkTheme: Boolean, sheet: MeetingSheet) {
     AppTheme(darkTheme = darkTheme) {
         when (sheet) {
             MeetingSheet.List -> MeetingBrowserListPanel(state, {})
-            is MeetingSheet.Detail -> MeetingBrowserDetailPanel(sheet.proposalId, state, {})
-            is MeetingSheet.Voters -> MeetingBrowserVotersPanel(sheet.proposalId, state, {})
+            is MeetingSheet.Detail, is MeetingSheet.Voters -> MeetingProposalPanel(requireNotNull(sheet.proposalId), state, {})
             else -> Unit
         }
     }

@@ -1,6 +1,7 @@
 package com.example.roy.presentation.points.detail
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
@@ -24,8 +25,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.roy.domain.map.PointTopic
-import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
@@ -47,11 +47,11 @@ internal data class PointDetailStrings(
     val goneBody: String,
     val empty: String,
     val totalPeople: String,
-    val topicCounts: Map<String, String>,
-    val description: String,
+    val topicStatus: String,
     val join: String,
     val open: String,
     val add: String,
+    val addAction: String,
     val topicsTitle: String,
     val topicSearch: String,
     val noMatchingTopics: String,
@@ -86,44 +86,69 @@ internal fun PointDetailView(
     val typography = AppTheme.typography
     val spacing = AppTheme.dimensions.spacing
     val point = viewState.point
+    val selectedTopic = viewState.selectedTopic
+    val isMember = selectedTopic?.chatId in viewState.memberChatIds
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(spacing.compact),
+        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.comfortable).padding(top = spacing.small),
     ) {
+        ScreenBackButton(
+            onClick = { eventHandler(PointDetailEvent.OnBack) },
+            contentDescription = strings.back,
+            isEnabled = viewState.operation == null,
+        )
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = spacing.compact),
             verticalArrangement = Arrangement.spacedBy(spacing.compact),
         ) {
-            PointDetailHeader(
-                title = point?.address.orEmpty(),
-                isEnabled = viewState.operation == null,
-                onBack = { eventHandler(PointDetailEvent.OnBack) },
-                backLabel = strings.back,
-                subtitle = point?.let { strings.totalPeople },
-            )
             if (point != null) {
                 mapPreview()
-                BasicText(
-                    strings.topicsTitle,
-                    Modifier.semantics { heading() },
-                    style = typography.button.copy(color = colors.textPrimary),
-                )
-                if (point.topics.isEmpty()) {
-                    BasicText(strings.empty, style = typography.body.copy(color = colors.textSecondary))
-                }
-                for (topic in point.topics) {
-                    PointTopicRow(
-                        label = topic.label,
-                        isSelected = viewState.selectedTopicId == topic.id,
-                        isEnabled = !viewState.isBusy,
-                        onClick = { eventHandler(PointDetailEvent.OnTopicSelected(topic.id)) },
-                        metadata = strings.topicCounts.getValue(topic.id),
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
+                    BasicText(
+                        point.address,
+                        Modifier.semantics { heading() },
+                        style = typography.headingMedium.copy(color = colors.textPrimary),
                     )
-                    if (viewState.selectedTopicId == topic.id) {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                            BasicText(strings.description, style = typography.bodySmall.copy(color = colors.textSecondary))
-                            MembershipActions(topic, viewState, strings, eventHandler)
-                        }
+                    BasicText(strings.totalPeople, style = typography.bodySmall.copy(color = colors.textSecondary))
+                }
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicText(
+                            strings.topicsTitle,
+                            Modifier.weight(1f).semantics { heading() },
+                            style = typography.headingSmall.copy(color = colors.textPrimary),
+                        )
+                        TertiaryButton(
+                            label = strings.addAction,
+                            modifier = Modifier.weight(2f, fill = false),
+                            onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
+                            isEnabled = !viewState.isBusy && viewState.isOnline,
+                        )
+                    }
+                    if (point.topics.isEmpty()) {
+                        BasicText(strings.empty, style = typography.body.copy(color = colors.textSecondary))
+                    }
+                    point.topics.forEachIndexed { index, topic ->
+                        PointDetailTopicRow(
+                            label = topic.label,
+                            status = strings.topicStatus,
+                            isSelected = selectedTopic?.id == topic.id,
+                            showSelection = point.topics.size > 1,
+                            divider = index > 0,
+                            isEnabled = !viewState.isBusy,
+                            onClick = { eventHandler(PointDetailEvent.OnTopicSelected(topic.id)) },
+                        )
+                    }
+                    if (isMember) {
+                        TertiaryButton(
+                            label = strings.leave,
+                            onClick = { eventHandler(PointDetailEvent.OnLeaveRequested) },
+                            modifier = Modifier.fillMaxWidth(),
+                            isEnabled = !viewState.isBusy && viewState.isOnline,
+                        )
                     }
                 }
             }
@@ -132,43 +157,16 @@ internal fun PointDetailView(
                 ErrorState(error, !viewState.isBusy, { eventHandler(PointDetailEvent.OnRetry) })
             }
         }
-        if (point != null) {
-            if (viewState.selectedTopic != null) SecondaryButton(
-                text = strings.add,
-                onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = spacing.medium),
-                isEnabled = !viewState.isBusy && viewState.isOnline,
-            ) else PrimaryButton(
-                text = strings.add,
-                onClick = { eventHandler(PointDetailEvent.OnAddRequested) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = spacing.medium),
-                isEnabled = !viewState.isBusy && viewState.isOnline,
+        if (selectedTopic != null) {
+            PrimaryButton(
+                text = if (isMember) strings.open else strings.join,
+                onClick = { eventHandler(PointDetailEvent.OnJoinRequested) },
+                modifier = Modifier.fillMaxWidth().padding(top = spacing.small, bottom = spacing.medium),
+                isEnabled = !viewState.isBusy && (isMember || viewState.isOnline) &&
+                    (!viewState.isAuthorized || viewState.isMembershipKnown || isMember),
+                isSubmitting = viewState.operation == PointDetailOperation.Join,
             )
         }
-    }
-}
-@Composable
-private fun MembershipActions(
-    topic: PointTopic,
-    viewState: PointDetailState,
-    strings: PointDetailStrings,
-    eventHandler: (PointDetailEvent) -> Unit,
-) {
-    val isMember = topic.chatId in viewState.memberChatIds
-    PrimaryButton(
-        text = if (isMember) strings.open else strings.join,
-        onClick = { eventHandler(PointDetailEvent.OnJoinRequested) },
-        modifier = Modifier.fillMaxWidth(),
-        isEnabled = !viewState.isBusy && (isMember || viewState.isOnline) && (!viewState.isAuthorized || viewState.isMembershipKnown || isMember),
-        isSubmitting = viewState.operation == PointDetailOperation.Join,
-    )
-    if (isMember) {
-        TertiaryButton(
-            label = strings.leave,
-            onClick = { eventHandler(PointDetailEvent.OnLeaveRequested) },
-            modifier = Modifier.fillMaxWidth(),
-            isEnabled = !viewState.isBusy && viewState.isOnline,
-        )
     }
 }
 

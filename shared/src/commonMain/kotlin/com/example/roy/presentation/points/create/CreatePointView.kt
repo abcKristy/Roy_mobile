@@ -6,16 +6,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -35,14 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.painterResource
@@ -56,29 +59,29 @@ import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.AppHeaderFormat
-import com.example.roy.presentation.components.AppHeaderActionPlacement
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.TertiaryButton
+import com.example.roy.presentation.components.fields.SearchGlyph
+import com.example.roy.presentation.core.pointTopicChoices
+import com.example.roy.presentation.core.topicPictogram
 import com.example.roy.presentation.theme.AppTheme
 
 internal data class CreatePointText(
     val title: String,
-    val topicsSubtitle: String,
     val searchTopics: String,
     val noTopics: String,
-    val addTopic: String,
+    val ownTopic: String,
     val changeTopic: String,
     val reviewTitle: String,
     val reviewSubtitle: String,
     val publishing: String,
     val creationFailed: String,
     val retryCreation: String,
+    val coordinatesTitle: String,
     val coordinates: String,
     val topicTitle: String,
     val presetsLoading: String,
     val presetsFailure: String,
-    val other: String,
     val topicError: String?,
     val addressTitle: String,
     val addressSuggestionStatus: String,
@@ -123,31 +126,12 @@ internal fun CreatePointView(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                     CreatePointToolbar(text, canLeave, viewState.step == CreatePointStep.Topics, eventHandler)
-                    CreatePointBody(if (viewState.step == CreatePointStep.Topics) text.topicsSubtitle else text.reviewSubtitle)
+                    if (viewState.step == CreatePointStep.Review) CreatePointBody(text.reviewSubtitle)
                 }
                 if (viewState.step == CreatePointStep.Topics) {
                     TopicOptions(viewState, text, isEditable, eventHandler)
                 } else {
-                    CreatePointReviewCard {
-                        val topic = viewState.draft.topic
-                        CreatePointHeading(
-                            topic?.customLabel ?: viewState.presets.firstOrNull { it.key == topic?.presetKey }?.label.orEmpty(),
-                        )
-                        text.topicError?.let { CreatePointError(it) }
-                        if (viewState.isLoadingPresets) LoadingState(LoadingMode.Inline, text.presetsLoading)
-                        if (viewState.hasPresetError) {
-                            CreatePointError(text.presetsFailure)
-                            SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
-                        }
-                        TertiaryButton(
-                            label = text.changeTopic,
-                            onClick = { eventHandler(CreatePointViewEvent.OnChangeTopic) },
-                            isEnabled = isEditable,
-                        )
-                    }
-                    CreatePointReviewCard { AddressOverview(viewState, text, isEditable, eventHandler) }
-                    CreatePointReviewCard { QuotaOverview(viewState, text, isEditable, eventHandler) }
-                    CreatePointBody(text.coordinates)
+                    CreatePointReviewChecklist(viewState, text, isEditable, eventHandler)
                 }
             }
             if (viewState.step == CreatePointStep.Review) {
@@ -181,24 +165,7 @@ private fun CreatePointToolbar(
         backLabel = text.close,
         isBackEnabled = canLeave,
         format = AppHeaderFormat.Sheet,
-        actionPlacement = if (isChoosingTopic) AppHeaderActionPlacement.Below else AppHeaderActionPlacement.Inline,
-        actions = {
-        if (isChoosingTopic) TertiaryButton(
-            label = text.addTopic,
-            onClick = { eventHandler(CreatePointViewEvent.OnSelectPreset(OTHER_TOPIC_KEY)) },
-            isEnabled = canLeave,
-        )
-        },
     )
-}
-
-@Composable
-private fun CreatePointReviewCard(content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().background(AppTheme.colors.surface, RoundedCornerShape(AppTheme.dimensions.radii.card))
-            .padding(AppTheme.dimensions.spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small),
-    ) { content() }
 }
 
 @Composable
@@ -251,30 +218,6 @@ private fun CreatePointSubmissionError(
 }
 
 @Composable
-private fun QuotaOverview(
-    state: CreatePointViewState,
-    text: CreatePointText,
-    isEditable: Boolean,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        CreatePointHeading(text.quotaTitle)
-        text.weekQuota?.let { CreatePointBody(it) }
-        text.monthQuota?.let { CreatePointBody(it) }
-        text.blockedUntil?.let { CreatePointError(it) }
-        if (state.isLoadingContext) LoadingState(LoadingMode.Inline, text.quotaLoading)
-        if (state.hasContextError) CreatePointError(text.quotaError)
-        if (!state.isLoadingContext && (state.hasContextError || state.blockedUntil != null)) {
-            SecondaryButton(
-                text = text.retry,
-                onClick = { eventHandler(CreatePointViewEvent.OnReloadContext) },
-                isEnabled = isEditable,
-            )
-        }
-    }
-}
-
-@Composable
 private fun TopicOptions(
     state: CreatePointViewState,
     text: CreatePointText,
@@ -286,30 +229,41 @@ private fun TopicOptions(
         CreatePointTopicSearch(state.topicQuery, text.searchTopics, isEditable) {
             eventHandler(CreatePointViewEvent.OnSearchTopics(it))
         }
+        val matching = if (state.isLoadingPresets || state.hasPresetError) emptyList() else {
+            state.presets.filter { it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
+        }
+        val topics = pointTopicChoices(matching, text.ownTopic)
+        Column(
+            Modifier.fillMaxWidth().selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+        ) {
+            for (row in topics.chunked(2)) {
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
+                ) {
+                    for ((key, label) in row) {
+                        CreateTopicOption(
+                            topicKey = key,
+                            label = label,
+                            isSelected = state.draft.topic?.presetKey == key,
+                            isEnabled = isEditable,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        ) {
+                            eventHandler(CreatePointViewEvent.OnSelectPreset(key))
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
         when {
             state.isLoadingPresets -> LoadingState(LoadingMode.Inline, text.presetsLoading)
             state.hasPresetError -> {
                 CreatePointError(text.presetsFailure)
                 SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadPresets) }, isEnabled = isEditable)
             }
-            else -> Column(
-                Modifier.fillMaxWidth().selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
-            ) {
-                val matching = state.presets.filter { it.key != OTHER_TOPIC_KEY && it.label.contains(state.topicQuery.trim(), ignoreCase = true) }
-                if (matching.isEmpty()) CreatePointBody(text.noTopics)
-                for (preset in matching) {
-                    CreateTopicOption(preset.label, state.draft.topic?.presetKey == preset.key, isEditable) {
-                        eventHandler(CreatePointViewEvent.OnSelectPreset(preset.key))
-                    }
-                }
-                val topic = state.draft.topic
-                if (topic?.presetKey == OTHER_TOPIC_KEY) {
-                    CreateTopicOption(topic.customLabel ?: text.other, true, isEditable) {
-                        eventHandler(CreatePointViewEvent.OnSelectPreset(OTHER_TOPIC_KEY))
-                    }
-                }
-            }
+            topics.size == 1 -> CreatePointBody(text.noTopics)
         }
         text.topicError?.let { CreatePointError(it) }
     }
@@ -344,12 +298,7 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),
             ) {
-                Canvas(Modifier.size(20.dp)) {
-                    drawCircle(colors.textSecondary, radius = size.minDimension * 0.3f,
-                        center = Offset(size.width * 0.4f, size.height * 0.4f), style = Stroke(2.dp.toPx()))
-                    drawLine(colors.textSecondary, Offset(size.width * 0.62f, size.height * 0.62f),
-                        Offset(size.width * 0.9f, size.height * 0.9f), strokeWidth = 2.dp.toPx())
-                }
+                SearchGlyph()
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) BasicText(label, style = AppTheme.typography.body.copy(color = colors.textSecondary))
                     innerField()
@@ -360,54 +309,40 @@ private fun CreatePointTopicSearch(query: String, label: String, isEnabled: Bool
 }
 
 @Composable
-private fun CreateTopicOption(label: String, isSelected: Boolean, isEnabled: Boolean, onClick: () -> Unit) {
+private fun CreateTopicOption(
+    topicKey: String,
+    label: String,
+    isSelected: Boolean,
+    isEnabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val shape = RoundedCornerShape(dimensions.radii.button)
-    Box(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .background(colors.surface, shape)
+    Column(
+        modifier.heightIn(min = 112.dp)
+            .background(colors.surfaceElevated, shape)
             .border(1.dp, if (isSelected) colors.accent else colors.outline, shape)
             .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.compact),
-        contentAlignment = Alignment.CenterStart,
+            .padding(horizontal = dimensions.spacing.small, vertical = dimensions.spacing.compact),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall, Alignment.CenterVertically),
     ) {
-        BasicText(label, style = AppTheme.typography.button.copy(color = if (isEnabled) colors.textPrimary else colors.textDisabled))
-    }
-}
-
-@Composable
-private fun AddressOverview(
-    state: CreatePointViewState,
-    text: CreatePointText,
-    isEditable: Boolean,
-    eventHandler: (CreatePointViewEvent) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        CreatePointHeading(text.addressTitle)
-        if (state.draft.address.isNotBlank()) {
-            CreatePointBody(state.draft.address)
-        } else {
-            if (state.suggestionStatus == AddressSuggestionStatus.Loading) {
-                LoadingState(LoadingMode.Inline, text.addressSuggestionStatus)
-            } else {
-                CreatePointBody(text.addressSuggestionStatus)
-            }
-            state.suggestion?.let {
-                CreatePointBody(it)
-                SecondaryButton(
-                    text = text.acceptSuggestion,
-                    onClick = { eventHandler(CreatePointViewEvent.OnAcceptSuggestion) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isEnabled = isEditable,
-                )
-            }
-        }
-        text.addressError?.let { CreatePointError(it) }
-        TertiaryButton(
-            label = text.editAddress,
-            onClick = { eventHandler(CreatePointViewEvent.OnEditAddress) },
-            isEnabled = isEditable,
+        BasicText(
+            text = topicPictogram(topicKey),
+            modifier = Modifier.clearAndSetSemantics {},
+            style = AppTheme.typography.headingLarge.copy(
+                color = if (topicKey == OTHER_TOPIC_KEY) colors.primaryPressed else colors.textPrimary,
+                fontSize = 36.sp,
+            ),
+        )
+        BasicText(
+            label,
+            style = AppTheme.typography.button.copy(
+                color = if (isEnabled) colors.textPrimary else colors.textDisabled,
+                textAlign = TextAlign.Center,
+            ),
         )
     }
 }
@@ -453,21 +388,12 @@ private fun CreatePointDialogFrame(
 }
 
 @Composable
-private fun CreatePointHeading(text: String) {
-    BasicText(
-        text,
-        modifier = Modifier.semantics { heading() },
-        style = AppTheme.typography.headingSmall.copy(color = AppTheme.colors.textPrimary),
-    )
-}
-
-@Composable
-private fun CreatePointBody(text: String) {
+internal fun CreatePointBody(text: String) {
     BasicText(text, style = AppTheme.typography.body.copy(color = AppTheme.colors.textSecondary))
 }
 
 @Composable
-private fun CreatePointError(text: String) {
+internal fun CreatePointError(text: String) {
     BasicText(
         text,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

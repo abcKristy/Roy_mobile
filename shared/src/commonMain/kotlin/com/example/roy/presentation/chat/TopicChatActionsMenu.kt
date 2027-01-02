@@ -41,6 +41,7 @@ import roy.shared.generated.resources.chat_search
 
 private val MenuMaxWidth = 256.dp
 private val MenuMaxHeight = 320.dp
+private val MenuItemMinHeight = 44.dp
 
 @Composable
 internal fun TopicChatActionsMenu(
@@ -110,9 +111,9 @@ internal fun TopicChatActionsMenu(
 internal fun TopicChatMenuItem(label: String, onClick: () -> Unit, isEnabled: Boolean = true) {
     val dimensions = AppTheme.dimensions
     Box(
-        Modifier.fillMaxWidth().heightIn(min = dimensions.minimumTouchTarget)
+        Modifier.fillMaxWidth().heightIn(min = MenuItemMinHeight)
             .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.compact),
+            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.small),
         contentAlignment = Alignment.CenterStart,
     ) {
         BasicText(

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,6 +75,7 @@ internal fun MeetingCloseDialog(
         maxWidth = 360.dp,
         isBusy = isBusy,
         onDismiss = onDismiss,
+        titleFontWeight = FontWeight.SemiBold,
     ) {
         BasicText(
             text = stringResource(Res.string.meetings_close_dialog_body),
@@ -105,6 +107,7 @@ private fun MeetingCreationDialogLayout(
     maxWidth: Dp,
     isBusy: Boolean,
     onDismiss: () -> Unit,
+    titleFontWeight: FontWeight? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dimensions = AppTheme.dimensions
@@ -129,6 +132,7 @@ private fun MeetingCreationDialogLayout(
             AppScreenHeader(
                 title = title,
                 format = AppHeaderFormat.Dialog,
+                titleFontWeight = titleFontWeight,
                 actions = {
                     Box(
                         modifier = Modifier.size(dimensions.minimumTouchTarget)
