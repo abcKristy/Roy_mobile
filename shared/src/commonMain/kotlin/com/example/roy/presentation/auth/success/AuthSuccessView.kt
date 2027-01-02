@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,10 +45,16 @@ import com.example.roy.presentation.components.cards.AppCard
 import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.theme.AppTheme
+import org.jetbrains.compose.resources.stringResource
+import roy.shared.generated.resources.Res
+import roy.shared.generated.resources.auth_success_centered_welcome
 
 // Preserve the supplied animation; the compact badge crops its wide decorative glow.
 // A 176dp canvas retains a ~14dp checkmark from the original 640px artwork.
 private val HeaderAnimationCanvas = 176.dp
+private val CenteredAnimationCanvas = 136.dp * 3
+private val CenteredAnimationVisibleSize = 280.dp
+private val CenteredLayoutMinimumHeight = 620.dp
 private val PosterAccentWidth = 3.dp
 private val DividerHeight = 1.dp
 private val TwoColumnMinimumWidth = 320.dp
@@ -74,6 +84,22 @@ internal fun AuthSuccessView(
     sourceNote: String? = null,
     moreMeetingsNote: String? = null,
 ) {
+    if (nearestMeeting == null && !hasMeetingsError) {
+        EmptyAuthSuccessView(
+            status = status,
+            emptyTitle = emptyTitle,
+            emptyBody = emptyBody,
+            loadingLabel = loadingLabel,
+            actionLabel = actionLabel,
+            animationPainter = animationPainter,
+            isLoading = isLoadingMeetings,
+            canContinue = !viewState.hasContinued,
+            onContinue = { eventHandler(AuthSuccessViewEvent.OnContinue) },
+            modifier = modifier,
+        )
+        return
+    }
+
     val colors = AppTheme.colors
     val spacing = AppTheme.dimensions.spacing
     val typography = AppTheme.typography
@@ -140,11 +166,7 @@ internal fun AuthSuccessView(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    nearestMeeting == null -> AppCard(modifier = Modifier.fillMaxWidth()) {
-                        BasicText(text = emptyTitle, style = typography.button.copy(color = colors.textPrimary))
-                        BasicText(text = emptyBody, style = typography.bodySmall.copy(color = colors.textSecondary))
-                    }
-                    else -> Row(
+                    nearestMeeting != null -> Row(
                         modifier = Modifier.fillMaxWidth().padding(top = spacing.medium)
                             .height(IntrinsicSize.Min).semantics(mergeDescendants = true) {},
                         horizontalArrangement = Arrangement.spacedBy(spacing.compact),
@@ -163,6 +185,7 @@ internal fun AuthSuccessView(
                             }
                         }
                     }
+                    else -> Unit
                 }
             }
             if (!isLoadingMeetings && !hasMeetingsError && nearestMeeting != null) {
@@ -192,6 +215,97 @@ internal fun AuthSuccessView(
             isEnabled = !viewState.hasContinued,
             isSubmitting = false,
         )
+    }
+}
+
+@Composable
+private fun EmptyAuthSuccessView(
+    status: String,
+    emptyTitle: String,
+    emptyBody: String,
+    loadingLabel: String,
+    actionLabel: String,
+    animationPainter: Painter?,
+    isLoading: Boolean,
+    canContinue: Boolean,
+    onContinue: () -> Unit,
+    modifier: Modifier,
+) {
+    val colors = AppTheme.colors
+    val spacing = AppTheme.dimensions.spacing
+    val type = AppTheme.typography
+    val density = LocalDensity.current
+    val safeDrawing = WindowInsets.safeDrawing
+    val centerOffset = with(density) {
+        (safeDrawing.getBottom(density) - safeDrawing.getTop(density)).toDp() / 2
+    }
+    BoxWithConstraints(
+        modifier.fillMaxSize().background(colors.background).safeDrawingPadding()
+            .padding(horizontal = spacing.comfortable),
+    ) {
+        // The export has transparent margins. Reserve its visible peak rather than the whole canvas.
+        val visibleSize = minOf(CenteredAnimationVisibleSize, maxWidth)
+        val canvasSize = CenteredAnimationCanvas * (visibleSize / CenteredAnimationVisibleSize)
+        val header: @Composable (Modifier) -> Unit = { headerModifier ->
+            Column(
+                headerModifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+            ) {
+                BasicText(status, style = type.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center))
+                BasicText(
+                    stringResource(Res.string.auth_success_centered_welcome),
+                    style = type.headingLarge.copy(color = colors.textPrimary, textAlign = TextAlign.Center),
+                )
+            }
+        }
+        val animation: @Composable (Modifier) -> Unit = { animationModifier ->
+            Box(animationModifier.size(visibleSize), contentAlignment = Alignment.Center) {
+                if (animationPainter != null) {
+                    Image(animationPainter, contentDescription = null, modifier = Modifier.requiredSize(canvasSize))
+                }
+            }
+        }
+        val footer: @Composable (Modifier) -> Unit = { footerModifier ->
+            Column(
+                footerModifier.fillMaxWidth().padding(bottom = spacing.medium),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(spacing.extraLarge),
+            ) {
+                if (isLoading) {
+                    LoadingState(LoadingMode.Inline, loadingLabel)
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+                    ) {
+                        BasicText(emptyTitle, style = type.button.copy(color = colors.textPrimary, textAlign = TextAlign.Center))
+                        BasicText(emptyBody, style = type.bodySmall.copy(color = colors.textSecondary, textAlign = TextAlign.Center))
+                    }
+                }
+                PrimaryButton(
+                    text = actionLabel,
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    isEnabled = canContinue,
+                )
+            }
+        }
+        if (maxHeight >= CenteredLayoutMinimumHeight && density.fontScale <= TwoColumnMaximumFontScale) {
+            header(Modifier.align(Alignment.TopCenter).padding(top = spacing.extraLarge))
+            animation(Modifier.align(Alignment.Center).offset(y = centerOffset))
+            footer(Modifier.align(Alignment.BottomCenter))
+        } else {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = spacing.large),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(spacing.medium),
+            ) {
+                header(Modifier)
+                animation(Modifier)
+                footer(Modifier)
+            }
+        }
     }
 }
 
