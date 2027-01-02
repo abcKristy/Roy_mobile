@@ -30,6 +30,7 @@ import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.theme.AppTheme
 import com.example.roy.presentation.meetings.meetingCancelReasonResource
 import com.example.roy.presentation.core.formatLocalDateTime
+import com.example.roy.presentation.core.formatLocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -142,12 +143,15 @@ internal fun TopicChatMessageCard(
                 .padding(horizontal = spacing.compact, vertical = spacing.small),
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
-            val time = formatLocalDateTime(message.createdAt)
+            if (!own) {
+                BasicText(label, style = typography.caption.copy(color = colors.textSecondary))
+            }
+            BasicText(message.text.orEmpty(), style = typography.bodySmall.copy(color = contentColor))
             BasicText(
-                text = if (own) time else "$label · $time",
+                text = formatLocalTime(message.createdAt),
+                modifier = Modifier.align(Alignment.End),
                 style = typography.caption.copy(color = if (own) contentColor else colors.textSecondary),
             )
-            BasicText(message.text.orEmpty(), style = typography.bodySmall.copy(color = contentColor))
         }
     }
 }
