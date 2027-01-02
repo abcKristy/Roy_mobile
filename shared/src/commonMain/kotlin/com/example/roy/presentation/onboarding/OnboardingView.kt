@@ -15,12 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.roy.domain.location.LocationPermission
-import com.example.roy.push.PushAuthorization
-import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.cards.AppCard
@@ -71,8 +70,15 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
                     else -> Res.string.onboarding_permissions_body
                 }
                 Box(Modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.CenterStart) {
-                    BasicText(stringResource(title), style = AppTheme.typography.headingLarge.copy(
-                        color = colors.textPrimary, fontWeight = FontWeight.Bold),
+                    val heading = stringResource(title)
+                    val accent = if (viewState.step == 2) stringResource(Res.string.onboarding_title_point_accent) else ""
+                    val accentStart = heading.indexOf(accent)
+                    BasicText(buildAnnotatedString {
+                        append(heading)
+                        if (accent.isNotEmpty() && accentStart >= 0) {
+                            addStyle(SpanStyle(color = colors.primaryActionBackground), accentStart, accentStart + accent.length)
+                        }
+                    }, style = AppTheme.typography.headingLarge.copy(color = colors.textPrimary, fontWeight = FontWeight.Bold),
                         modifier = Modifier.semantics { heading() })
                 }
                 Spacer(Modifier.height(spacing.compact))
@@ -83,7 +89,7 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
                     0 -> NearbyScene()
                     1 -> ChatScene()
                     2 -> OnboardingMeetingTicket()
-                    else -> PermissionChoices(viewState, eventHandler)
+                    else -> OnboardingPermissionChoices(viewState, eventHandler)
                 }
             }
         }
@@ -182,50 +188,4 @@ private fun ChatBubble(text: String, outgoing: Boolean) {
             style = AppTheme.typography.caption.copy(fontWeight = FontWeight.Normal,
                 color = if (outgoing) AppTheme.colors.textOnPrimary else AppTheme.colors.textPrimary))
     }
-}
-
-@Composable
-private fun PermissionChoices(state: OnboardingViewState, eventHandler: (OnboardingViewEvent) -> Unit) {
-    val locationStatus = when (state.locationPermission) {
-        LocationPermission.NotAsked -> Res.string.onboarding_permissions_location_body
-        LocationPermission.Allowed -> Res.string.onboarding_permissions_location_allowed
-        LocationPermission.Denied, LocationPermission.Restricted -> Res.string.onboarding_permissions_location_denied
-        LocationPermission.Unavailable -> Res.string.onboarding_permissions_location_unavailable
-    }
-    val pushStatus = when (state.pushAuthorization) {
-        PushAuthorization.NotAsked -> Res.string.onboarding_permissions_push_body
-        PushAuthorization.Allowed -> Res.string.onboarding_permissions_push_allowed
-        PushAuthorization.Denied -> Res.string.onboarding_permissions_push_denied
-        null -> Res.string.onboarding_permissions_push_unavailable
-    }
-    SceneTitle(stringResource(Res.string.onboarding_permissions_location_title))
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.small))
-    SceneBody(stringResource(locationStatus))
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.compact))
-    SecondaryButton(
-        text = stringResource(when (state.locationPermission) {
-            LocationPermission.NotAsked -> Res.string.onboarding_permissions_allow_location
-            LocationPermission.Allowed -> Res.string.onboarding_permissions_allowed
-            else -> Res.string.onboarding_permissions_settings
-        }),
-        onClick = { eventHandler(OnboardingViewEvent.OnLocationPermission) },
-        isEnabled = !state.isPermissionRequesting && state.locationPermission != LocationPermission.Allowed,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.large))
-    SceneTitle(stringResource(Res.string.onboarding_permissions_push_title))
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.small))
-    SceneBody(stringResource(pushStatus))
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.compact))
-    SecondaryButton(
-        text = stringResource(when (state.pushAuthorization) {
-            PushAuthorization.Denied -> Res.string.onboarding_permissions_settings
-            PushAuthorization.Allowed -> Res.string.onboarding_permissions_allowed
-            else -> Res.string.onboarding_permissions_allow_push
-        }),
-        onClick = { eventHandler(OnboardingViewEvent.OnPushPermission) },
-        isEnabled = !state.isPermissionRequesting && state.pushAuthorization != null &&
-            state.pushAuthorization != PushAuthorization.Allowed,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }

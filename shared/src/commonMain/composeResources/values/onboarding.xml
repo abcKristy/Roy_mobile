@@ -3,8 +3,9 @@
     <string name="onboarding_body_nearby">Откройте встречи в своём районе и присоединяйтесь за минуту.</string>
     <string name="onboarding_title_chat">Чат живёт у встречи, не в общей ленте</string>
     <string name="onboarding_body_chat">Сообщения, состав и время — в одном экране точки. Без переписок на весь район.</string>
-    <string name="onboarding_title_point">Сначала карточка точки, потом маршрут</string>
-    <string name="onboarding_body_point">Спорт, время и кто уже идёт. Карта нужна только чтобы дойти, не чтобы понять встречу.</string>
+    <string name="onboarding_title_point">Билет: встреча</string>
+    <string name="onboarding_title_point_accent">встреча</string>
+    <string name="onboarding_body_point">Находи встречи рядом, выбирай и присоединяйся.</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_start">Начать</string>
