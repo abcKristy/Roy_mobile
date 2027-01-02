@@ -57,7 +57,7 @@ internal fun MapFilterView(
     val canReset = hasSelection || viewState.hasAppliedFilter
     val topics = pointTopicChoices(viewState.presets, stringResource(Res.string.point_own_topic))
     Column(
-        Modifier.fillMaxSize().background(colors.background).navigationBarsPadding()
+        Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .padding(horizontal = spacing.comfortable).padding(top = spacing.medium),
     ) {
         AppScreenHeader(

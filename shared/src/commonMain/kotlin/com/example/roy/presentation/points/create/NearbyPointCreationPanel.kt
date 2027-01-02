@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,7 +35,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.map.Position
 import com.example.roy.domain.points.NearbyPoint
 import com.example.roy.presentation.components.AppHeaderFormat
@@ -45,6 +48,7 @@ import com.example.roy.presentation.map.MapMarker
 import com.example.roy.presentation.map.MapRenderStatus
 import com.example.roy.presentation.map.MapStyleConfig
 import com.example.roy.presentation.map.MapSurfaceState
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 import kotlin.math.PI
 import kotlin.math.cos
@@ -77,8 +81,8 @@ internal fun NearbyPointCreationPanel(
     val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val onCancel = { eventHandler(CreatePointViewEvent.OnCancelDialog) }
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).safeDrawingPadding()) {
+    Dialog(onDismissRequest = onCancel, properties = fullscreenDialogProperties()) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             val maxSheetHeight = maxHeight * 0.65f
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -90,6 +94,7 @@ internal fun NearbyPointCreationPanel(
                             colors.surfaceElevated,
                             RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
                         )
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                         .padding(spacing.medium),
                     verticalArrangement = Arrangement.spacedBy(spacing.small),
                 ) {

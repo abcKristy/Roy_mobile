@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -37,11 +41,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.AppActionButton
 import com.example.roy.presentation.components.ForwardChevron
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -188,8 +192,11 @@ private fun FavoriteSportPreview(state: ProfileViewState, onClick: () -> Unit) {
 private fun ProfilePhotoSourceSheet(onDismiss: () -> Unit, onSourceSelected: (ProfileImageSource) -> Unit) {
     val dimensions = AppTheme.dimensions
     val closeLabel = stringResource(Res.string.profile_cancel)
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.BottomCenter) {
+    Dialog(onDismiss, fullscreenDialogProperties()) {
+        Box(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClick = onDismiss)
                 .semantics { contentDescription = closeLabel })
             Column(
@@ -198,6 +205,7 @@ private fun ProfilePhotoSourceSheet(onDismiss: () -> Unit, onSourceSelected: (Pr
                         AppTheme.colors.surfaceElevated,
                         RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
                     )
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .verticalScroll(rememberScrollState()).padding(dimensions.spacing.comfortable),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
             ) {
