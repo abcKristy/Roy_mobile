@@ -64,7 +64,6 @@ internal fun MapView(
                         when (preview) {
                             is PointPreview.Ready -> PointPreviewCard(
                                 point = preview.point,
-                                filterTopicKey = viewState.appliedFilter.topicKey,
                                 isEnabled = !isOffline,
                                 onOpen = { eventHandler(MapViewEvent.OnDetailsRequested) },
                             )
