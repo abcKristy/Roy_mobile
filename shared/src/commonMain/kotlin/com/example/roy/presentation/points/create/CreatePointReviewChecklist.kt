@@ -136,22 +136,14 @@ internal fun CreatePointReviewChecklist(
         }
 
         Column {
-            val quota = listOfNotNull(text.weekQuota, text.monthQuota)
-            ChecklistDisclosure(
-                title = text.quotaTitle,
-                summary = {
-                    Column(horizontalAlignment = Alignment.End) {
-                        quota.forEach { CreatePointBody(it) }
-                    }
-                },
-            ) {
-                quota.forEach { CreatePointBody(it) }
-            }
-            text.blockedUntil?.let { CreatePointError(it) }
-            if (state.isLoadingContext) LoadingState(LoadingMode.Inline, text.quotaLoading)
-            if (state.hasContextError) CreatePointError(text.quotaError)
-            if (!state.isLoadingContext && (state.hasContextError || state.blockedUntil != null)) {
-                SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadContext) }, isEnabled = isEditable)
+            ChecklistDisclosure(title = text.quotaTitle) {
+                listOfNotNull(text.weekQuota, text.monthQuota).forEach { CreatePointBody(it) }
+                text.blockedUntil?.let { CreatePointError(it) }
+                if (state.isLoadingContext) LoadingState(LoadingMode.Inline, text.quotaLoading)
+                if (state.hasContextError) CreatePointError(text.quotaError)
+                if (!state.isLoadingContext && state.hasContextError && state.blockedUntil == null) {
+                    SecondaryButton(text.retry, { eventHandler(CreatePointViewEvent.OnReloadContext) }, isEnabled = isEditable)
+                }
             }
             ChecklistDisclosure(title = text.coordinatesTitle) {
                 CreatePointBody(text.coordinates)
@@ -208,7 +200,6 @@ private fun ChecklistItem(
 @Composable
 private fun ChecklistDisclosure(
     title: String,
-    summary: @Composable (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
@@ -229,7 +220,6 @@ private fun ChecklistDisclosure(
             colorFilter = ColorFilter.tint(colors.textPrimary),
         )
         BasicText(title, Modifier.weight(1f), style = AppTheme.typography.button.copy(color = colors.textPrimary))
-        if (!isExpanded) summary?.invoke()
     }
     if (isExpanded) {
         Column(
