@@ -6,8 +6,6 @@
     <string name="map_filter_active">Фильтр активен</string>
     <string name="map_filter_inactive">Фильтр выключен</string>
     <string name="map_filter_people">Сколько людей</string>
-    <string name="map_filter_min">От</string>
-    <string name="map_filter_max">До</string>
     <string name="map_filter_range_error">Введите диапазон от 0 до 50. Нижняя граница не должна превышать верхнюю.</string>
     <string name="map_filter_topic">Вид спорта</string>
     <string name="map_filter_loading">Загружаем темы…</string>

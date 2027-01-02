@@ -1,7 +1,5 @@
 package com.example.roy.presentation.filters
 
-import com.example.roy.domain.auth.canReplaceInput
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,21 +14,16 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
@@ -136,27 +129,6 @@ internal fun MapFilterView(
             Column {
                 val rangeError = if (viewState.isRangeValid) null else stringResource(Res.string.map_filter_range_error)
                 FilterSectionTitle(stringResource(Res.string.map_filter_people))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                    FilterPeopleInput(
-                        value = viewState.peopleMin,
-                        label = stringResource(Res.string.map_filter_min),
-                        description = stringResource(Res.string.map_filter_min_description),
-                        errorText = rangeError,
-                        enabled = isEnabled,
-                        modifier = Modifier.weight(1f),
-                        onValueChange = { eventHandler(MapFilterEvent.OnPeopleMin(it)) },
-                    )
-                    FilterPeopleInput(
-                        value = viewState.peopleMax,
-                        label = stringResource(Res.string.map_filter_max),
-                        description = stringResource(Res.string.map_filter_max_description),
-                        errorText = rangeError,
-                        enabled = isEnabled,
-                        modifier = Modifier.weight(1f),
-                        alignEnd = true,
-                        onValueChange = { eventHandler(MapFilterEvent.OnPeopleMax(it)) },
-                    )
-                }
                 if (rangeError == null) {
                     FilterPeopleRange(
                         min = viewState.peopleMin.toInt(),
@@ -227,53 +199,6 @@ private fun FilterTopicChoice(label: String, selected: Boolean, enabled: Boolean
 }
 
 @Composable
-private fun FilterPeopleInput(
-    value: String,
-    label: String,
-    description: String,
-    errorText: String?,
-    enabled: Boolean,
-    modifier: Modifier,
-    alignEnd: Boolean = false,
-    onValueChange: (String) -> Unit,
-) {
-    var editorValue by remember { mutableStateOf(TextFieldValue(value)) }
-    val displayed = if (editorValue.text == value) editorValue else editorValue.copy(text = value)
-    Row(
-        modifier.heightIn(min = AppTheme.dimensions.minimumTouchTarget),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (alignEnd) Arrangement.End else Arrangement.Start,
-    ) {
-        BasicText(
-            label, Modifier.clearAndSetSemantics {},
-            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold),
-        )
-        BasicTextField(
-            value = displayed,
-            onValueChange = { updated ->
-                if (updated.text.canReplaceInput(value, 2)) {
-                    editorValue = updated
-                    if (updated.text != value) onValueChange(updated.text)
-                }
-            },
-            enabled = enabled, singleLine = true,
-            modifier = Modifier.width(56.dp).heightIn(min = AppTheme.dimensions.minimumTouchTarget)
-                .semantics {
-                    contentDescription = description
-                    errorText?.let { error(it) }
-                },
-            textStyle = AppTheme.typography.bodySmall.copy(
-                color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold,
-                textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
-            ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            cursorBrush = SolidColor(AppTheme.colors.pin),
-            decorationBox = { inner -> Box(Modifier.padding(start = AppTheme.dimensions.spacing.extraSmall), contentAlignment = Alignment.Center) { inner() } },
-        )
-    }
-}
-
-@Composable
 private fun FilterPeopleRange(min: Int, max: Int, enabled: Boolean, onRangeChange: (Int, Int) -> Unit) {
     val colors = AppTheme.colors
     val target = AppTheme.dimensions.minimumTouchTarget
@@ -289,16 +214,29 @@ private fun FilterPeopleRange(min: Int, max: Int, enabled: Boolean, onRangeChang
             drawLine(colors.outline, androidx.compose.ui.geometry.Offset(inset, y), androidx.compose.ui.geometry.Offset(size.width - inset, y), 2.dp.toPx())
             drawLine(colors.pin, androidx.compose.ui.geometry.Offset(start, y), androidx.compose.ui.geometry.Offset(end, y), 3.dp.toPx())
         }
+        val minPosition = travel * min / MaxPeople
+        val maxPosition = travel * max / MaxPeople
+        val labelGap = minOf(target, travel)
+        val minLabelPosition = minOf(minPosition, travel - labelGap)
+        val maxLabelPosition = maxOf(maxPosition, minLabelPosition + labelGap)
+        listOf(min to minLabelPosition, max to maxLabelPosition).forEach { (value, position) ->
+            Box(
+                Modifier.offset(x = position).width(target).height(labelHeight).clearAndSetSemantics {},
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                BasicText(value.toString(), style = AppTheme.typography.caption.copy(color = colors.textPrimary))
+            }
+        }
         FilterRangeThumb(
             value = min, bounds = 0..max, enabled = enabled,
             label = stringResource(Res.string.map_filter_min_description), travelPx = travelPx,
-            modifier = Modifier.offset { IntOffset((travelPx * min / MaxPeople).roundToInt(), 0) },
+            modifier = Modifier.align(Alignment.BottomStart).offset(x = minPosition),
             onValueChange = { onRangeChange(it, max) },
         )
         FilterRangeThumb(
             value = max, bounds = min..MaxPeople, enabled = enabled,
             label = stringResource(Res.string.map_filter_max_description), travelPx = travelPx,
-            modifier = Modifier.offset { IntOffset((travelPx * max / MaxPeople).roundToInt(), 0) },
+            modifier = Modifier.align(Alignment.BottomStart).offset(x = maxPosition),
             onValueChange = { onRangeChange(min, it) },
         )
     }
@@ -313,33 +251,27 @@ private fun FilterRangeThumb(
     val latestValue by rememberUpdatedState(value)
     val latestBounds by rememberUpdatedState(bounds)
     val latestOnValueChange by rememberUpdatedState(onValueChange)
-    Column(modifier.width(AppTheme.dimensions.minimumTouchTarget), horizontalAlignment = Alignment.CenterHorizontally) {
-        BasicText(
-            value.toString(), Modifier.height(AppTheme.dimensions.spacing.large).clearAndSetSemantics {},
-            style = AppTheme.typography.caption.copy(color = AppTheme.colors.textPrimary),
-        )
-        Box(
-            Modifier.size(AppTheme.dimensions.minimumTouchTarget)
-                .semantics {
-                    contentDescription = label
-                    progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), bounds.first.toFloat()..bounds.last.toFloat())
-                    if (!enabled) disabled()
-                    setProgress { requested ->
-                        if (enabled) latestOnValueChange(requested.roundToInt().coerceIn(latestBounds))
-                        enabled
-                    }
+    Box(
+        modifier.size(AppTheme.dimensions.minimumTouchTarget)
+            .semantics {
+                contentDescription = label
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), bounds.first.toFloat()..bounds.last.toFloat())
+                if (!enabled) disabled()
+                setProgress { requested ->
+                    if (enabled) latestOnValueChange(requested.roundToInt().coerceIn(latestBounds))
+                    enabled
                 }
-                .draggable(
-                    state = rememberDraggableState { delta ->
-                        dragValue = (dragValue + delta / travelPx * MaxPeople).coerceIn(latestBounds.first.toFloat(), latestBounds.last.toFloat())
-                        latestOnValueChange(dragValue.roundToInt())
-                    },
-                    orientation = Orientation.Horizontal, enabled = enabled,
-                    onDragStarted = { dragValue = latestValue.toFloat() },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(AppTheme.dimensions.spacing.large).background(AppTheme.colors.pin, CircleShape))
-        }
+            }
+            .draggable(
+                state = rememberDraggableState { delta ->
+                    dragValue = (dragValue + delta / travelPx * MaxPeople).coerceIn(latestBounds.first.toFloat(), latestBounds.last.toFloat())
+                    latestOnValueChange(dragValue.roundToInt())
+                },
+                orientation = Orientation.Horizontal, enabled = enabled,
+                onDragStarted = { dragValue = latestValue.toFloat() },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(AppTheme.dimensions.spacing.large).background(AppTheme.colors.pin, CircleShape))
     }
 }
