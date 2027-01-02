@@ -43,6 +43,7 @@ import roy.shared.generated.resources.chat_system_meeting_closed
 import roy.shared.generated.resources.chat_system_meeting_proposed
 import roy.shared.generated.resources.chat_system_meeting_ready
 import roy.shared.generated.resources.chat_system_member_joined
+import roy.shared.generated.resources.chat_system_member_joined_named
 import roy.shared.generated.resources.chat_system_member_left
 import roy.shared.generated.resources.chat_system_point_deleted
 
@@ -60,7 +61,12 @@ internal fun TopicChatMessageCard(
     val colors = AppTheme.colors
     val spacing = AppTheme.dimensions.spacing
     if (message.type != "text") {
-        val label = stringResource(chatSystemMessageLabel(message.systemKind))
+        val actorName = message.systemActorDisplayName?.takeIf { it.isNotBlank() }
+        val label = if (message.systemKind == "member_joined" && actorName != null) {
+            stringResource(Res.string.chat_system_member_joined_named, actorName)
+        } else {
+            stringResource(chatSystemMessageLabel(message.systemKind))
+        }
         val proposalId = message.systemProposalId
         val openProposal = if (proposalId != null && onOpenMeeting != null) {
             { onOpenMeeting(proposalId) }

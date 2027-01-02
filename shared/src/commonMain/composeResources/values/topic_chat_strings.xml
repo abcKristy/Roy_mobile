@@ -22,6 +22,7 @@
     <string name="chat_message_report">Пожаловаться</string>
     <string name="chat_system_default">Событие чата</string>
     <string name="chat_system_member_joined">Участник присоединился</string>
+    <string name="chat_system_member_joined_named">%1$s присоединился</string>
     <string name="chat_system_member_left">Участник вышел</string>
     <string name="chat_system_meeting_proposed">Предложена встреча</string>
     <string name="chat_system_meeting_ready">Встреча готова к бронированию</string>
