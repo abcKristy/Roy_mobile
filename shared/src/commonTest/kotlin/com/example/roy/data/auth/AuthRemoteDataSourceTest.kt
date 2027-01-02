@@ -73,12 +73,20 @@ class AuthRemoteDataSourceTest {
             Json.parseToJsonElement(requireNotNull(transport.request.body)),
         )
 
-        transport.response = AuthHttpResponse(
-            422, failure("PRIVACY_POLICY_ACCEPTANCE_REQUIRED", """{"currentVersion":"local.2"}"""),
-        )
-        val stale = assertIs<AuthResult.Failure>(repository.register(input))
-        assertEquals(AuthErrorCode.PolicyAcceptanceRequired, stale.error.code)
-        assertEquals("local.2", stale.error.currentVersion)
+        for (status in listOf(422, 400)) {
+            transport.response = AuthHttpResponse(
+                status, failure("PRIVACY_POLICY_ACCEPTANCE_REQUIRED", """{"currentVersion":"local.2"}"""),
+            )
+            val stale = assertIs<AuthResult.Failure>(repository.register(input))
+            assertEquals(AuthErrorCode.PolicyAcceptanceRequired, stale.error.code)
+            assertEquals("local.2", stale.error.currentVersion)
+        }
+
+        transport.response = AuthHttpResponse(400, failure("INVALID_FIELD", """{"field":"ageYears"}"""))
+        assertEquals(AuthField.AgeYears, assertIs<AuthResult.Failure>(repository.register(input)).error.field)
+
+        transport.response = AuthHttpResponse(400, failure("INVALID_FIELD", """{"field":"refreshToken"}"""))
+        assertEquals(AuthErrorCode.SessionExpired, assertIs<AuthResult.Failure>(repository.refresh("bad")).error.code)
     }
 
     @Test

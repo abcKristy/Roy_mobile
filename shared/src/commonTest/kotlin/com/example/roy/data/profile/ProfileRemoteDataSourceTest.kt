@@ -74,6 +74,22 @@ class ProfileRemoteDataSourceTest {
     }
 
     @Test
+    fun profileMapsFieldErrorsFromOldAndNewServers() = runTest {
+        val transport = RecordingTransport(null)
+        val profile = ProfileRemoteDataSource(ORIGIN, transport)
+        for (status in listOf(422, 400)) {
+            transport.response = AuthHttpResponse(status, """{"error":{"code":"INVALID_FIELD","details":{"field":"displayName"}}}""")
+            assertEquals(AuthResult.Success(ProfileResult.Rejected(ProfileProblem.InvalidName)), profile.updateName("", "access"))
+
+            transport.response = AuthHttpResponse(status, """{"error":{"code":"INVALID_FIELD","details":{"field":"currentPassword"}}}""")
+            assertEquals(
+                AuthResult.Success(ProfileResult.Rejected(ProfileProblem.InvalidCurrentPassword)),
+                profile.changePassword("", "replacement", "access"),
+            )
+        }
+    }
+
+    @Test
     fun multipartUploadUsesOneBinaryFilePartAndRejectsOversizedInputBeforeNetwork() = runTest {
         val transport = RecordingTransport(AuthHttpResponse(413, ""))
         val profile = ProfileRemoteDataSource(ORIGIN, transport)

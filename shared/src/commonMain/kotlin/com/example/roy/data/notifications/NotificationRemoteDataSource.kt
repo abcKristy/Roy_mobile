@@ -93,6 +93,7 @@ internal class NotificationRemoteDataSource(baseUrl: String, private val transpo
             response.status == 403 && error?.code == "POLICY_NOT_ACCEPTED" -> AuthErrorCode.PolicyAcceptanceRequired
             response.status == 429 -> AuthErrorCode.RateLimited
             response.status in 500..599 -> AuthErrorCode.ServiceUnavailable
+            response.status == 409 && error?.code == "LOCATION_DISABLED_BY_SETTINGS" -> AuthErrorCode.InvalidField
             response.status == 400 || response.status == 422 -> AuthErrorCode.InvalidField
             else -> AuthErrorCode.UnexpectedResponse
         })

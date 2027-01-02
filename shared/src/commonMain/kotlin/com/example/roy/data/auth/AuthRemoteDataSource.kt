@@ -63,7 +63,7 @@ internal class AuthRemoteDataSource(
     ): AuthResult<T> {
         val response = transport.execute(AuthHttpRequest(method, "$origin/api/v1/$path", body, accessToken))
             ?: return AuthResult.Failure(AuthError(AuthErrorCode.Network))
-        if (response.status != successStatus) return AuthResult.Failure(response.toError())
+        if (response.status != successStatus) return AuthResult.Failure(response.toError(path))
 
         return try {
             AuthResult.Success(decode(response.body))
@@ -84,7 +84,7 @@ internal class AuthRemoteDataSource(
         return port.isEmpty() || port.toInt() in 1..65535
     }
 
-    private fun AuthHttpResponse.toError(): AuthError {
+    private fun AuthHttpResponse.toError(path: String): AuthError {
         val error = try {
             AuthJson.decodeFromString<ErrorEnvelopeDto>(body).error
         } catch (_: IllegalArgumentException) {
@@ -95,7 +95,9 @@ internal class AuthRemoteDataSource(
             status == 401 && error.code == "SESSION_EXPIRED" -> AuthErrorCode.SessionExpired
             status == 401 && error.code == "AUTH_REQUIRED" -> AuthErrorCode.AuthRequired
             status == 409 && error.code == "DUPLICATE_PHONE" -> AuthErrorCode.DuplicatePhone
-            status == 422 && error.code == "PRIVACY_POLICY_ACCEPTANCE_REQUIRED" -> AuthErrorCode.PolicyAcceptanceRequired
+            status in setOf(400, 422) && error.code == "PRIVACY_POLICY_ACCEPTANCE_REQUIRED" -> AuthErrorCode.PolicyAcceptanceRequired
+            path == "auth/refresh" && status == 400 && error.code == "INVALID_FIELD" &&
+                error.field == "refreshToken" -> AuthErrorCode.SessionExpired
             status in setOf(400, 413, 422) && error.code in setOf("INVALID_FIELD", "INVALID_JSON") -> AuthErrorCode.InvalidField
             status == 429 -> AuthErrorCode.RateLimited
             status == 503 -> AuthErrorCode.ServiceUnavailable
@@ -104,6 +106,14 @@ internal class AuthRemoteDataSource(
         val field = when (code) {
             AuthErrorCode.DuplicatePhone -> AuthField.Phone
             AuthErrorCode.PolicyAcceptanceRequired -> AuthField.Consent
+            AuthErrorCode.InvalidField -> when (error.field) {
+                "phone" -> AuthField.Phone
+                "password" -> AuthField.Password
+                "displayName" -> AuthField.DisplayName
+                "ageYears" -> AuthField.AgeYears
+                "acceptedPrivacyPolicyVersion" -> AuthField.Consent
+                else -> null
+            }
             else -> null
         }
         val currentVersion = (error.details?.get("currentVersion") as? JsonPrimitive)

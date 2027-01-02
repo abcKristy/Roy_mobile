@@ -4,6 +4,7 @@ import com.example.roy.data.auth.AuthHttpMethod
 import com.example.roy.data.auth.AuthHttpRequest
 import com.example.roy.data.auth.AuthHttpTransport
 import com.example.roy.data.auth.AuthJson
+import com.example.roy.data.auth.ErrorEnvelopeDto
 import com.example.roy.domain.auth.AuthError
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthResult
@@ -86,11 +87,15 @@ internal class PointDetailRemoteDataSource(
             val result = deserialize { decode(response.body) } ?: return failure(AuthErrorCode.UnexpectedResponse)
             return AuthResult.Success(DetailReply.Success(result))
         }
-        val code = deserialize { AuthJson.decodeFromString<DetailErrorEnvelopeDto>(response.body).error.code }
+        val error = deserialize { AuthJson.decodeFromString<ErrorEnvelopeDto>(response.body).error }
+        val code = error?.code
+        val field = error?.field
         return when {
             response.status == 404 && code == "RESOURCE_GONE" -> AuthResult.Success(DetailReply.Gone)
             response.status == 409 && code == "DUPLICATE_TOPIC" -> AuthResult.Success(DetailReply.Duplicate)
-            response.status == 422 && code == "INVALID_FIELD" -> AuthResult.Success(DetailReply.InvalidTopic)
+            response.status in setOf(400, 422) && code == "INVALID_FIELD" &&
+                (field == "topic" || field?.startsWith("topic.") == true || (response.status == 422 && field == null)) ->
+                AuthResult.Success(DetailReply.InvalidTopic)
             else -> failure(response.status.toAuthError())
         }
     }
@@ -129,10 +134,5 @@ private data class AddedPointTopicDto(
 )
 @Serializable
 private data class MembershipDto(val chatId: String)
-@Serializable
-private data class DetailErrorEnvelopeDto(val error: DetailErrorDto)
-@Serializable
-private data class DetailErrorDto(val code: String)
-
 private val CursorToken = Regex("[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+")
 private val UuidString = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")

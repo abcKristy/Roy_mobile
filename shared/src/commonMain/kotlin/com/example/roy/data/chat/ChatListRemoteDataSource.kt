@@ -4,6 +4,7 @@ import com.example.roy.data.auth.AuthHttpMethod
 import com.example.roy.data.auth.AuthHttpRequest
 import com.example.roy.data.auth.AuthHttpTransport
 import com.example.roy.data.auth.AuthJson
+import com.example.roy.data.auth.ErrorEnvelopeDto
 import com.example.roy.domain.auth.AuthError
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.auth.AuthResult
@@ -51,6 +52,12 @@ internal class ChatListRemoteDataSource(
         if (response.status != 200) {
             return listFailure(when (response.status) {
                 401 -> AuthErrorCode.AuthRequired
+                400 -> {
+                    val code = runCatching { AuthJson.decodeFromString<ErrorEnvelopeDto>(response.body).error.code }.getOrNull()
+                    if (request.method == AuthHttpMethod.Put && code in setOf("INVALID_FIELD", "INVALID_JSON")) {
+                        AuthErrorCode.InvalidField
+                    } else AuthErrorCode.UnexpectedResponse
+                }
                 422 -> AuthErrorCode.InvalidField
                 429 -> AuthErrorCode.RateLimited
                 in 500..599 -> AuthErrorCode.ServiceUnavailable

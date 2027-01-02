@@ -128,11 +128,14 @@ internal class ProfileRemoteDataSource(origin: String, private val transport: Au
                 ?: return rejected(ProfileProblem.UnexpectedResponse)
             return AuthResult.Success(ProfileResult.Value(value))
         }
-        val code = runCatching { AuthJson.decodeFromString<ErrorEnvelopeDto>(response.body).error.code }.getOrNull()
+        val error = runCatching { AuthJson.decodeFromString<ErrorEnvelopeDto>(response.body).error }.getOrNull()
         return rejected(when {
-            code == "INVALID_CURRENT_PASSWORD" -> ProfileProblem.InvalidCurrentPassword
+            error?.code == "INVALID_CURRENT_PASSWORD" -> ProfileProblem.InvalidCurrentPassword
             response.status == 413 -> ProfileProblem.TooLarge
             response.status == 403 -> ProfileProblem.AccessDenied
+            response.status in setOf(400, 422) && error?.code == "INVALID_FIELD" && error.field == "currentPassword" ->
+                ProfileProblem.InvalidCurrentPassword
+            response.status == 400 && error?.code in setOf("INVALID_FIELD", "INVALID_JSON") -> invalidField
             response.status == 422 || response.status == 415 -> invalidField
             response.status == 429 || response.status >= 500 -> ProfileProblem.Unavailable
             else -> ProfileProblem.UnexpectedResponse

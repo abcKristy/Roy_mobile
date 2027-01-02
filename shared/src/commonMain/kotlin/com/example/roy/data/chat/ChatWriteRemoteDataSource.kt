@@ -48,8 +48,10 @@ internal class ChatWriteRemoteDataSource(
                 ?.let { ChatSendReply.Muted(it) }
             429 to "MESSAGE_FLOOD" -> (response.retryAfter?.toLongOrNull() ?: error?.retryAfterSeconds)
                 ?.takeIf { it > 0 }?.let { ChatSendReply.Flood(it) }
-            422 to "MESSAGE_REJECTED_PATTERN" -> ChatSendReply.Rejected(error?.detail("category"))
-            422 to "INVALID_FIELD" -> ChatSendReply.InvalidText
+            400 to "MESSAGE_REJECTED_PATTERN", 422 to "MESSAGE_REJECTED_PATTERN" ->
+                ChatSendReply.Rejected(error?.detail("category"))
+            400 to "INVALID_FIELD", 422 to "INVALID_FIELD" ->
+                ChatSendReply.InvalidText.takeIf { error?.matchesField(response.status, "text") == true }
             409 to "IDEMPOTENCY_KEY_REUSED" -> ChatSendReply.KeyReused
             else -> null
         }
@@ -69,10 +71,12 @@ internal class ChatWriteRemoteDataSource(
         val body = AuthJson.encodeToString(ReportBody(chatId, targetUserId, reason))
         val response = post("reports", body, key, token) ?: return failure(AuthErrorCode.Network)
         if (response.status == 201) return AuthResult.Success(ChatReportReply.Submitted)
-        val reply = when (response.status to response.error()?.code) {
+        val error = response.error()
+        val reply = when (response.status to error?.code) {
             409 to "DUPLICATE_REPORT" -> ChatReportReply.Duplicate
             403 to "FORBIDDEN" -> ChatReportReply.Forbidden
-            422 to "INVALID_FIELD" -> ChatReportReply.InvalidReason
+            400 to "INVALID_FIELD", 422 to "INVALID_FIELD" ->
+                ChatReportReply.InvalidReason.takeIf { error?.matchesField(response.status, "reasonText") == true }
             409 to "IDEMPOTENCY_KEY_REUSED" -> ChatReportReply.KeyReused
             else -> null
         }
@@ -101,7 +105,12 @@ private data class WriteErrorEnvelope(val error: WriteError)
 
 @Serializable
 private data class WriteError(val code: String, val details: JsonObject? = null, val retryAfterSeconds: Long? = null) {
-    fun detail(name: String): String? = (details?.get(name) as? JsonPrimitive)?.contentOrNull
+    fun detail(name: String): String? = (details?.get(name) as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+
+    fun matchesField(status: Int, expected: String): Boolean {
+        val field = detail("field")
+        return field == expected || (status == 422 && field == null)
+    }
 }
 
 private fun AuthHttpResponse.error() = decode { AuthJson.decodeFromString<WriteErrorEnvelope>(body).error }

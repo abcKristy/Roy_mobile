@@ -101,8 +101,8 @@ internal class CreatePointRemoteDataSource(
             }
             "INVALID_FIELD" -> AuthResult.Success(CreatePointOutcome.Invalid(
                 when (error.detail("field")) {
-                    "position", "lat", "lon" -> CreatePointField.Position
-                    "topic", "presetKey", "customLabel" -> CreatePointField.Topic
+                    "position", "position.lat", "position.lon", "lat", "lon" -> CreatePointField.Position
+                    "topic", "topic.presetKey", "topic.customLabel", "presetKey", "customLabel" -> CreatePointField.Topic
                     "address", "addressSource" -> CreatePointField.Address
                     else -> null
                 },
