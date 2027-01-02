@@ -49,7 +49,8 @@
     <string name="profile_favorite_sports_hint">Выберите, чем вам нравится заниматься</string>
     <string name="profile_favorite_sports_empty">Пока не выбраны</string>
     <string name="profile_choose_sports">Выбрать виды спорта</string>
-    <string name="profile_save_sports">Сохранить выбор</string>
+    <string name="profile_save_sports">Сохранить</string>
+    <string name="profile_sport_selected">Выбрано</string>
     <string name="profile_clear_sports_hint">Можно выбрать несколько видов спорта или оставить список пустым.</string>
     <string name="profile_overview_explanation">Встречи — завершившиеся встречи с вашей отметкой «Я иду», сохранённые в текущих группах. Это не подтверждение посещения. За месяц — последние 30 дней. Группы рядом — спортивные чаты в радиусе 5 км от разрешённой геопозиции. Следующая встреча — ближайшая будущая встреча с активной бронью и вашей отметкой «Я иду».</string>
     <string name="profile_overview_loading">Загружаем ваши встречи и интересы</string>
