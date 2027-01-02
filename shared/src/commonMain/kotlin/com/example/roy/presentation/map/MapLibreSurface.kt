@@ -21,12 +21,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.contentDescription
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import roy.shared.generated.resources.map_overflow
 import roy.shared.generated.resources.map_device_position
 import com.example.roy.domain.map.BoundingBox
 import com.example.roy.domain.map.Position
@@ -122,34 +119,13 @@ internal class MapLibreSurface(
                     val resource = if (marker.isMuted && !selected) Res.drawable.map_nearby else when (marker.topicKeys.size) {
                         2 -> if (selected) Res.drawable.map_two_selected else Res.drawable.map_two
                         3 -> if (selected) Res.drawable.map_three_selected else Res.drawable.map_three
-                        in 4..Int.MAX_VALUE -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four
+                        4 -> if (selected) Res.drawable.map_four_selected else Res.drawable.map_four
                         else -> if (selected) Res.drawable.map_selected else Res.drawable.map_single
                     }
                     val source = rememberGeoJsonSource(GeoJsonData.Features(
                         Point(marker.position.toLibrePosition())
                     ))
-                    val basePainter = painterResource(resource)
-                    val overflowPainter = painterResource(Res.drawable.map_overflow)
-                    val pinPainter = if (marker.topicKeys.size <= 4) basePainter else {
-                        remember(basePainter, overflowPainter, selected, colors.surfaceElevated, colors.textPrimary) {
-                            object : Painter() {
-                                override val intrinsicSize = basePainter.intrinsicSize
-                                override fun DrawScope.onDraw() {
-                                    with(basePainter) { draw(size) }
-                                    val badgeSize = 24.dp.toPx()
-                                    val x = (size.width - badgeSize) / 2
-                                    val y = size.height - badgeSize - (if (selected) 24.dp else 19.dp).toPx()
-                                    translate(x, y) {
-                                        drawCircle(colors.surfaceElevated, radius = badgeSize / 2,
-                                            center = Offset(badgeSize / 2, badgeSize / 2))
-                                        with(overflowPainter) {
-                                            draw(Size(badgeSize, badgeSize), colorFilter = ColorFilter.tint(colors.textPrimary))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    val pinPainter = rememberCountedMapPin(painterResource(resource), marker.topicKeys.size, selected)
                     SymbolLayer(
                         id = "point-${marker.pointId}",
                         source = source,
