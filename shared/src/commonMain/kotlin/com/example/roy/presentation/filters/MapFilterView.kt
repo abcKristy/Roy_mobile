@@ -91,13 +91,6 @@ internal fun MapFilterView(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 FilterSectionTitle(stringResource(Res.string.map_filter_topic))
-                BasicText(
-                    stringResource(if (viewState.topicKey == null) Res.string.map_filter_any_topic else Res.string.map_filter_selected),
-                    Modifier.fillMaxWidth().heightIn(min = AppTheme.dimensions.minimumTouchTarget)
-                        .clickable(enabled = isEnabled, role = Role.Button) { eventHandler(MapFilterEvent.OnTopic(null)) }
-                        .wrapContentHeight(Alignment.CenterVertically),
-                    style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary),
-                )
                 BoxWithConstraints(Modifier.selectableGroup()) {
                     val columns = if (maxWidth >= 320.dp && LocalDensity.current.fontScale < 1.3f) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
