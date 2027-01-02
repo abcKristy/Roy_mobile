@@ -33,6 +33,29 @@ class ChatHistoryRemoteDataSourceTest {
     }
 
     @Test
+    fun historyRetainsJoinActorNameAndToleratesOlderMessagesWithoutIt() = runTest {
+        val join = """
+            {
+                "id":"a0151b53-e284-43f4-93b1-056bcd3bec02","chatId":"$CHAT_ID","messageSeq":8,
+                "type":"system","author":null,"text":null,
+                "system":{"kind":"member_joined","actorUserId":"fixture","actorDisplayName":"Анна"},
+                "createdAt":"2026-11-12T15:00:00Z"
+            }
+        """.trimIndent()
+        val transport = FixtureTransport(
+            AuthHttpResponse(200, """{"items":[$join,$SystemMessage],"nextBeforeSeq":null,"nextAfterSeq":null}"""),
+        )
+        val source = ChatHistoryRemoteDataSource(ORIGIN, transport)
+        val result = assertIs<AuthResult.Success<ChatReadReply<ChatHistoryPage>>>(source.history(CHAT_ID, "token"))
+        val items = assertIs<ChatReadReply.Data<ChatHistoryPage>>(result.value).value.items
+
+        assertEquals("member_joined", items.first().systemKind)
+        assertEquals("Анна", items.first().systemActorDisplayName)
+        assertEquals(null, items.last().systemActorDisplayName)
+        assertEquals(items.first().createdAt, items.last().createdAt)
+    }
+
+    @Test
     fun searchPreservesLiteralUnicodeAndQueryDelimiters() = runTest {
         val transport = FixtureTransport(AuthHttpResponse(200, """{"items":[],"nextCursor":null}"""))
         val source = ChatHistoryRemoteDataSource(ORIGIN, transport)

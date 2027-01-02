@@ -52,6 +52,7 @@ internal data class ChatMessage(
     val createdAt: Instant,
     val systemProposalId: String? = null,
     val systemReason: String? = null,
+    val systemActorDisplayName: String? = null,
 )
 
 @Serializable
