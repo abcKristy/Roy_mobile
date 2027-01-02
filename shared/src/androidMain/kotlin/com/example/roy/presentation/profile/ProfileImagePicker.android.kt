@@ -11,6 +11,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.roy.domain.profile.MAX_PROFILE_AVATAR_BYTES
 import com.example.roy.domain.profile.PickImageResult
 import com.example.roy.domain.profile.ProfileProblem
+import com.example.roy.presentation.media.MediaAuthorization
+import com.example.roy.presentation.media.MediaPermission
+import com.example.roy.presentation.media.rememberMediaPermissions
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +25,7 @@ internal actual fun rememberProfileImagePicker(onResult: (PickImageResult) -> Un
     val currentResult = rememberUpdatedState(onResult)
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
+    val permissions = rememberMediaPermissions()
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) {
             currentResult.value(PickImageResult.Cancelled)
@@ -63,17 +67,22 @@ internal actual fun rememberProfileImagePicker(onResult: (PickImageResult) -> Un
         }
     }
     return { source ->
-        try {
-            when (source) {
-                ProfileImageSource.Camera -> camera.launch(null)
-                ProfileImageSource.Gallery -> gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        scope.launch {
+            try {
+                when (source) {
+                    ProfileImageSource.Camera -> {
+                        if (permissions.request(MediaPermission.Camera) == MediaAuthorization.Allowed) camera.launch(null)
+                        else currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
+                    }
+                    ProfileImageSource.Gallery -> gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            } catch (_: IllegalStateException) {
+                currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
+            } catch (_: android.content.ActivityNotFoundException) {
+                currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
+            } catch (_: SecurityException) {
+                currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
             }
-        } catch (_: IllegalStateException) {
-            currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
-        } catch (_: android.content.ActivityNotFoundException) {
-            currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
-        } catch (_: SecurityException) {
-            currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
         }
     }
 }

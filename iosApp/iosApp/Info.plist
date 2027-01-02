@@ -8,6 +8,8 @@
 	<string>Рой</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна, чтобы сделать фото профиля.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Доступ к фото нужен, чтобы выбрать готовый снимок для профиля.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Рой использует вашу геопозицию, чтобы показать, где вы на карте.</string>
 	<key>UIRequiresFullScreen</key>

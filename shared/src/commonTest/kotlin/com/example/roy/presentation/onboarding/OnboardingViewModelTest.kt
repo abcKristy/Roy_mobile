@@ -2,6 +2,8 @@ package com.example.roy.presentation.onboarding
 
 import androidx.lifecycle.SavedStateHandle
 import com.example.roy.domain.location.LocationPermission
+import com.example.roy.presentation.media.MediaAuthorization
+import com.example.roy.presentation.media.MediaPermission
 import com.example.roy.push.PushAuthorization
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -172,6 +174,37 @@ class OnboardingViewModelTest {
             assertTrue(model.viewState.value.hasCompleted)
             runCurrent()
             assertEquals(1, actions.size)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun cameraAndGalleryStayIndependentOnRequestAndAfterReturningFromSettings() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val store = TestOnboardingStore()
+            val model = OnboardingViewModel(store)
+            val actions = mutableListOf<OnboardingViewAction>()
+            backgroundScope.launch { model.viewAction.collect { actions += it } }
+            model.handleEvent(OnboardingViewEvent.OnSkip)
+            model.handleEvent(OnboardingViewEvent.OnMediaStatus(mapOf(MediaPermission.Camera to MediaAuthorization.Allowed)))
+            model.handleEvent(OnboardingViewEvent.OnMediaPermission(MediaPermission.Camera))
+            model.handleEvent(OnboardingViewEvent.OnMediaPermission(MediaPermission.Gallery))
+            model.handleEvent(OnboardingViewEvent.OnMediaPermission(MediaPermission.Gallery))
+            runCurrent()
+            assertEquals(listOf<OnboardingViewAction>(OnboardingViewAction.RequestMedia(MediaPermission.Gallery)), actions)
+            assertTrue(model.viewState.value.isPermissionRequesting)
+
+            val afterSettings = mapOf(MediaPermission.Camera to MediaAuthorization.Denied, MediaPermission.Gallery to MediaAuthorization.Allowed)
+            model.handleEvent(OnboardingViewEvent.OnMediaStatus(afterSettings, finished = MediaPermission.Gallery))
+            assertEquals(afterSettings, model.viewState.value.mediaAuthorizations)
+            assertFalse(model.viewState.value.isPermissionRequesting)
+            model.handleEvent(OnboardingViewEvent.OnMediaPermission(MediaPermission.Camera))
+            runCurrent()
+            assertEquals(OnboardingViewAction.OpenMediaSettings, actions.last())
+            model.handleEvent(OnboardingViewEvent.OnNext)
+            assertTrue(store.completed)
         } finally {
             Dispatchers.resetMain()
         }
