@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.roy.presentation.components.AppActionButton
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -96,9 +98,9 @@ private fun FullscreenError(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                     .heightIn(min = viewportHeight).padding(horizontal = spacing.comfortable, vertical = spacing.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = if (isCompact) Arrangement.Center else Arrangement.Top,
             ) {
-                if (!isCompact) Spacer(Modifier.height(viewportHeight * 0.2f))
+                if (!isCompact) Spacer(Modifier.height(viewportHeight * 0.32f))
                 FeedbackAnimation(isError = true, isCompact = isCompact)
                 Spacer(Modifier.height(if (isCompact) spacing.medium else spacing.space64 + spacing.large))
                 BasicText(
@@ -113,11 +115,18 @@ private fun FullscreenError(
                 )
             }
         }
-        PrimaryButton(
+        AppActionButton(
             text = stringResource(Res.string.feedback_retry),
             onClick = onRetry,
+            modifier = Modifier.fillMaxWidth().padding(
+                start = spacing.comfortable,
+                end = spacing.comfortable,
+                bottom = spacing.large,
+            ),
             isEnabled = isRetryEnabled,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.comfortable, vertical = spacing.small),
+            isSubmitting = false,
+            background = SolidColor(if (isRetryEnabled) colors.pin else colors.disabledActionBackground),
+            textColor = colors.textOnPrimary,
         )
     }
 }

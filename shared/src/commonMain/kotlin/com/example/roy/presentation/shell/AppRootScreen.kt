@@ -44,6 +44,7 @@ import com.example.roy.domain.points.CreatePointUseCase
 import com.example.roy.domain.points.PointDetailOperations
 import com.example.roy.presentation.auth.success.AuthSuccessMeetingContext
 import com.example.roy.presentation.navigation.AuthNavHost
+import com.example.roy.presentation.filters.MapFilterEvent
 import com.example.roy.presentation.filters.MapFilterScreen
 import com.example.roy.presentation.filters.MapFilterViewModel
 import com.example.roy.presentation.map.MapScreen
@@ -97,6 +98,7 @@ import com.example.roy.presentation.chat.ChatReportDialog
 import com.example.roy.presentation.chat.ChatReportViewModel
 import com.example.roy.presentation.chat.LeaveTopicResult
 import com.example.roy.presentation.chat.TopicChatScreen
+import com.example.roy.presentation.chat.TopicChatViewEvent
 import com.example.roy.presentation.chat.TopicChatViewModel
 import com.example.roy.presentation.chats.ChatListScreen
 import com.example.roy.presentation.chats.ChatListViewModel
@@ -214,6 +216,27 @@ internal fun AppRootScreen(
     val mapModel = viewModel(viewModelStoreOwner = owner) {
         MapViewModel(LoadViewport(points), LoadPoint(points), location, filterStore, offlineCache, connectivity) {
             latestNotificationModel?.onViewportSettled(it)
+        }
+    }
+    LaunchedEffect(runtime, navController, profileModel, listModel, notificationModel, sessionStatus) {
+        runtime.screenRefreshes.collect {
+            val entry = navController.currentBackStackEntry ?: return@collect
+            val destination = entry.destination
+            when {
+                destination.hasRoute<AppRoute.Map>() -> mapModel.handleEvent(MapViewEvent.OnRetryViewport)
+                destination.hasRoute<AppRoute.Profile>() && sessionStatus == SessionStatus.VerificationUnavailable ->
+                    session.restore()
+                destination.hasRoute<AppRoute.Profile>() -> profileModel?.handleEvent(ProfileViewEvent.OnOverviewRetry)
+                destination.hasRoute<AppRoute.Settings>() || destination.hasRoute<AppRoute.SettingsSection>() ->
+                    profileModel?.handleEvent(ProfileViewEvent.OnLoad)
+                destination.hasRoute<AppRoute.About>() -> profileModel?.handleEvent(ProfileViewEvent.OnRefreshPolicy)
+                destination.hasRoute<AppRoute.Chats>() -> listModel?.handleEvent(ChatListViewEvent.OnRefresh)
+                destination.hasRoute<AppRoute.Notifications>() -> notificationModel?.handleEvent(
+                    NotificationEvent.OnRefresh(
+                        if (entry.toRoute<AppRoute.Notifications>().settings) NotificationMode.Settings else NotificationMode.Center,
+                    ),
+                )
+            }
         }
     }
     val goneMessage = stringResource(Res.string.map_point_gone)
@@ -509,6 +532,13 @@ internal fun AppRootScreen(
                     val filters = viewModel {
                         MapFilterViewModel(mapModel.viewState.value.appliedFilter, createPoints::getPresets)
                     }
+                    LaunchedEffect(filters, runtime) {
+                        runtime.screenRefreshes.collect {
+                            if (navController.currentDestination?.hasRoute<AppRoute.MapFilters>() == true) {
+                                filters.handleEvent(MapFilterEvent.OnRetryPresets)
+                            }
+                        }
+                    }
                     MapFilterScreen(
                         viewModel = filters,
                         onBack = {
@@ -539,6 +569,11 @@ internal fun AppRootScreen(
                         if (isCurrentDetail() && changedPoint?.pointId == route.pointId) {
                             changedPoint = null
                             detailModel.handleEvent(PointDetailEvent.OnRetry)
+                        }
+                    }
+                    LaunchedEffect(detailModel, runtime) {
+                        runtime.screenRefreshes.collect {
+                            if (isCurrentDetail()) detailModel.handleEvent(PointDetailEvent.OnRetry)
                         }
                     }
                     PointDetailScreen(
@@ -587,6 +622,11 @@ internal fun AppRootScreen(
                             changedPoint = result
                             listModel?.handleEvent(ChatListViewEvent.OnMembershipLost(result.chatId))
                             mapModel.handleEvent(MapViewEvent.OnPointChanged(result.pointId, result.isPointGone))
+                        }
+                        LaunchedEffect(chatModel, runtime) {
+                            runtime.screenRefreshes.collect {
+                                if (isCurrentChat()) chatModel.handleEvent(TopicChatViewEvent.OnRetry)
+                            }
                         }
                         TopicChatScreen(
                             viewModel = chatModel,
