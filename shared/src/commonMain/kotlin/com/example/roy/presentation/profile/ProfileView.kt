@@ -34,6 +34,7 @@ import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.AppScreenHeader
+import com.example.roy.presentation.components.overlays.AppDialog
 import com.example.roy.presentation.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +44,9 @@ import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.profile_settings_security
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
+import roy.shared.generated.resources.profile_location_dialog_title
+import roy.shared.generated.resources.profile_location_settings
+import roy.shared.generated.resources.onboarding_permissions_later
 import roy.shared.generated.resources.profile_edit
 import roy.shared.generated.resources.profile_back
 import roy.shared.generated.resources.profile_settings_heading
@@ -154,17 +158,17 @@ private fun ProfilePasswordEditor(viewState: ProfileViewState, eventHandler: (Pr
 
 @Composable
 internal fun ProfileConfirmation(viewState: ProfileViewState, dialog: ProfileDialog, eventHandler: (ProfileViewEvent) -> Unit) {
-    if (dialog == ProfileDialog.Logout) {
-        ProfileLogoutConfirmationDialog(viewState, eventHandler)
-        return
-    }
-    if (dialog == ProfileDialog.Deletion) {
-        ProfileDeletionConfirmationDialog(viewState, eventHandler)
-        return
-    }
-    if (dialog == ProfileDialog.AvatarRemoval) {
-        ProfileAvatarRemovalPanel(viewState, eventHandler)
-        return
+    when (dialog) {
+        ProfileDialog.Logout -> ProfileLogoutConfirmationDialog(viewState, eventHandler)
+        ProfileDialog.Deletion -> ProfileDeletionConfirmationDialog(viewState, eventHandler)
+        ProfileDialog.AvatarRemoval -> ProfileAvatarRemovalPanel(viewState, eventHandler)
+        ProfileDialog.NearbyLocation -> AppDialog(
+            title = stringResource(Res.string.profile_location_dialog_title),
+            confirmText = stringResource(Res.string.profile_location_settings),
+            cancelText = stringResource(Res.string.onboarding_permissions_later),
+            onConfirm = { eventHandler(ProfileViewEvent.OnDialogConfirmed) },
+            onCancel = { eventHandler(ProfileViewEvent.OnDialogDismissed) },
+        )
     }
 }
 

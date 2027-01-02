@@ -16,6 +16,7 @@ import com.example.roy.domain.profile.ProfileResult
 import com.example.roy.domain.profile.validationError
 import com.example.roy.domain.location.DeviceLocation
 import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.location.LocationPermission
 import com.example.roy.domain.map.Position
 import com.example.roy.presentation.core.BaseViewModel
 import kotlinx.coroutines.ensureActive
@@ -23,7 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 internal enum class ProfileOperation { Load, Name, Avatar, Password, Logout, Deletion }
-internal enum class ProfileDialog { AvatarRemoval, Logout, Deletion }
+internal enum class ProfileDialog { AvatarRemoval, Logout, Deletion, NearbyLocation }
 internal enum class ProfileNotice { NameSaved, AvatarSaved, AvatarRemoved, DeletionCheckAvailable }
 
 internal class ProfileViewModel(
@@ -190,8 +191,15 @@ internal class ProfileViewModel(
 
     private fun onLocationRequested() {
         val locator = location ?: return
+        if (!canNavigate()) return
+        refreshLocationAccess()
         val state = viewState.value
-        if (!state.isOnline || state.isLocating || state.isOverviewLoading) return
+        if (state.isLocating) return
+        if (!state.isLocationAllowed) {
+            openDialog(ProfileDialog.NearbyLocation)
+            return
+        }
+        if (!state.isOnline || state.isOverviewLoading) return
         updateState { it.copy(isLocating = true, locationProblem = null) }
         viewModelScope.launch {
             var hasNewPosition = false
@@ -216,13 +224,25 @@ internal class ProfileViewModel(
         }
     }
 
+    private fun refreshLocationAccess(): Boolean {
+        val locator = location ?: return true
+        val allowed = locator.permissionStatus() == LocationPermission.Allowed
+        val problem = locator.accessProblem()
+        val canUseFix = allowed && problem == null
+        if (!canUseFix) overviewPosition = null
+        updateState { state ->
+            state.copy(
+                isLocationAllowed = allowed,
+                overview = if (canUseFix) state.overview else state.overview?.copy(nearbyGroups = null),
+                locationProblem = problem ?: state.locationProblem.takeIf { state.isLocationAllowed == allowed },
+            )
+        }
+        return canUseFix
+    }
+
     private fun loadOverview() {
         if (!isCurrent) return
-        val problem = location?.accessProblem()
-        if (problem != null) {
-            overviewPosition = null
-            updateState { it.copy(overview = it.overview?.copy(nearbyGroups = null), locationProblem = problem) }
-        }
+        refreshLocationAccess()
         if (!viewState.value.isOnline || viewState.value.isOverviewLoading || viewState.value.isFavoritesSaving || viewState.value.isLocating) return
         val position = overviewPosition
         updateState { it.copy(isOverviewLoading = true, overviewError = null) }
@@ -231,10 +251,8 @@ internal class ProfileViewModel(
                 when (val result = session.readProtected(scopeId) { repository.getOverview(position, it) }) {
                     is AuthResult.Success -> when (val reply = result.value) {
                         is ProfileResult.Value -> if (isCurrent) {
-                            val accessProblem = location?.accessProblem()
-                            if (accessProblem != null) overviewPosition = null
-                            updateState { it.copy(overview = if (accessProblem == null) reply.value else reply.value.copy(nearbyGroups = null),
-                                locationProblem = accessProblem ?: it.locationProblem) }
+                            val canUseFix = refreshLocationAccess()
+                            updateState { it.copy(overview = if (canUseFix) reply.value else reply.value.copy(nearbyGroups = null)) }
                         }
                         is ProfileResult.Rejected -> if (isCurrent) updateState { it.copy(overviewError = reply.problem) }
                     }
@@ -472,14 +490,16 @@ internal class ProfileViewModel(
 
     private fun openDialog(dialog: ProfileDialog) {
         val state = viewState.value
-        if ((state.canSubmit || dialog == ProfileDialog.Logout && state.operation == null) && state.dialog == null) {
+        val allowsOffline = dialog == ProfileDialog.Logout || dialog == ProfileDialog.NearbyLocation
+        if ((state.canSubmit || allowsOffline && state.operation == null) && state.dialog == null) {
             updateState { it.copy(dialog = dialog, error = null, failedOperation = null, notice = null) }
         }
     }
 
     private fun confirmDialog() {
         val state = viewState.value
-        if (!state.canSubmit && (state.dialog != ProfileDialog.Logout || state.operation != null)) return
+        val allowsOffline = state.dialog == ProfileDialog.Logout || state.dialog == ProfileDialog.NearbyLocation
+        if (!state.canSubmit && (!allowsOffline || state.operation != null)) return
         when (state.dialog) {
             ProfileDialog.AvatarRemoval -> runOperation(ProfileOperation.Avatar) {
                 val user = state.user ?: return@runOperation
@@ -497,6 +517,10 @@ internal class ProfileViewModel(
                 if (result is AuthResult.Failure && isCurrent) fail(ProfileOperation.Logout, result.error.code.problem())
             }
             ProfileDialog.Deletion -> deleteAccount()
+            ProfileDialog.NearbyLocation -> {
+                updateState { it.copy(dialog = null) }
+                location?.openSettings()
+            }
             null -> Unit
         }
     }

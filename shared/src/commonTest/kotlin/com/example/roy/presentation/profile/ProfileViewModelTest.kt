@@ -17,6 +17,7 @@ import com.example.roy.domain.profile.ProfileSport
 import com.example.roy.domain.profile.ProfileNearbyGroups
 import com.example.roy.domain.location.DeviceLocation
 import com.example.roy.domain.location.DeviceLocationResult
+import com.example.roy.domain.location.LocationPermission
 import com.example.roy.domain.map.Position
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CompletableDeferred
@@ -210,8 +211,43 @@ class ProfileViewModelTest {
         } finally { Dispatchers.resetMain() }
     }
 
+    @Test
+    fun locationDialogDismissesOrOpensSettingsAndResumeUpdatesPermission() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val locator = Location().apply { problem = DeviceLocationResult.Denied }
+            val fixture = Fixture.create(locator)
+            val model = fixture.model
+            model.handleEvent(ProfileViewEvent.OnLoad)
+            runCurrent()
+            assertEquals(false, model.viewState.value.isLocationAllowed)
+            model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            assertEquals(ProfileDialog.NearbyLocation, model.viewState.value.dialog)
+            model.handleEvent(ProfileViewEvent.OnDialogDismissed)
+            assertEquals(null, model.viewState.value.dialog)
+            assertEquals(0, locator.settingsOpened)
+
+            model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            model.handleEvent(ProfileViewEvent.OnDialogConfirmed)
+            assertEquals(null, model.viewState.value.dialog)
+            assertEquals(1, locator.settingsOpened)
+            assertEquals(0, locator.requests)
+
+            locator.problem = null
+            model.handleEvent(ProfileViewEvent.OnResumed)
+            runCurrent()
+            assertEquals(true, model.viewState.value.isLocationAllowed)
+            assertEquals(0, locator.requests)
+            model.handleEvent(ProfileViewEvent.OnLocationRequested)
+            runCurrent()
+            assertEquals(1, locator.requests)
+            assertEquals(2L, model.viewState.value.overview?.nearbyGroups?.count)
+        } finally { Dispatchers.resetMain() }
+    }
+
     private class Location : DeviceLocation {
         var requests = 0
+        var settingsOpened = 0
         var problem: DeviceLocationResult? = null
         var gate: CompletableDeferred<Unit>? = null
         override suspend fun locate(): DeviceLocationResult {
@@ -219,6 +255,9 @@ class ProfileViewModelTest {
             gate?.await()
             return problem ?: DeviceLocationResult.Located(Position(55.7, 37.6))
         }
+        override fun permissionStatus() =
+            if (problem == DeviceLocationResult.Denied) LocationPermission.Denied else LocationPermission.Allowed
+        override fun openSettings() { settingsOpened++ }
         override fun accessProblem() = problem
     }
     @Test
