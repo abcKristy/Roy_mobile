@@ -57,10 +57,12 @@
     <string name="profile_nearby_groups">Группы рядом</string>
     <string name="profile_nearby_empty">В радиусе 5 км спортивных групп пока нет</string>
     <string name="profile_nearby_radius">В радиусе 5 км</string>
-    <string name="profile_location_explanation">Разрешите геопозицию, чтобы увидеть спортивные группы в радиусе 5 км.</string>
+    <string name="profile_location_explanation">Для поиска нужна геопозиция</string>
     <string name="profile_location_action">Найти группы рядом</string>
     <string name="profile_location_loading">Определяем геопозицию</string>
-    <string name="profile_location_denied">Нет доступа к геопозиции. Разрешите его в настройках устройства и повторите поиск.</string>
+    <string name="profile_location_enable">Включить геолокацию</string>
+    <string name="profile_location_dialog_title">Разрешить геопозицию?</string>
+    <string name="profile_location_settings">К настройкам</string>
     <string name="profile_location_disabled">Включите геолокацию на устройстве и повторите поиск.</string>
     <string name="profile_location_failed">Не удалось определить геопозицию. Попробуйте ещё раз.</string>
     <string name="profile_next_meeting">Следующая встреча</string>

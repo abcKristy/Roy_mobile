@@ -21,6 +21,7 @@ internal data class ProfileViewState(
     val isFavoritesSaving: Boolean = false,
     val favoritesError: ProfileProblem? = null,
     val isLocating: Boolean = false,
+    val isLocationAllowed: Boolean = false,
     val locationProblem: DeviceLocationResult? = null,
     val user: AuthUser? = null,
     val editor: ProfileEditor? = null,

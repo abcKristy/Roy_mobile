@@ -59,7 +59,7 @@ import roy.shared.generated.resources.profile_favorite_sports
 import roy.shared.generated.resources.profile_favorite_sports_empty
 import roy.shared.generated.resources.profile_intro
 import roy.shared.generated.resources.profile_location_action
-import roy.shared.generated.resources.profile_location_denied
+import roy.shared.generated.resources.profile_location_enable
 import roy.shared.generated.resources.profile_location_disabled
 import roy.shared.generated.resources.profile_location_explanation
 import roy.shared.generated.resources.profile_location_failed
@@ -216,18 +216,31 @@ internal fun ProfileOverviewContent(
                             else nearby.sports.joinToString { it.label }.ifEmpty { stringResource(Res.string.profile_nearby_radius) },
                         )
                     } else {
-                        ProfileOverviewText(stringResource(when (state.locationProblem) {
-                            DeviceLocationResult.Denied, DeviceLocationResult.Restricted -> Res.string.profile_location_denied
-                            DeviceLocationResult.Disabled -> Res.string.profile_location_disabled
-                            DeviceLocationResult.Unavailable -> Res.string.profile_location_failed
-                            else -> Res.string.profile_location_explanation
-                        }), live = state.locationProblem != null)
-                        PrimaryButton(
-                            stringResource(Res.string.profile_location_action),
-                            { eventHandler(ProfileViewEvent.OnLocationRequested) },
-                            modifier = Modifier.fillMaxWidth(),
-                            isEnabled = state.isOnline && !state.isOverviewLoading && !state.isLocating,
-                        )
+                        val onSearch = { eventHandler(ProfileViewEvent.OnLocationRequested) }
+                        if (state.isLocationAllowed) {
+                            ProfileOverviewText(stringResource(when (state.locationProblem) {
+                                DeviceLocationResult.Disabled -> Res.string.profile_location_disabled
+                                DeviceLocationResult.Unavailable -> Res.string.profile_location_failed
+                                else -> Res.string.profile_nearby_radius
+                            }), live = state.locationProblem != null)
+                            PrimaryButton(
+                                stringResource(Res.string.profile_location_action),
+                                onSearch,
+                                modifier = Modifier.fillMaxWidth(),
+                                isEnabled = state.isOnline && !state.isOverviewLoading && !state.isLocating,
+                            )
+                        } else {
+                            ProfileOverviewText(stringResource(Res.string.profile_location_explanation))
+                            AppActionButton(
+                                text = stringResource(Res.string.profile_location_enable),
+                                onClick = onSearch,
+                                modifier = Modifier.fillMaxWidth(),
+                                isEnabled = true,
+                                isSubmitting = false,
+                                background = SolidColor(AppTheme.colors.surfaceElevated),
+                                textColor = AppTheme.colors.textPrimary,
+                            )
+                        }
                     }
                 }
             }
