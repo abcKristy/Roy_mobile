@@ -17,7 +17,6 @@ import androidx.lifecycle.repeatOnLifecycle
 @Composable
 internal fun ProfileScreen(
     model: ProfileViewModel,
-    onOpenPolicy: (String, String) -> Unit,
     onOpenNotifications: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = {},
     page: ProfilePage = ProfilePage.Overview,
@@ -51,11 +50,6 @@ internal fun ProfileScreen(
             ProfileViewAction.OpenImagePicker -> pickImage()
             ProfileViewAction.OpenNotifications -> onOpenNotifications()
             ProfileViewAction.OpenNotificationSettings -> onOpenNotificationSettings()
-            is ProfileViewAction.OpenPublishedPolicy -> {
-                viewState.policy?.takeIf { it.url == action.url }?.let {
-                    onOpenPolicy(it.url, it.version)
-                }
-            }
         }
     }
     // A session model is shared across destinations; only the resumed destination consumes its effects.
