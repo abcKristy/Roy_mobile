@@ -28,13 +28,14 @@ import roy.shared.generated.resources.point_detail_topic_search
 import roy.shared.generated.resources.point_detail_no_matching_topics
 import roy.shared.generated.resources.point_detail_add_to_point
 import roy.shared.generated.resources.point_detail_add
+import roy.shared.generated.resources.point_detail_add_action
 import roy.shared.generated.resources.point_detail_action_unavailable
 import roy.shared.generated.resources.point_detail_cancel
 import roy.shared.generated.resources.point_detail_custom_hint
 import roy.shared.generated.resources.point_detail_custom_name
 import roy.shared.generated.resources.point_detail_custom_save
 import roy.shared.generated.resources.point_detail_custom_label
-import roy.shared.generated.resources.point_detail_description
+import roy.shared.generated.resources.point_detail_topic_status
 import roy.shared.generated.resources.point_detail_duplicate
 import roy.shared.generated.resources.point_detail_empty
 import roy.shared.generated.resources.point_detail_existing
@@ -125,13 +126,11 @@ internal fun pointDetailStrings(viewState: PointDetailState) = PointDetailString
     goneBody = stringResource(Res.string.point_detail_gone_body),
     empty = stringResource(Res.string.point_detail_empty),
     totalPeople = viewState.point?.peopleCount?.let { stringResource(Res.string.point_detail_people, it) }.orEmpty(),
-    topicCounts = viewState.point?.topics.orEmpty().associate { topic ->
-        topic.id to stringResource(Res.string.point_detail_people, topic.participantCount)
-    },
-    description = viewState.selectedTopic?.label?.let { stringResource(Res.string.point_detail_description, it) }.orEmpty(),
+    topicStatus = stringResource(Res.string.point_detail_topic_status),
     join = stringResource(Res.string.point_detail_join),
     open = stringResource(Res.string.protected_open_chat),
     add = stringResource(Res.string.point_detail_add),
+    addAction = stringResource(Res.string.point_detail_add_action),
     topicsTitle = stringResource(Res.string.point_detail_topics_title),
     topicSearch = stringResource(Res.string.point_detail_topic_search),
     noMatchingTopics = stringResource(Res.string.point_detail_no_matching_topics),

@@ -113,7 +113,6 @@ internal fun AddTopicCatalogue(
                     isSelected = preset.key == state.presetKey,
                     isEnabled = !state.isBusy,
                     onClick = { eventHandler(PointDetailEvent.OnPresetSelected(preset.key)) },
-                    isCatalogue = true,
                     metadata = strings.existing.takeIf {
                         preset.key != OTHER_TOPIC_KEY && state.point?.topics?.any { it.presetKey == preset.key } == true
                     },
