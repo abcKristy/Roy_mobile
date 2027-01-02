@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingOverlap
 import com.example.roy.domain.meetings.MeetingVote
 import com.example.roy.presentation.components.TertiaryButton
@@ -26,6 +28,7 @@ import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -116,19 +119,19 @@ private fun MeetingSheetFrame(
     val dimensions = AppTheme.dimensions
     Dialog(
         onDismissRequest = { if (isDismissEnabled) onDismiss() },
-        properties = DialogProperties(
-            dismissOnBackPress = isDismissEnabled,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-        ),
+        properties = fullscreenDialogProperties(dismissOnBackPress = isDismissEnabled),
     ) {
-        Box(Modifier.fillMaxSize().navigationBarsPadding().imePadding(), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             Column(
                 modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()
                     .background(
                         AppTheme.colors.surfaceElevated,
                         RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
                     )
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .padding(dimensions.spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.small),
             ) {

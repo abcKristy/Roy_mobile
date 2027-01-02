@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +37,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.meetings.MeetingProposal
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -43,6 +45,7 @@ import com.example.roy.presentation.components.feedback.LoadingMode
 import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -144,14 +147,10 @@ internal fun MeetingBrowserPanelFrame(
     val closeLabel = stringResource(Res.string.meeting_browser_close)
     Dialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        properties = DialogProperties(
-            dismissOnBackPress = !isBusy,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-        ),
+        properties = fullscreenDialogProperties(dismissOnBackPress = !isBusy),
     ) {
         BoxWithConstraints(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Column(
@@ -160,6 +159,7 @@ internal fun MeetingBrowserPanelFrame(
                         colors.surfaceElevated,
                         RoundedCornerShape(topStart = dimensions.radii.dialog, topEnd = dimensions.radii.dialog),
                     )
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .padding(dimensions.spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacing.medium),
             ) {

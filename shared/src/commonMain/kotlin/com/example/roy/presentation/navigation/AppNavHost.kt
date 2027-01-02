@@ -4,14 +4,18 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
 import com.example.roy.domain.legal.LegalDocumentLoader
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -19,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
@@ -31,6 +34,7 @@ import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 
 private val tabRoutes = mapOf(
@@ -107,11 +111,11 @@ internal fun AppNavHost(
             exitTransition = { exitMapChatTab() },
         ) { latestMap() }
         dialog<AppRoute.MapFilters>(
-            dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+            dialogProperties = fullscreenDialogProperties(),
         ) {
             val radius = AppTheme.dimensions.radii.large
             Box(
-                Modifier.fillMaxSize().imePadding()
+                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                     .pointerInput(navController) { detectTapGestures {
                         if (navController.currentDestination?.hasRoute<AppRoute.MapFilters>() == true) {
                             navController.popBackStack()
@@ -132,11 +136,7 @@ internal fun AppNavHost(
         composable<AppRoute.TopicChat> { latestTopicChat(it.toRoute<AppRoute.TopicChat>()) }
         composable<AppRoute.ProtectedAuth> { latestAuth(it.toRoute<AppRoute.ProtectedAuth>().flowId) }
         dialog<AppRoute.ProtectedTarget>(
-            dialogProperties = DialogProperties(
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false,
-                usePlatformDefaultWidth = false,
-            ),
+            dialogProperties = fullscreenDialogProperties(dismissOnBackPress = false),
         ) { latestTarget() }
         composable<AppRoute.Profile> { latestProfile() }
         composable<AppRoute.Settings> { settings() }
@@ -157,7 +157,10 @@ internal fun ProtectedTargetPanel(
 ) {
     val latestScrimClick by rememberUpdatedState(onScrimClick)
     val radius = AppTheme.dimensions.radii.dialog
-    Box(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
+    Box(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
         if (onScrimClick != null) {
             Box(Modifier.matchParentSize().pointerInput(Unit) {
                 detectTapGestures { latestScrimClick?.invoke() }
@@ -166,7 +169,9 @@ internal fun ProtectedTargetPanel(
         Box(
             Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight(0.94f)
                 .clip(RoundedCornerShape(topStart = radius, topEnd = radius))
-                .then(if (onScrimClick != null) Modifier.pointerInput(Unit) { detectTapGestures {} } else Modifier),
+                .background(AppTheme.colors.background)
+                .then(if (onScrimClick != null) Modifier.pointerInput(Unit) { detectTapGestures {} } else Modifier)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
         ) { content() }
     }
 }

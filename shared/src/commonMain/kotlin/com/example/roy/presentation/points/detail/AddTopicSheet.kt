@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.domain.points.OTHER_TOPIC_KEY
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.TertiaryButton
@@ -31,6 +30,7 @@ import com.example.roy.presentation.components.feedback.LoadingState
 import com.example.roy.presentation.components.fields.AppTextField
 import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppHeaderActionPlacement
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import com.example.roy.presentation.theme.AppTheme
 
 @Composable
@@ -42,11 +42,7 @@ internal fun AddTopicSheet(
     val isSubmitting = state.operation == PointDetailOperation.Add
     Dialog(
         onDismissRequest = { eventHandler(PointDetailEvent.OnDialogDismissed) },
-        properties = DialogProperties(
-            dismissOnBackPress = !isSubmitting,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-        ),
+        properties = fullscreenDialogProperties(dismissOnBackPress = !isSubmitting),
     ) {
         AddTopicCatalogue(state, strings, eventHandler)
         if (state.isCustomTopicDialogOpen) PointCustomTopicDialog(state, strings, eventHandler)
