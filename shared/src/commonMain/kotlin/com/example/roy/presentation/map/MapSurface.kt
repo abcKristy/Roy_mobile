@@ -53,6 +53,7 @@ data class MapMarker(
     val position: Position,
     val label: String = "",
     val topicKeys: List<String> = emptyList(),
+    val isMuted: Boolean = false,
 ) {
     init {
         require(pointId.isNotBlank()) { "Point ID must not be blank" }
