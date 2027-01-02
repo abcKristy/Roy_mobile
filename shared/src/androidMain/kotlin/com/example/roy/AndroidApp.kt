@@ -14,7 +14,7 @@ import com.example.roy.data.offline.OfflineCache
 import com.example.roy.data.offline.androidOfflineCache
 import com.example.roy.data.auth.AndroidAuthHttpTransport
 import com.example.roy.data.auth.AndroidSessionStore
-import com.example.roy.data.auth.AuthHttpTransport
+import com.example.roy.data.auth.RecoveringHttpTransport
 import com.example.roy.data.auth.AuthRemoteDataSource
 import com.example.roy.data.filters.FilterPreferencesStore
 import com.example.roy.data.chat.chatConnectivity
@@ -43,7 +43,7 @@ fun AndroidApp(
 ) {
     val model = viewModel {
         val apiOrigin = origin ?: "https://roy.invalid"
-        val transport = AndroidAuthHttpTransport()
+        val transport = RecoveringHttpTransport(AndroidAuthHttpTransport())
         val repository = AuthRemoteDataSource(apiOrigin, transport)
         val cache = androidOfflineCache(context.applicationContext)
         val session = SessionCoordinator(repository, AndroidSessionStore(context.applicationContext),
@@ -90,7 +90,7 @@ fun AndroidApp(
 
 private class AndroidAppModel(
     val origin: String,
-    val transport: AuthHttpTransport,
+    val transport: RecoveringHttpTransport,
     val connectivity: Flow<Boolean>,
     val session: SessionCoordinator,
     val points: PointRepository,

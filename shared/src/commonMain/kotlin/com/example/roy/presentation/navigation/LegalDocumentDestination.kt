@@ -4,7 +4,7 @@ import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.window.DialogProperties
+import com.example.roy.presentation.components.overlays.fullscreenDialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.dialog
@@ -15,11 +15,7 @@ import com.example.roy.presentation.legal.LegalSection
 /** Floating destination keeps the registration form (including its in-memory password) composed. */
 internal fun NavGraphBuilder.legalDocumentDestination(nav: NavHostController, documents: LegalDocumentLoader) {
     dialog<AppRoute.LegalDocument>(
-        dialogProperties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-            dismissOnClickOutside = false,
-        ),
+        dialogProperties = fullscreenDialogProperties(),
     ) { entry ->
         val route = entry.toRoute<AppRoute.LegalDocument>()
         Box(Modifier.fillMaxSize()) {

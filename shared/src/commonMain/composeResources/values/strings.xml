@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Рой</string>
     <string name="action_in_progress">Выполняется</string>
+    <string name="feedback_request_error">Попробуйте ещё раз</string>
+    <string name="feedback_nearby_meetings_error">Не удалось получить встречи рядом</string>
     <string name="feedback_error_title">Не удалось загрузить</string>
     <string name="feedback_retry">Повторить</string>
     <string name="empty_chats_title">Пока нет чатов</string>

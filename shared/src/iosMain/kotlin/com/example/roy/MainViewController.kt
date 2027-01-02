@@ -8,6 +8,7 @@ import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIViewController
 import com.example.roy.data.auth.IosAuthHttpTransport
 import com.example.roy.data.auth.IosSessionStore
+import com.example.roy.data.auth.RecoveringHttpTransport
 import com.example.roy.domain.auth.SessionCoordinator
 import com.example.roy.data.points.PointRemoteDataSource
 import com.example.roy.data.points.CreatePointRemoteDataSource
@@ -24,7 +25,7 @@ import androidx.compose.runtime.remember
 
 fun MainViewController(apiOrigin: String?): UIViewController = ComposeUIViewController {
     val origin = apiOrigin ?: "https://roy.invalid"
-    val transport = remember { IosAuthHttpTransport() }
+    val transport = remember { RecoveringHttpTransport(IosAuthHttpTransport()) }
     val points = remember(origin) { PointRemoteDataSource(origin, transport) }
     val location = remember { IosDeviceLocation() }
     val cache = remember { iosOfflineCache() }

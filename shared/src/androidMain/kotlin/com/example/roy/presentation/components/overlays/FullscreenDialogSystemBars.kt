@@ -1,4 +1,4 @@
-package com.example.roy.presentation.legal
+package com.example.roy.presentation.components.overlays
 
 import android.os.Build
 import android.view.View
@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 
 @Composable
-internal actual fun LegalSystemBars(isDark: Boolean) {
+internal actual fun FullscreenDialogSystemBars(isDark: Boolean) {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     DisposableEffect(window, isDark) {
         if (window == null) return@DisposableEffect onDispose {}
