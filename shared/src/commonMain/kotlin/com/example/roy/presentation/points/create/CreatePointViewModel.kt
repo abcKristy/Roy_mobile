@@ -103,8 +103,12 @@ internal class CreatePointViewModel(
         if (state.step == CreatePointStep.Review && !state.hasUncertainAttempt && state.issue == null) {
             onChangeTopic()
         } else {
-            viewModelScope.launch { sendAction(CreatePointViewAction.Close) }
+            closeFlow()
         }
+    }
+
+    private fun closeFlow() {
+        viewModelScope.launch { sendAction(CreatePointViewAction.Close) }
     }
 
     private fun onChangeTopic() {
@@ -221,7 +225,7 @@ internal class CreatePointViewModel(
             is CreatePointDialog.CustomTopic -> confirmCustomTopic(dialog)
             is CreatePointDialog.Nearby -> confirmNearby()
             CreatePointDialog.LastSlot -> confirmLastSlot()
-            is CreatePointDialog.Blocked -> onCancelDialog()
+            is CreatePointDialog.Blocked -> closeFlow()
             null -> Unit
         }
     }
