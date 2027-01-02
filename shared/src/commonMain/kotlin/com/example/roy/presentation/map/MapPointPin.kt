@@ -8,6 +8,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +34,7 @@ internal fun MapPointPin(
     modifier: Modifier = Modifier,
 ) {
     MapPinBody(
-        image = if (isSelected) Res.drawable.map_selected else Res.drawable.map_single,
+        painter = painterResource(if (isSelected) Res.drawable.map_selected else Res.drawable.map_single),
         isSelected = isSelected,
         contentDescription = contentDescription,
         onClick = onClick,
@@ -53,12 +54,11 @@ internal val SelectedMapPinHeight = 55.4654.dp
 
 @Composable
 internal fun MapPinBody(
-    image: DrawableResource,
+    painter: Painter,
     isSelected: Boolean,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    icon: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
     val targetWidth = AppTheme.dimensions.minimumTouchTarget
     // The exported assets include transparent pixels below their pin tips and shadows.
@@ -71,11 +71,10 @@ internal fun MapPinBody(
             .semantics { this.contentDescription = contentDescription },
     ) {
         Image(
-            painter = painterResource(image),
+            painter = painter,
             contentDescription = null,
             modifier = Modifier.align(Alignment.BottomCenter).offset(y = 4.dp)
                 .size(width = pinWidth, height = pinHeight),
         )
-        icon()
     }
 }
