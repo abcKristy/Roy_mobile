@@ -1,6 +1,5 @@
 package com.example.roy.presentation.about
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,11 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -35,8 +29,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.roy.presentation.components.ForwardChevron
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.theme.AppTheme
@@ -178,16 +172,6 @@ private fun AboutLinkRow(
             else -> colors.textPrimary
         }
         BasicText(title, Modifier.weight(1f), style.copy(color = labelColor))
-        val arrowColor = if (isEnabled) colors.primaryActionBackground else colors.textDisabled
-        Canvas(Modifier.size(18.dp)) {
-            val chevron = Path().apply {
-                moveTo(size.width / 3, size.height / 5)
-                lineTo(size.width * 2 / 3, size.height / 2)
-                lineTo(size.width / 3, size.height * 4 / 5)
-            }
-            scale(scaleX = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f, scaleY = 1f) {
-                drawPath(chevron, arrowColor, style = Stroke(1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-        }
+        ForwardChevron(if (isEnabled) colors.primaryActionBackground else colors.textDisabled)
     }
 }
