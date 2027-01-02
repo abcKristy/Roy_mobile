@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -73,6 +74,17 @@ internal fun TopicChatComposer(
     val placeholder = stringResource(if (isReadOnly) Res.string.chat_read_only else Res.string.chat_composer)
     var editorValue by remember { mutableStateOf(TextFieldValue(state.text)) }
     val displayed = if (editorValue.text == state.text) editorValue else editorValue.copy(text = state.text)
+    val issue = state.issue?.let {
+        stringResource(when (it) {
+            ChatComposerIssue.Uncertain -> Res.string.chat_send_uncertain
+            ChatComposerIssue.RejectedPhone -> Res.string.chat_reject_phone
+            ChatComposerIssue.RejectedUrl -> Res.string.chat_reject_url
+            ChatComposerIssue.RejectedProfanity -> Res.string.chat_reject_profanity
+            ChatComposerIssue.RejectedPattern -> Res.string.chat_reject_pattern
+            ChatComposerIssue.InvalidText -> Res.string.chat_invalid_text
+            ChatComposerIssue.SendFailed -> Res.string.chat_send_failed
+        })
+    }
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
@@ -83,20 +95,6 @@ internal fun TopicChatComposer(
         }
         if (state.retryAfterSeconds > 0) {
             ComposerNotice(stringResource(Res.string.chat_flood, state.retryAfterSeconds), isError = false)
-        }
-        state.issue?.let {
-            ComposerNotice(
-                stringResource(when (it) {
-                    ChatComposerIssue.Uncertain -> Res.string.chat_send_uncertain
-                    ChatComposerIssue.RejectedPhone -> Res.string.chat_reject_phone
-                    ChatComposerIssue.RejectedUrl -> Res.string.chat_reject_url
-                    ChatComposerIssue.RejectedProfanity -> Res.string.chat_reject_profanity
-                    ChatComposerIssue.RejectedPattern -> Res.string.chat_reject_pattern
-                    ChatComposerIssue.InvalidText -> Res.string.chat_invalid_text
-                    ChatComposerIssue.SendFailed -> Res.string.chat_send_failed
-                }),
-                isError = true,
-            )
         }
         Row(
             modifier = Modifier.fillMaxWidth().background(colors.surface, shape)
@@ -115,7 +113,10 @@ internal fun TopicChatComposer(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = dimensions.minimumTouchTarget)
                     .padding(horizontal = spacing.medium, vertical = spacing.compact)
-                    .semantics { contentDescription = label },
+                    .semantics {
+                        contentDescription = label
+                        issue?.let { error(it) }
+                    },
                 enabled = isEnabled,
                 readOnly = isReadOnly,
                 textStyle = typography.body.copy(color = colors.textPrimary),
@@ -147,6 +148,7 @@ internal fun TopicChatComposer(
                 )
             }
         }
+        issue?.let { ComposerNotice(it, isError = true) }
     }
 }
 
