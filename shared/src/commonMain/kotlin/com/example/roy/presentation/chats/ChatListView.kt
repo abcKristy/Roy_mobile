@@ -36,7 +36,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.example.roy.domain.auth.AuthErrorCode
 import com.example.roy.domain.chat.ChatListItem
@@ -231,9 +235,9 @@ private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall)) {
-            BasicText(item.topic, maxLines = 2, overflow = TextOverflow.Ellipsis, style = type.button.copy(color = colors.textPrimary))
+            ChatListHeading(topic = item.topic, address = item.address)
             BasicText(
-                item.preview ?: item.address.ifBlank { stringResource(Res.string.chat_list_no_messages) },
+                item.preview ?: stringResource(Res.string.chat_list_no_messages),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = type.bodySmall.copy(color = colors.textSecondary),
@@ -258,6 +262,39 @@ private fun ChatListRow(item: ChatListItem, onClick: () -> Unit) {
                         .clearAndSetSemantics { contentDescription = description },
                     style = type.caption.copy(color = colors.primaryActionContent),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatListHeading(topic: String, address: String) {
+    val type = AppTheme.typography
+    val colors = AppTheme.colors
+    val topicStyle = type.button.copy(color = colors.textPrimary)
+    val addressStyle = type.bodySmall.copy(color = colors.textSecondary)
+    val measurer = rememberTextMeasurer()
+    val inlineHeading = buildAnnotatedString {
+        withStyle(topicStyle.toSpanStyle()) { append(topic) }
+        append(" · ")
+        append(address)
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val inlineFits = address.isNotBlank() && !measurer.measure(
+            text = inlineHeading,
+            style = addressStyle,
+            softWrap = false,
+            maxLines = 1,
+            constraints = Constraints(maxWidth = constraints.maxWidth),
+        ).hasVisualOverflow
+        if (inlineFits) {
+            BasicText(inlineHeading, maxLines = 1, softWrap = false, style = addressStyle)
+        } else {
+            Column {
+                BasicText(topic, maxLines = 2, overflow = TextOverflow.Ellipsis, style = topicStyle)
+                if (address.isNotBlank()) {
+                    BasicText(address, style = addressStyle)
+                }
             }
         }
     }
