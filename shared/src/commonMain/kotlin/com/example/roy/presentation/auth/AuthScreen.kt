@@ -26,6 +26,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.registration_minimum_age
+import roy.shared.generated.resources.registration_invalid_birth_date
 import roy.shared.generated.resources.auth_consent
 import roy.shared.generated.resources.auth_duplicate_phone
 import roy.shared.generated.resources.auth_invalid_age
@@ -104,8 +105,11 @@ internal fun AuthScreen(
 
     val errors = mutableMapOf<AuthField, String>()
     for ((field, error) in viewState.fieldErrors) {
-        errors[field] = stringResource(if (mode == AuthMode.Register && field == AuthField.AgeYears)
-            Res.string.registration_minimum_age else error.resource())
+        val resource = if (mode == AuthMode.Register && field == AuthField.AgeYears) {
+            val age = viewState.birthDate?.ageOn(currentBirthDate())
+            if (age == null || age < 0) Res.string.registration_invalid_birth_date else Res.string.registration_minimum_age
+        } else error.resource()
+        errors[field] = stringResource(resource)
     }
     val remoteField = viewState.remoteFieldError
     if (remoteField != null) {
