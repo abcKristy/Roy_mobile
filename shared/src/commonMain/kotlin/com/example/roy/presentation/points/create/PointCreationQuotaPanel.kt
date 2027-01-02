@@ -4,18 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.roy.presentation.components.PrimaryButton
 import com.example.roy.presentation.components.SecondaryButton
 import com.example.roy.presentation.components.cards.AppCard
@@ -23,8 +18,6 @@ import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
 
-// Full-screen quota sources are adapted to the existing modal actions and policy.
-// This frame belongs only to LastSlot/Blocked; the accepted editor/nearby panels are unchanged.
 @Composable
 internal fun PointCreationQuotaPanel(
     title: String,
@@ -33,15 +26,16 @@ internal fun PointCreationQuotaPanel(
     confirm: String,
     cancel: String?,
     eventHandler: (CreatePointViewEvent) -> Unit,
+    onScrimClick: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
-        properties = DialogProperties(dismissOnClickOutside = false),
-    ) {
+    PointCreationModal(
+        onCancel = { eventHandler(CreatePointViewEvent.OnCancelDialog) },
+        onScrimClick = onScrimClick,
+    ) { panelModifier ->
         val dimensions = AppTheme.dimensions
         val colors = AppTheme.colors
         Column(
-            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().imePadding()
+            modifier = panelModifier
                 .background(colors.surfaceElevated, RoundedCornerShape(dimensions.radii.dialog))
                 .verticalScroll(rememberScrollState()).padding(dimensions.spacing.large),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacing.large),

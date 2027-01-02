@@ -14,6 +14,7 @@ import com.example.roy.domain.points.CreatePointField
 import com.example.roy.domain.points.MAX_CUSTOM_TOPIC_LENGTH
 import com.example.roy.domain.points.MAX_POINT_ADDRESS_LENGTH
 import com.example.roy.presentation.core.CollectMviActions
+import com.example.roy.presentation.navigation.ProtectedTargetPanel
 import kotlin.math.round
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
@@ -106,7 +107,14 @@ internal fun CreatePointScreen(
         }
     }
 
-    CreatePointView(viewState, resolveCreatePointText(viewState), eventHandler)
+    val text = resolveCreatePointText(viewState)
+    if (viewState.isSubmitting || viewState.isCreated) {
+        CreatePointView(viewState, text, eventHandler)
+    } else {
+        ProtectedTargetPanel(onScrimClick = onClose) {
+            CreatePointView(viewState, text, eventHandler)
+        }
+    }
     when (val dialog = viewState.dialog) {
         is CreatePointDialog.Address -> EditCreatePointFieldDialog(
             title = stringResource(Res.string.create_point_panel_address_title),
@@ -117,6 +125,7 @@ internal fun CreatePointScreen(
             fieldError = if (dialog.hasError) stringResource(Res.string.create_point_address_invalid) else null,
             confirm = stringResource(Res.string.create_point_confirm_address),
             cancel = stringResource(Res.string.create_point_cancel),
+            onScrimClick = onClose,
             eventHandler = eventHandler,
         )
         is CreatePointDialog.CustomTopic -> EditCreatePointFieldDialog(
@@ -129,6 +138,7 @@ internal fun CreatePointScreen(
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
             useTertiaryCancel = true,
+            onScrimClick = onClose,
             eventHandler = eventHandler,
         )
         is CreatePointDialog.Nearby -> NearbyPointCreationPanel(
@@ -142,6 +152,7 @@ internal fun CreatePointScreen(
             detail = stringResource(Res.string.create_point_quota_last_slot_consequence),
             confirm = stringResource(Res.string.create_point_continue),
             cancel = stringResource(Res.string.create_point_cancel),
+            onScrimClick = onClose,
             eventHandler = eventHandler,
         )
         is CreatePointDialog.Blocked -> PointCreationQuotaPanel(
@@ -150,6 +161,7 @@ internal fun CreatePointScreen(
             detail = stringResource(Res.string.create_point_blocked_body, formatLocalDateTime(dialog.until)),
             confirm = stringResource(Res.string.create_point_ok),
             cancel = null,
+            onScrimClick = onClose,
             eventHandler = eventHandler,
         )
         null -> Unit

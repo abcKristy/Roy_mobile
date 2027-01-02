@@ -54,6 +54,7 @@ private fun PreviewQuotaPanel(darkTheme: Boolean, isBlocked: Boolean) {
             },
             confirm = stringResource(if (isBlocked) Res.string.create_point_ok else Res.string.create_point_continue),
             cancel = if (isBlocked) null else stringResource(Res.string.create_point_cancel),
+            onScrimClick = {},
             eventHandler = {},
         )
     }

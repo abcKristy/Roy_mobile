@@ -54,6 +54,7 @@ private fun PreviewTopicPanel(darkTheme: Boolean) {
             confirm = stringResource(Res.string.create_point_panel_save_topic),
             cancel = stringResource(Res.string.create_point_cancel),
             useTertiaryCancel = true,
+            onScrimClick = {},
             eventHandler = {},
         )
     }
@@ -71,6 +72,7 @@ private fun PreviewAddressPanel(darkTheme: Boolean) {
             fieldError = null,
             confirm = stringResource(Res.string.create_point_confirm_address),
             cancel = stringResource(Res.string.create_point_cancel),
+            onScrimClick = {},
             eventHandler = {},
         )
     }
