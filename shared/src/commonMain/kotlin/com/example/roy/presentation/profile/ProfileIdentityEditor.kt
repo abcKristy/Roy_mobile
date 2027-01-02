@@ -54,7 +54,6 @@ import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.profile_avatar_removed
 import roy.shared.generated.resources.profile_avatar_saved
 import roy.shared.generated.resources.profile_cancel
-import roy.shared.generated.resources.profile_edit_hint
 import roy.shared.generated.resources.profile_favorite_sports
 import roy.shared.generated.resources.profile_favorite_sports_empty
 import roy.shared.generated.resources.profile_name_saved
@@ -72,7 +71,6 @@ internal fun ProfileIdentityEditor(state: ProfileViewState, eventHandler: (Profi
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     var showPhotoSources by rememberSaveable { mutableStateOf(false) }
-    ProfileText(stringResource(Res.string.profile_edit_hint))
     state.user?.let { user ->
         Column(
             Modifier.fillMaxWidth().background(
