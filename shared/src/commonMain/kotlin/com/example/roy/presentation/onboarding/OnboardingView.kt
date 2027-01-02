@@ -82,7 +82,7 @@ internal fun OnboardingView(viewState: OnboardingViewState, eventHandler: (Onboa
                 when (viewState.step) {
                     0 -> NearbyScene()
                     1 -> ChatScene()
-                    2 -> PointScene()
+                    2 -> OnboardingMeetingTicket()
                     else -> PermissionChoices(viewState, eventHandler)
                 }
             }
@@ -183,23 +183,6 @@ private fun ChatBubble(text: String, outgoing: Boolean) {
                 color = if (outgoing) AppTheme.colors.textOnPrimary else AppTheme.colors.textPrimary))
     }
 }
-
-@Composable
-private fun PointScene() {
-    Scene {
-        AppCard(Modifier.fillMaxWidth().heightIn(min = 105.dp).semantics(mergeDescendants = true) {}) {
-            BasicText(stringResource(Res.string.onboarding_point_title), style = AppTheme.typography.body.copy(
-                color = AppTheme.colors.textPrimary, fontWeight = FontWeight.Bold, lineHeight = 20.sp))
-            BasicText(stringResource(Res.string.onboarding_point_details), style = AppTheme.typography.bodySmall.copy(
-                color = AppTheme.colors.textSecondary, fontSize = 13.sp, lineHeight = 17.sp))
-            BasicText(stringResource(Res.string.onboarding_point_people), style = AppTheme.typography.bodySmall.copy(
-                color = AppTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp))
-        }
-    }
-    Spacer(Modifier.height(AppTheme.dimensions.spacing.compact))
-    InfoCard(stringResource(Res.string.onboarding_point_status), stringResource(Res.string.onboarding_point_capacity))
-}
-
 
 @Composable
 private fun PermissionChoices(state: OnboardingViewState, eventHandler: (OnboardingViewEvent) -> Unit) {
