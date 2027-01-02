@@ -201,14 +201,6 @@ private fun ProfileSecurityDestinationLightPreview() = ProfileStatePreview(false
 @Composable
 private fun ProfileSecurityDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Security)
 
-@Preview(name = "Profile notifications destination light", widthDp = 412, heightDp = 807)
-@Composable
-private fun ProfileNotificationsDestinationLightPreview() = ProfileStatePreview(false, previewState, ProfilePage.Notifications)
-
-@Preview(name = "Profile notifications destination dark", widthDp = 412, heightDp = 807)
-@Composable
-private fun ProfileNotificationsDestinationDarkPreview() = ProfileStatePreview(true, previewState, ProfilePage.Notifications)
-
 @Preview(name = "Profile unread 1 light", widthDp = 412, heightDp = 807)
 @Composable
 private fun ProfileUnreadOneLightPreview() = ProfileNotificationCountPreview(false, 1L)

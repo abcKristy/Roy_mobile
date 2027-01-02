@@ -1,8 +1,6 @@
 package com.example.roy.presentation.profile
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -27,15 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.PrimaryButton
@@ -64,7 +57,6 @@ import roy.shared.generated.resources.profile_invalid_image
 import roy.shared.generated.resources.profile_invalid_name
 import roy.shared.generated.resources.profile_new_password
 import roy.shared.generated.resources.profile_new_password_length
-import roy.shared.generated.resources.profile_notification_settings
 import roy.shared.generated.resources.profile_notifications
 import roy.shared.generated.resources.profile_offline
 import roy.shared.generated.resources.profile_photo
@@ -96,7 +88,6 @@ internal fun ProfileView(
         val title = when (page) {
             ProfilePage.Settings -> Res.string.profile_settings_heading
             ProfilePage.Identity -> Res.string.profile_edit
-            ProfilePage.Notifications -> Res.string.profile_notifications
             ProfilePage.Security -> Res.string.profile_settings_security
             ProfilePage.Overview, ProfilePage.Account -> Res.string.profile_settings_heading
         }
@@ -118,11 +109,6 @@ internal fun ProfileView(
             ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
             ProfilePage.Identity -> ProfileIdentityEditor(viewState, eventHandler)
             ProfilePage.Security -> ProfilePasswordEditor(viewState, eventHandler)
-            ProfilePage.Notifications -> {
-                ProfileSettingsRow(stringResource(Res.string.profile_notification_settings)) {
-                    eventHandler(ProfileViewEvent.OnNotificationSettingsRequested)
-                }
-            }
             ProfilePage.Overview, ProfilePage.Account -> Unit
         }
     }
@@ -135,39 +121,6 @@ internal fun ProfileLoadFeedback(viewState: ProfileViewState, eventHandler: (Pro
     if (viewState.error != null && (viewState.user == null || viewState.failedOperation == ProfileOperation.Load)) {
         ErrorState(stringResource(viewState.error.resource), viewState.isOnline && viewState.operation == null,
             { eventHandler(ProfileViewEvent.OnLoad) })
-    }
-}
-
-/** P08 uses tighter card copy than the general-purpose card's fixed content padding. */
-@Composable
-private fun ProfileSettingsRow(
-    title: String,
-    description: String? = null,
-    enabled: Boolean = true,
-    onClick: (() -> Unit)? = null,
-) {
-    val dimensions = AppTheme.dimensions
-    val shape = RoundedCornerShape(dimensions.radii.large)
-    Column(
-        Modifier.fillMaxWidth().heightIn(min = if (description == null) 76.dp else 80.dp).clip(shape)
-            .background(AppTheme.colors.surface).border(1.dp, AppTheme.colors.outline, shape)
-            .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
-            .semantics(mergeDescendants = true) {
-                if (!enabled) disabled()
-            }
-            .padding(horizontal = dimensions.spacing.medium, vertical = dimensions.spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(dimensions.spacing.extraSmall, Alignment.CenterVertically),
-    ) {
-        BasicText(title, style = AppTheme.typography.body.copy(
-            fontWeight = FontWeight.SemiBold,
-            color = if (enabled) AppTheme.colors.textPrimary else AppTheme.colors.textDisabled,
-        ))
-        if (description != null) BasicText(
-            description, style = AppTheme.typography.bodySmall.copy(
-                fontSize = 13.sp,
-                color = if (enabled) AppTheme.colors.textSecondary else AppTheme.colors.textDisabled,
-            ),
-        )
     }
 }
 
