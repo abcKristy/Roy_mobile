@@ -56,7 +56,12 @@ internal fun MapScreen(
     BackHandler(enabled = viewState.selectedPointId != null) { eventHandler(MapViewEvent.OnPreviewClosed) }
     val dark = AppTheme.isDark
     val isOffline = !viewState.isOnline || viewState.isUsingCache
-    val surface = remember(dark, isOffline) { MapLibreSurface(if (isOffline) null else MapStyleConfig.url(dark)) }
+    val surface = remember(dark, isOffline) {
+        MapLibreSurface(
+            styleUrl = if (isOffline) null else MapStyleConfig.url(dark),
+            uiOptions = tabMapUiOptions,
+        )
+    }
     val selectedPoint = (viewState.preview as? PointPreview.Ready)?.point
     val renderedPoints = if (selectedPoint != null && viewState.points.none { it.id == selectedPoint.id }) {
         viewState.points + selectedPoint

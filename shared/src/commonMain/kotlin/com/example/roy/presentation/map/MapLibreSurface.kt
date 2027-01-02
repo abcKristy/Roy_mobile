@@ -44,6 +44,7 @@ import org.maplibre.compose.logging.MapLogSource
 import org.maplibre.compose.logging.MapLogger
 import org.maplibre.compose.logging.MapLogging
 import org.maplibre.compose.map.MapEvent
+import org.maplibre.compose.map.MapUiOptions
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.RenderStats
 import org.maplibre.compose.map.StyleLoadState
@@ -76,6 +77,7 @@ import org.maplibre.spatialk.geojson.Position as LibrePosition
 
 internal class MapLibreSurface(
     private val styleUrl: String?,
+    private val uiOptions: MapUiOptions = MapUiOptions.Standard,
 ) : MapSurface {
     @Composable
     override fun Content(
@@ -246,7 +248,7 @@ internal class MapLibreSurface(
         // only expose each point to accessibility; they do not intercept physical gestures.
         MaplibreMap(modifier = modifier.semantics {
             if (state.devicePosition != null) contentDescription = deviceLabel
-        }, state = map, interactions = interactions) {
+        }, state = map, interactions = interactions, uiOptions = uiOptions) {
             state.markers.forEach { marker ->
                 key(marker.pointId) {
                     Box(Modifier.placedAt(marker.position.toLibrePosition(), Alignment.BottomCenter)
