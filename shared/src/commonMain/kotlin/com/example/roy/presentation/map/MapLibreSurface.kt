@@ -2,6 +2,7 @@ package com.example.roy.presentation.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,6 +32,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.interaction.ClickResult
@@ -40,6 +46,7 @@ import org.maplibre.compose.logging.MapLogLevel
 import org.maplibre.compose.logging.MapLogSource
 import org.maplibre.compose.logging.MapLogger
 import org.maplibre.compose.logging.MapLogging
+import org.maplibre.compose.map.LocalMapState
 import org.maplibre.compose.map.MapEvent
 import org.maplibre.compose.map.MapUiOptions
 import org.maplibre.compose.map.MaplibreMap
@@ -58,9 +65,15 @@ import androidx.compose.ui.semantics.semantics
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.sources.GeoJsonData
+import org.maplibre.compose.expressions.dsl.case
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.feature
 import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.dsl.asNumber
+import org.maplibre.compose.expressions.dsl.switch
 import org.maplibre.compose.expressions.value.SymbolAnchor
+import org.maplibre.spatialk.geojson.Feature
+import org.maplibre.spatialk.geojson.FeatureCollection
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position as LibrePosition
 
@@ -105,30 +118,7 @@ internal class MapLibreSurface(
                     iconIgnorePlacement = const(true),
                 )
             }
-            state.markers.sortedBy { it.pointId == state.selectedPointId }.forEach { marker ->
-                key(marker.pointId) {
-                    val selected = marker.pointId == state.selectedPointId
-                    val resource = if (marker.isMuted && !selected) {
-                        Res.drawable.map_nearby
-                    } else {
-                        mapTopicPinImage(marker.topicKeys.size, selected)
-                    }
-                    val source = rememberGeoJsonSource(GeoJsonData.Features(
-                        Point(marker.position.toLibrePosition())
-                    ))
-                    val pinPainter = painterResource(resource)
-                    SymbolLayer(
-                        id = "point-${marker.pointId}",
-                        source = source,
-                        iconImage = image(pinPainter, size = if (selected) DpSize(44.dp, SelectedMapPinHeight) else DpSize(38.dp, 48.dp)),
-                        iconAnchor = const(SymbolAnchor.Bottom),
-                        iconAllowOverlap = const(true),
-                        iconIgnorePlacement = const(true),
-                        hitPadding = 8.dp,
-                        onClick = { onPinSelected(marker.pointId); ClickResult.Consume },
-                    )
-                }
-            }
+            MapPointSymbolLayer(state.markers, state.selectedPointId, onPinSelected)
         }
         val viewportChanged by rememberUpdatedState(onViewportChanged)
         val cameraSettled by rememberUpdatedState(state.onCameraSettled)
@@ -240,6 +230,75 @@ internal class MapLibreSurface(
             }
         }
     }
+}
+
+private val regularPinSize = DpSize(38.dp, 48.dp)
+private val selectedPinSize = DpSize(44.dp, SelectedMapPinHeight)
+private val pointPinStyles = listOf(Res.drawable.map_nearby to regularPinSize) +
+    (1..4).map { mapTopicPinImage(it, false) to regularPinSize } +
+    (1..4).map { mapTopicPinImage(it, true) to selectedPinSize }
+private val pointPinStyleIndices = pointPinStyles.mapIndexed { index, (resource, _) -> resource to index }.toMap()
+
+@Composable
+private fun MapPointSymbolLayer(markers: List<MapMarker>, selectedPointId: String?, onPinSelected: (String) -> Unit) {
+    val map = LocalMapState.current
+    val orderedMarkers by remember(map, markers) {
+        derivedStateOf {
+            if (map?.viewport == null) {
+                markers.sortedByDescending { it.position.latitude }
+            } else {
+                markers.map { marker ->
+                    val y = map.screenLocationFromPosition(marker.position.toLibrePosition())?.y?.value
+                    marker to (y ?: Float.NEGATIVE_INFINITY)
+                }.sortedBy { (_, y) -> y }.map { (marker, _) -> marker }
+            }
+        }
+    }
+    val pins = remember(orderedMarkers, selectedPointId) {
+        FeatureCollection(orderedMarkers.mapIndexed { index, marker ->
+            val selected = marker.pointId == selectedPointId
+            val resource = if (marker.isMuted && !selected) {
+                Res.drawable.map_nearby
+            } else {
+                mapTopicPinImage(marker.topicKeys.size, selected)
+            }
+            Feature(
+                geometry = Point(marker.position.toLibrePosition()),
+                properties = buildJsonObject {
+                    put("point-id", marker.pointId)
+                    put("pin-style", pointPinStyleIndices.getValue(resource))
+                    put("pin-order", index)
+                },
+            )
+        })
+    }
+    val source = rememberGeoJsonSource(GeoJsonData.Features(pins))
+    val icons = pointPinStyles.map { (resource, size) -> image(painterResource(resource), size = size) }
+    SymbolLayer(
+        id = "map-points",
+        source = source,
+        // Higher sort keys draw over lower keys when overlap is allowed.
+        sortKey = feature["pin-order"].asNumber(),
+        iconImage = switch(
+            input = feature["pin-style"],
+            cases = icons.mapIndexed { index, icon -> case(index, icon) },
+            fallback = icons.first(),
+        ),
+        iconAnchor = const(SymbolAnchor.Bottom),
+        iconAllowOverlap = const(true),
+        iconIgnorePlacement = const(true),
+        hitPadding = 8.dp,
+        onClick = { features ->
+            val frontPin = features.maxByOrNull { it.properties?.get("pin-order")?.jsonPrimitive?.intOrNull ?: -1 }
+            val pointId = frontPin?.properties?.get("point-id")?.jsonPrimitive?.contentOrNull
+            if (pointId == null) {
+                ClickResult.Pass
+            } else {
+                onPinSelected(pointId)
+                ClickResult.Consume
+            }
+        },
+    )
 }
 
 @OptIn(DelicateMaplibreComposeApi::class)
