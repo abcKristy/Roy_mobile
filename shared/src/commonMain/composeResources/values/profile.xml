@@ -74,7 +74,7 @@
     <string name="profile_meeting_count_one">%1$d встреча</string>
     <string name="profile_meeting_count_few">%1$d встречи</string>
     <string name="profile_meeting_count_many">%1$d встреч</string>
-    <string name="profile_recent_meeting_count">%1$d за месяц</string>
+    <string name="profile_recent_meetings">За месяц</string>
     <string name="profile_nearby_group_count_one">%1$d группа рядом</string>
     <string name="profile_nearby_group_count_few">%1$d группы рядом</string>
     <string name="profile_nearby_group_count_many">%1$d групп рядом</string>

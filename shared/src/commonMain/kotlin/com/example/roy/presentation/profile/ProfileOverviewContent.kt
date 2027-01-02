@@ -77,7 +77,7 @@ import roy.shared.generated.resources.profile_next_meeting
 import roy.shared.generated.resources.profile_next_meeting_empty
 import roy.shared.generated.resources.profile_offline
 import roy.shared.generated.resources.profile_overview_error
-import roy.shared.generated.resources.profile_recent_meeting_count
+import roy.shared.generated.resources.profile_recent_meetings
 import roy.shared.generated.resources.profile_settings
 import roy.shared.generated.resources.profile_settings_heading
 import roy.shared.generated.resources.profile_today
@@ -152,14 +152,13 @@ internal fun ProfileOverviewContent(
                     }
                 }
                 val meetingCountCard: @Composable (Modifier) -> Unit = { modifier ->
-                    ProfileSummarySection(
-                        stringResource(russianCountResource(
-                            overview.meetingCount, Res.string.profile_meeting_count_one,
+                    ProfileSummarySection(stringResource(Res.string.profile_recent_meetings), modifier) {
+                        val count = overview.recentMeetingCount
+                        val countLabel = russianCountResource(
+                            count, Res.string.profile_meeting_count_one,
                             Res.string.profile_meeting_count_few, Res.string.profile_meeting_count_many,
-                        ), overview.meetingCount),
-                        modifier,
-                    ) {
-                        ProfileOverviewText(stringResource(Res.string.profile_recent_meeting_count, overview.recentMeetingCount))
+                        )
+                        ProfileOverviewText(stringResource(countLabel, count))
                     }
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
