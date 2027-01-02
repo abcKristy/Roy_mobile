@@ -1,14 +1,17 @@
 package com.example.roy.presentation.profile
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -20,7 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -54,7 +58,7 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
             Column(Modifier.fillMaxWidth()) {
                 state.overview?.availableSports.orEmpty().forEach { sport ->
                     val selected = sport.key in state.favoriteSportKeysDraft
-                    FlowRow(
+                    Row(
                         modifier = Modifier.fillMaxWidth()
                             .sizeIn(minHeight = dim.minimumTouchTarget)
                             .toggleable(
@@ -64,25 +68,18 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
                                 onValueChange = { eventHandler(ProfileViewEvent.OnFavoriteSportToggled(sport.key)) },
                             )
                             .padding(vertical = dim.spacing.compact),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(dim.spacing.extraSmall, Alignment.CenterVertically),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(dim.spacing.medium),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicText(
                             text = sport.label,
-                            modifier = Modifier.padding(end = dim.spacing.small),
+                            modifier = Modifier.weight(1f),
                             style = AppTheme.typography.body.copy(
                                 color = colors.textPrimary,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             ),
                         )
-                        if (selected) {
-                            BasicText(
-                                text = stringResource(Res.string.profile_sport_selected),
-                                modifier = Modifier.clearAndSetSemantics {},
-                                style = AppTheme.typography.bodySmall.copy(color = colors.textSecondary),
-                            )
-                        }
+                        FavoriteSportCheckbox(selected)
                     }
                     Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.outline))
                 }
@@ -104,6 +101,28 @@ internal fun ProfileFavoritesDialog(state: ProfileViewState, eventHandler: (Prof
                     isEnabled = !busy,
                 )
             }
+        }
+    }
+}
+
+
+@Composable
+private fun FavoriteSportCheckbox(selected: Boolean) {
+    val dimensions = AppTheme.dimensions
+    val colors = AppTheme.colors
+    val shape = RoundedCornerShape(dimensions.spacing.extraSmall)
+    val frame = if (selected) {
+        Modifier.background(colors.primaryActionBackground, shape)
+    } else {
+        Modifier.border(1.dp, colors.textSecondary, shape)
+    }
+    Canvas(Modifier.size(dimensions.iconSize).then(frame)) {
+        if (selected) {
+            val start = Offset(size.width * .28f, size.height * .51f)
+            val middle = Offset(size.width * .43f, size.height * .65f)
+            val end = Offset(size.width * .73f, size.height * .33f)
+            drawLine(colors.primaryActionContent, start, middle, 2.dp.toPx(), StrokeCap.Round)
+            drawLine(colors.primaryActionContent, middle, end, 2.dp.toPx(), StrokeCap.Round)
         }
     }
 }
