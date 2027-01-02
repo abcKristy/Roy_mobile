@@ -54,6 +54,7 @@ internal fun MapFilterView(
     val isEnabled = !viewState.isSubmitting
     val canApply = viewState.isRangeValid && viewState.isLabelValid && isEnabled
     val hasSelection = viewState.topicKey != null || viewState.peopleMin != "0" || viewState.peopleMax != "50"
+    val canReset = hasSelection || viewState.hasAppliedFilter
     val topics = pointTopicChoices(viewState.presets, stringResource(Res.string.point_own_topic))
     Column(
         Modifier.fillMaxSize().background(colors.background).navigationBarsPadding()
@@ -144,18 +145,20 @@ internal fun MapFilterView(
                 }
             }
         }
-        Column(
-            Modifier.fillMaxWidth().padding(top = spacing.small, bottom = spacing.large),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
-            PrimaryButton(
-                text = stringResource(Res.string.map_filter_apply),
-                onClick = { eventHandler(MapFilterEvent.OnApply) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = canApply,
-                isSubmitting = viewState.isSubmitting,
-            )
-            if (hasSelection) {
+        if (canReset) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = spacing.small, bottom = spacing.large),
+                verticalArrangement = Arrangement.spacedBy(spacing.small),
+            ) {
+                if (hasSelection) {
+                    PrimaryButton(
+                        text = stringResource(Res.string.map_filter_apply),
+                        onClick = { eventHandler(MapFilterEvent.OnApply) },
+                        modifier = Modifier.fillMaxWidth(),
+                        isEnabled = canApply,
+                        isSubmitting = viewState.isSubmitting,
+                    )
+                }
                 TertiaryButton(
                     stringResource(Res.string.map_filter_reset),
                     { eventHandler(MapFilterEvent.OnReset) },
