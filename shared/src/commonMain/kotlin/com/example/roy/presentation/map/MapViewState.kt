@@ -5,6 +5,7 @@ import com.example.roy.domain.map.Point
 import com.example.roy.domain.map.PointFilter
 import com.example.roy.domain.map.Position
 import com.example.roy.domain.map.ViewportQuery
+import com.example.roy.domain.profile.ProfileNearbyPoint
 import kotlin.time.Instant
 
 internal data class MapViewState(
@@ -18,6 +19,7 @@ internal data class MapViewState(
     val appliedFilter: PointFilter = PointFilter(),
     val viewport: ViewportContent = ViewportContent.Loading,
     val points: List<Point> = emptyList(),
+    val profilePoints: List<ProfileNearbyPoint> = emptyList(),
     val selectedPointId: String? = null,
     val preview: PointPreview? = null,
     val renderStatus: MapRenderStatus = MapRenderStatus.Loading,

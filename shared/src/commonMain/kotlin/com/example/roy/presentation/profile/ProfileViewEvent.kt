@@ -10,6 +10,7 @@ internal sealed class ProfileViewEvent {
     data object OnSettingsDismissed : ProfileViewEvent()
     data object OnOverviewRetry : ProfileViewEvent()
     data object OnResumed : ProfileViewEvent()
+    data object OnNearbyGroupsRequested : ProfileViewEvent()
     data object OnLocationRequested : ProfileViewEvent()
     data object OnFavoritesEditorOpened : ProfileViewEvent()
     data object OnFavoritesEditorDismissed : ProfileViewEvent()

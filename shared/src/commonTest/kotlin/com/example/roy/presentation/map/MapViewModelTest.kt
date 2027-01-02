@@ -15,6 +15,7 @@ import com.example.roy.domain.map.PointRepository
 import com.example.roy.domain.map.PointResult
 import com.example.roy.domain.map.Position
 import com.example.roy.domain.map.ViewportQuery
+import com.example.roy.domain.profile.ProfileNearbyPoint
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -47,6 +48,34 @@ class MapViewModelTest {
         model.handleEvent(MapViewEvent.OnAttributionRequested("https://www.openstreetmap.org/copyright"))
         runCurrent()
         assertEquals(listOf<MapViewAction>(MapViewAction.OpenAttribution("https://www.openstreetmap.org/copyright")), actions)
+    }
+
+    @Test
+    fun profileGroupNavigationCentersSinglePointAndFitsMultipleWithoutReplacingTheFilter() = mapTest {
+        val model = model(ControlledPoints())
+        val filter = PointFilter(topicKey = "football")
+        model.handleEvent(MapViewEvent.OnFilterChanged(filter))
+        val first = ProfileNearbyPoint("one", "Park", Position(55.76, 37.6))
+        val second = ProfileNearbyPoint("two", "Court", Position(55.78, 37.62))
+
+        model.handleEvent(MapViewEvent.OnShowProfileGroups(listOf(first)))
+        assertEquals(first.position, model.viewState.value.cameraCommand?.camera?.center)
+        assertTrue(model.viewState.value.cameraCommand!!.fitPositions.isEmpty())
+        assertEquals(listOf(first), model.viewState.value.profilePoints)
+
+        model.handleEvent(MapViewEvent.OnShowProfileGroups(listOf(first, second)))
+        val command = assertNotNull(model.viewState.value.cameraCommand)
+        assertEquals(listOf(first.position, second.position), command.fitPositions)
+        assertEquals(filter, model.viewState.value.appliedFilter)
+        val fittedCamera = MapCamera(Position(55.77, 37.61), 14.5)
+        model.handleEvent(MapViewEvent.OnCameraSettled(fittedCamera))
+        model.handleEvent(MapViewEvent.OnCameraApplied(command.requestId))
+        assertEquals(fittedCamera, model.viewState.value.camera)
+        assertNull(model.viewState.value.cameraCommand)
+
+        model.handleEvent(MapViewEvent.OnScreenLeft)
+        assertTrue(model.viewState.value.profilePoints.isEmpty())
+        assertEquals(filter, model.viewState.value.appliedFilter)
     }
 
     @Test

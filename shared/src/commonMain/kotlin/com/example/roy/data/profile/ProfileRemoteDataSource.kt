@@ -21,6 +21,7 @@ import com.example.roy.domain.map.Position
 import com.example.roy.domain.profile.ProfileOverview
 import com.example.roy.domain.profile.ProfileSport
 import com.example.roy.domain.profile.ProfileNearbyGroups
+import com.example.roy.domain.profile.ProfileNearbyPoint
 import com.example.roy.domain.profile.ProfileNextMeeting
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
@@ -158,7 +159,17 @@ internal class ProfileRemoteDataSource(origin: String, private val transport: Au
     }
 }
 @Serializable private class FavoriteSportsOutput(val favoriteSports: List<SportOutput>)
-@Serializable private class NearbyGroupsOutput(val count: Long, val sports: List<SportOutput>)
+@Serializable
+private class NearbyGroupsOutput(
+    val count: Long, val sports: List<SportOutput>, val points: List<NearbyPointOutput> = emptyList(),
+)
+@Serializable
+private class NearbyPointOutput(val id: String, val address: String, val latitude: Double, val longitude: Double) {
+    fun toDomain(): ProfileNearbyPoint {
+        require(id.isNotBlank() && address.isNotBlank())
+        return ProfileNearbyPoint(id, address, Position(latitude, longitude))
+    }
+}
 @Serializable private class NextMeetingOutput(val startsAt: String, val address: String)
 @Serializable private class OverviewOutput(
     val favoriteSports: List<SportOutput>,
@@ -177,7 +188,11 @@ internal class ProfileRemoteDataSource(origin: String, private val transport: Au
         require(favorites.map { it.key }.distinct().size == favorites.size)
         require(favorites.all { favorite -> available.any { it.key == favorite.key } })
         return ProfileOverview(favorites, available, meetingCount, recentMeetingCount,
-            nearbyGroups?.let { ProfileNearbyGroups(it.count, it.sports.map(SportOutput::toDomain)) },
+            nearbyGroups?.let {
+                val points = it.points.map(NearbyPointOutput::toDomain)
+                require(points.size.toLong() <= it.count && points.distinctBy(ProfileNearbyPoint::id).size == points.size)
+                ProfileNearbyGroups(it.count, it.sports.map(SportOutput::toDomain), points)
+            },
             nextMeeting?.let { ProfileNextMeeting(Instant.parse(it.startsAt), it.address) })
     }
 }

@@ -377,6 +377,10 @@ internal fun AppRootScreen(
             onOpenSettings = { navController.navigate(AppRoute.Settings) { launchSingleTop = true } },
             onOpenSection = { navController.navigate(AppRoute.SettingsSection(it.name)) { launchSingleTop = true } },
             onOpenAbout = { navController.navigate(AppRoute.About) { launchSingleTop = true } },
+            onOpenNearbyGroups = { points ->
+                mapModel.handleEvent(MapViewEvent.OnShowProfileGroups(points))
+                navController.openTab(MainTab.Map)
+            },
             onOpenNotifications = { navController.navigate(AppRoute.Notifications()) },
             onOpenNotificationSettings = { navController.navigate(AppRoute.Notifications(settings = true)) },
         )

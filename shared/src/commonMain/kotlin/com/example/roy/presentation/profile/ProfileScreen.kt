@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.roy.domain.profile.ProfileNearbyPoint
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -23,6 +24,7 @@ internal fun ProfileScreen(
     onOpenSettings: () -> Unit = {},
     onOpenSection: (ProfileSettingsSection) -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenNearbyGroups: (List<ProfileNearbyPoint>) -> Unit = {},
     onBack: () -> Unit = {},
     unreadNotificationCount: Long? = null,
 ) {
@@ -46,6 +48,7 @@ internal fun ProfileScreen(
             ProfileViewAction.OpenSettings -> onOpenSettings()
             is ProfileViewAction.OpenSection -> onOpenSection(action.section)
             ProfileViewAction.OpenAbout -> onOpenAbout()
+            is ProfileViewAction.OpenNearbyGroups -> onOpenNearbyGroups(action.points)
             ProfileViewAction.GoBack -> onBack()
             is ProfileViewAction.OpenImagePicker -> pickImage(action.source)
             ProfileViewAction.OpenNotifications -> onOpenNotifications()

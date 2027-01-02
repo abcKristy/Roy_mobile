@@ -69,6 +69,7 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnOverviewRetry -> loadOverview()
             ProfileViewEvent.OnResumed -> onResumed()
             ProfileViewEvent.OnLocationRequested -> onLocationRequested()
+            ProfileViewEvent.OnNearbyGroupsRequested -> onNearbyGroupsRequested()
             ProfileViewEvent.OnFavoritesEditorOpened -> onFavoritesEditorOpened()
             ProfileViewEvent.OnFavoritesEditorDismissed -> onFavoritesEditorDismissed()
             is ProfileViewEvent.OnFavoriteSportToggled -> onFavoriteSportToggled(event.key)
@@ -175,6 +176,16 @@ internal class ProfileViewModel(
                 }
             } finally { if (isCurrent) updateState { it.copy(isFavoritesSaving = false) } }
         }
+    }
+
+    private fun onNearbyGroupsRequested() {
+        if (!canNavigate()) return
+        if (location?.accessProblem() != null) {
+            loadOverview()
+            return
+        }
+        val points = viewState.value.overview?.nearbyGroups?.points.orEmpty()
+        if (points.isNotEmpty()) viewModelScope.launch { sendAction(ProfileViewAction.OpenNearbyGroups(points)) }
     }
 
     private fun onLocationRequested() {
