@@ -50,7 +50,7 @@ internal fun PhoneField(
             }
         },
         modifier = modifier.focusRequester(focusRequester),
-        errorText = errorText, isEnabled = isEnabled, errorBelow = true,
+        errorText = errorText, isEnabled = isEnabled,
         isCompact = isCompact, valueTextStyle = valueTextStyle, labelTextStyle = labelTextStyle,
         visualTransformation = PhoneSuffixVisualTransformation,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),

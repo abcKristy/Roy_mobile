@@ -141,12 +141,14 @@ internal fun MapFilterView(
                 }
             }
             Column {
+                val rangeError = if (viewState.isRangeValid) null else stringResource(Res.string.map_filter_range_error)
                 FilterSectionTitle(stringResource(Res.string.map_filter_people))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.medium)) {
                     FilterPeopleInput(
                         value = viewState.peopleMin,
                         label = stringResource(Res.string.map_filter_min),
                         description = stringResource(Res.string.map_filter_min_description),
+                        errorText = rangeError,
                         enabled = isEnabled,
                         modifier = Modifier.weight(1f),
                         onValueChange = { eventHandler(MapFilterEvent.OnPeopleMin(it)) },
@@ -155,13 +157,14 @@ internal fun MapFilterView(
                         value = viewState.peopleMax,
                         label = stringResource(Res.string.map_filter_max),
                         description = stringResource(Res.string.map_filter_max_description),
+                        errorText = rangeError,
                         enabled = isEnabled,
                         modifier = Modifier.weight(1f),
                         alignEnd = true,
                         onValueChange = { eventHandler(MapFilterEvent.OnPeopleMax(it)) },
                     )
                 }
-                if (viewState.isRangeValid) {
+                if (rangeError == null) {
                     FilterPeopleRange(
                         min = viewState.peopleMin.toInt(),
                         max = viewState.peopleMax.toInt(),
@@ -170,7 +173,7 @@ internal fun MapFilterView(
                     )
                 } else {
                     BasicText(
-                        stringResource(Res.string.map_filter_range_error),
+                        rangeError,
                         style = AppTheme.typography.bodySmall.copy(color = colors.error),
                     )
                 }
@@ -235,6 +238,7 @@ private fun FilterPeopleInput(
     value: String,
     label: String,
     description: String,
+    errorText: String?,
     enabled: Boolean,
     modifier: Modifier,
     alignEnd: Boolean = false,
@@ -261,7 +265,10 @@ private fun FilterPeopleInput(
             },
             enabled = enabled, singleLine = true,
             modifier = Modifier.width(56.dp).heightIn(min = AppTheme.dimensions.minimumTouchTarget)
-                .semantics { contentDescription = description },
+                .semantics {
+                    contentDescription = description
+                    errorText?.let { error(it) }
+                },
             textStyle = AppTheme.typography.bodySmall.copy(
                 color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold,
                 textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
