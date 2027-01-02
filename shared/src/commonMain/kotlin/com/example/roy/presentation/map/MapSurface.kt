@@ -39,6 +39,7 @@ data class MapCameraCommand(
     val requestId: Long,
     val camera: MapCamera,
     val isZoomOnly: Boolean = false,
+    val fitPositions: List<Position> = emptyList(),
 )
 
 enum class MapRenderStatus {

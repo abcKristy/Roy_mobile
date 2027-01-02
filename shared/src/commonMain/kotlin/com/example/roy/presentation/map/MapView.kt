@@ -38,7 +38,7 @@ internal fun MapView(
     val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val isOffline = !viewState.isOnline || viewState.isUsingCache
-    val isEmpty = viewState.viewport == ViewportContent.Ready && viewState.points.isEmpty() &&
+    val isEmpty = viewState.viewport == ViewportContent.Ready && markers.isEmpty() &&
         viewState.renderStatus != MapRenderStatus.Failed && !isOffline
     BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         val controlsClearance = minOf(280.dp, maxHeight * 0.25f)

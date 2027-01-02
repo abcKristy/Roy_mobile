@@ -61,7 +61,7 @@ internal fun MapScreen(
     val renderedPoints = if (selectedPoint != null && viewState.points.none { it.id == selectedPoint.id }) {
         viewState.points + selectedPoint
     } else viewState.points
-    val markers = renderedPoints.map { point ->
+    val mapMarkers = renderedPoints.map { point ->
         val topic = point.topics.singleOrNull()
         val label = if (topic == null) {
             point.address
@@ -74,6 +74,10 @@ internal fun MapScreen(
             label = label,
             topicKeys = point.topics.map { it.presetKey },
         )
+    }
+    val mapIds = mapMarkers.mapTo(mutableSetOf(), MapMarker::pointId)
+    val profileMarkers = viewState.profilePoints.mapNotNull { point ->
+        if (point.id in mapIds) null else MapMarker(point.id, point.position, point.address)
     }
     CollectMviActions(viewModel.viewAction) { action ->
         when (action) {
@@ -95,7 +99,7 @@ internal fun MapScreen(
         }
     }
     CompositionLocalProvider(LocalMapSurface provides surface) {
-        MapView(viewState, markers, eventHandler)
+        MapView(viewState, mapMarkers + profileMarkers, eventHandler)
     }
     if (viewState.createPosition != null) {
         AppDialog(

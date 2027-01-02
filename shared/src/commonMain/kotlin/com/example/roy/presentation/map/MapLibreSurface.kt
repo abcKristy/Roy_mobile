@@ -34,9 +34,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
+import org.maplibre.compose.util.DpPadding
 import org.maplibre.compose.logging.MapLogLevel
 import org.maplibre.compose.logging.MapLogSource
 import org.maplibre.compose.logging.MapLogger
@@ -217,9 +219,25 @@ internal class MapLibreSurface(
         }
         LaunchedEffect(map, state.cameraCommand?.requestId) {
             state.cameraCommand?.let {
-                val camera = if (it.isZoomOnly) map.cameraPosition.copy(zoom = it.camera.zoom)
-                    else it.camera.toLibreCamera()
+                val camera = when {
+                    it.isZoomOnly -> map.cameraPosition.copy(zoom = it.camera.zoom)
+                    it.fitPositions.isNotEmpty() -> {
+                        val positions = it.fitPositions.unwrappedCoordinates()
+                        try {
+                            val fit = CameraFit(fitPadding = DpPadding(left = 48.dp, top = 96.dp, right = 64.dp, bottom = 128.dp))
+                            val fitted = map.cameraForCoordinates(positions, fit)
+                            fitted.copy(zoom = fitted.zoom.coerceAtMost(17.0))
+                        } catch (_: IllegalStateException) {
+                            it.camera.toLibreCamera()
+                        }
+                    }
+                    else -> it.camera.toLibreCamera()
+                }
                 map.setCameraPosition(camera)
+                if (it.fitPositions.isNotEmpty()) {
+                    val longitude = ((camera.center.longitude + 540.0) % 360.0) - 180.0
+                    cameraSettled(MapCamera(Position(camera.center.latitude, longitude), camera.zoom))
+                }
                 state.onCameraApplied(it.requestId)
             }
         }
@@ -292,3 +310,11 @@ private fun VisibleBounds.toRoyBounds(): BoundingBox? {
 }
 
 private fun Position.toLibrePosition() = LibrePosition(longitude = longitude, latitude = latitude)
+
+private fun List<Position>.unwrappedCoordinates(): List<LibrePosition> {
+    val reference = first().longitude
+    return map { position ->
+        val longitude = reference + ((position.longitude - reference + 540.0) % 360.0) - 180.0
+        LibrePosition(longitude = longitude, latitude = position.latitude)
+    }
+}

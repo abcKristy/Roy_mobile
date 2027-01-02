@@ -3,9 +3,11 @@ package com.example.roy.presentation.map
 import com.example.roy.domain.map.BoundingBox
 import com.example.roy.domain.map.PointFilter
 import com.example.roy.domain.map.Position
+import com.example.roy.domain.profile.ProfileNearbyPoint
 
 internal sealed class MapViewEvent {
     data class OnAttributionRequested(val url: String) : MapViewEvent()
+    data class OnShowProfileGroups(val points: List<ProfileNearbyPoint>) : MapViewEvent()
     data class OnViewportChanged(val bounds: BoundingBox) : MapViewEvent()
     data object OnOpenFilters : MapViewEvent()
     data class OnFilterChanged(val filter: PointFilter) : MapViewEvent()

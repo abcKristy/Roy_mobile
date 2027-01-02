@@ -207,6 +207,9 @@ internal fun ProfileOverviewContent(
                         nearby.count, Res.string.profile_nearby_group_count_one,
                         Res.string.profile_nearby_group_count_few, Res.string.profile_nearby_group_count_many,
                     ), nearby.count),
+                    onClick = if (nearby?.points.isNullOrEmpty()) null else {
+                        { eventHandler(ProfileViewEvent.OnNearbyGroupsRequested) }
+                    },
                 ) {
                     if (nearby != null) {
                         ProfileOverviewText(
@@ -276,8 +279,10 @@ private fun ProfileHeroIdentity(user: AuthUser, modifier: Modifier) {
 }
 
 @Composable
-internal fun ProfileSummarySection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    AppCard(modifier = modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface) {
+internal fun ProfileSummarySection(
+    title: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
+) {
+    AppCard(modifier = modifier.fillMaxWidth(), containerColor = AppTheme.colors.surface, onClick = onClick) {
         BasicText(
             title, Modifier.semantics { heading() },
             style = AppTheme.typography.body.copy(fontWeight = FontWeight.SemiBold, color = AppTheme.colors.textPrimary),
