@@ -13,6 +13,7 @@ internal data class MapFilterViewState(
     val isLoadingPresets: Boolean = true,
     val hasPresetError: Boolean = false,
     val isSubmitting: Boolean = false,
+    val hasAppliedFilter: Boolean = false,
 ) {
     val isRangeValid: Boolean
         get() {

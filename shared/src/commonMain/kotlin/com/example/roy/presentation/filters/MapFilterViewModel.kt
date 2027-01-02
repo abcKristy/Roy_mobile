@@ -17,6 +17,7 @@ internal class MapFilterViewModel(
         customLabel = applied.customTopicLabel.orEmpty(),
         peopleMin = (applied.peopleMin ?: 0).toString(),
         peopleMax = (applied.peopleMax ?: 50).toString(),
+        hasAppliedFilter = applied != PointFilter(),
     ),
 ) {
     init {
