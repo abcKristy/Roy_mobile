@@ -26,12 +26,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.AuthInputLimits
 import com.example.roy.presentation.auth.components.BirthDateVisualTransformation
 import com.example.roy.presentation.auth.components.PasswordField
 import com.example.roy.presentation.auth.components.PhoneField
-import com.example.roy.presentation.components.ScreenBackButton
+import com.example.roy.presentation.components.AppHeaderFormat
+import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.domain.auth.AuthField
 import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.presentation.auth.components.ConsentCheckbox
@@ -80,27 +82,25 @@ internal fun RegistrationView(
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding().imePadding()) {
         val viewportHeight = maxHeight
+        val headerFormat = if (maxWidth < 360.dp) AppHeaderFormat.Sheet else AppHeaderFormat.Screen
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .heightIn(min = viewportHeight)
                 .padding(horizontal = spacing.comfortable)
                 .padding(top = spacing.comfortable, bottom = spacing.medium),
         ) {
-            ScreenBackButton(
-                onClick = { eventHandler(AuthViewEvent.OnSwitchMode) },
-                isEnabled = enabled,
-                contentDescription = stringResource(Res.string.auth_return_login),
-            )
-            BasicText(
-                stringResource(when {
+            AppScreenHeader(
+                title = stringResource(when {
                     hasErrors -> Res.string.registration_errors_title
                     isFilled -> Res.string.registration_check_title
                     else -> Res.string.auth_create_title
                 }),
-                Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                style = AppTheme.typography.headingLarge.copy(
-                    color = colors.textPrimary, lineHeight = 37.sp, fontWeight = FontWeight.Bold,
-                ),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                onBack = { eventHandler(AuthViewEvent.OnSwitchMode) },
+                backLabel = stringResource(Res.string.auth_return_login),
+                isBackEnabled = enabled,
+                format = headerFormat,
+                titleFontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(spacing.compact))
             BasicText(
