@@ -36,8 +36,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.roy.domain.auth.MobilePhoneNumber
-import com.example.roy.domain.auth.AuthUser
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
 import com.example.roy.presentation.components.DestructiveButton
@@ -52,10 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
-import roy.shared.generated.resources.profile_settings_logout
 import roy.shared.generated.resources.profile_settings_security
-import roy.shared.generated.resources.profile_settings_account
-import roy.shared.generated.resources.profile_settings_logout_hint
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
 import roy.shared.generated.resources.profile_edit
@@ -65,15 +60,11 @@ import roy.shared.generated.resources.profile_favorite_sports
 import roy.shared.generated.resources.profile_settings_heading
 import roy.shared.generated.resources.profile_security_hint
 import roy.shared.generated.resources.profile_access_denied
-import roy.shared.generated.resources.profile_age
+import roy.shared.generated.resources.profile_deletion_uncertain
 import roy.shared.generated.resources.profile_avatar_removed
 import roy.shared.generated.resources.profile_avatar_saved
 import roy.shared.generated.resources.profile_cached
 import roy.shared.generated.resources.profile_change_password
-import roy.shared.generated.resources.profile_check_deletion
-import roy.shared.generated.resources.profile_delete_account
-import roy.shared.generated.resources.profile_deletion_currently_available
-import roy.shared.generated.resources.profile_deletion_uncertain
 import roy.shared.generated.resources.profile_image_too_large
 import roy.shared.generated.resources.profile_invalid_current
 import roy.shared.generated.resources.profile_invalid_image
@@ -84,11 +75,8 @@ import roy.shared.generated.resources.profile_new_password_length
 import roy.shared.generated.resources.profile_notification_settings
 import roy.shared.generated.resources.profile_notifications
 import roy.shared.generated.resources.profile_offline
-import roy.shared.generated.resources.profile_phone
 import roy.shared.generated.resources.profile_photo
 import roy.shared.generated.resources.profile_pick_photo
-import roy.shared.generated.resources.profile_policy
-import roy.shared.generated.resources.profile_policy_retry
 import roy.shared.generated.resources.profile_remove_photo
 import roy.shared.generated.resources.profile_save_name
 import roy.shared.generated.resources.profile_unavailable
@@ -97,12 +85,15 @@ import roy.shared.generated.resources.profile_unavailable
 internal fun ProfileView(
     viewState: ProfileViewState,
     eventHandler: (ProfileViewEvent) -> Unit,
-    policyOpenError: String? = null,
     page: ProfilePage = ProfilePage.Overview,
     unreadNotificationCount: Long? = null,
 ) {
     if (page == ProfilePage.Overview) {
         ProfileOverviewContent(viewState, eventHandler, unreadNotificationCount)
+        return
+    }
+    if (page == ProfilePage.Account) {
+        ProfileAccountView(viewState, eventHandler)
         return
     }
     val spacing = AppTheme.dimensions.spacing
@@ -117,9 +108,8 @@ internal fun ProfileView(
             ProfilePage.Settings -> Res.string.profile_settings_heading
             ProfilePage.Identity -> Res.string.profile_edit
             ProfilePage.Notifications -> Res.string.profile_notifications
-            ProfilePage.Account -> Res.string.profile_settings_account
             ProfilePage.Security -> Res.string.profile_settings_security
-            ProfilePage.Overview -> Res.string.profile_settings_heading
+            ProfilePage.Overview, ProfilePage.Account -> Res.string.profile_settings_heading
         }
         AppScreenHeader(
             title = stringResource(title),
@@ -128,12 +118,7 @@ internal fun ProfileView(
             isBackEnabled = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
                 !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen,
         )
-        if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
-        if (viewState.isCached) ProfileText(stringResource(Res.string.profile_cached))
-        if (viewState.error != null && (viewState.user == null || viewState.failedOperation == ProfileOperation.Load)) {
-            ErrorState(stringResource(viewState.error.resource), viewState.isOnline && viewState.operation == null,
-                { eventHandler(ProfileViewEvent.OnLoad) })
-        }
+        ProfileLoadFeedback(viewState, eventHandler)
         when (page) {
             ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
             ProfilePage.Identity -> {
@@ -147,42 +132,18 @@ internal fun ProfileView(
                     eventHandler(ProfileViewEvent.OnNotificationSettingsRequested)
                 }
             }
-            ProfilePage.Account -> {
-                viewState.user?.let { ProfileIdentityText(it, Modifier.fillMaxWidth()) }
-                val policy = viewState.policy
-                if (policy != null) TertiaryButton(stringResource(Res.string.profile_policy, policy.version),
-                    { eventHandler(ProfileViewEvent.OnOpenPolicy) })
-                else if (viewState.isOnline) SecondaryButton(stringResource(Res.string.profile_policy_retry),
-                    { eventHandler(ProfileViewEvent.OnRefreshPolicy) }, isEnabled = viewState.operation == null && !viewState.isPolicyRefreshing)
-                DestructiveButton(stringResource(Res.string.profile_delete_account),
-                    { eventHandler(ProfileViewEvent.OnDeleteAccountRequested) }, isEnabled = viewState.canSubmit)
-                ProfileSettingsRow(stringResource(Res.string.profile_settings_logout), stringResource(Res.string.profile_settings_logout_hint),
-                    viewState.operation == null && viewState.dialog == null && !viewState.isPickerPending) {
-                    eventHandler(ProfileViewEvent.OnLogoutRequested)
-                }
-                if (viewState.error != null && viewState.dialog == null && viewState.failedOperation != ProfileOperation.Load) {
-                    ProfileText(stringResource(viewState.error.resource), live = true)
-                }
-                if (viewState.isDeletionUncertain && viewState.dialog == null) {
-                    ProfileDeletionStatus(viewState)
-                    PrimaryButton(stringResource(Res.string.profile_check_deletion),
-                        { eventHandler(ProfileViewEvent.OnCheckDeletion) },
-                        isEnabled = viewState.isOnline && viewState.operation == null,
-                        isSubmitting = viewState.operation == ProfileOperation.Deletion)
-                }
-            }
-            ProfilePage.Overview -> Unit
+            ProfilePage.Overview, ProfilePage.Account -> Unit
         }
-        policyOpenError?.let { ProfileText(it, live = true) }
     }
 }
 
 @Composable
-private fun ProfileIdentityText(user: AuthUser, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.spacing.small)) {
-        ProfileHeading(user.displayName)
-        ProfileText(stringResource(Res.string.profile_phone, MobilePhoneNumber.display(user.phone)))
-        ProfileText(stringResource(Res.string.profile_age, user.ageYears))
+internal fun ProfileLoadFeedback(viewState: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
+    if (!viewState.isOnline) ProfileText(stringResource(Res.string.profile_offline), live = true)
+    if (viewState.isCached) ProfileText(stringResource(Res.string.profile_cached))
+    if (viewState.error != null && (viewState.user == null || viewState.failedOperation == ProfileOperation.Load)) {
+        ErrorState(stringResource(viewState.error.resource), viewState.isOnline && viewState.operation == null,
+            { eventHandler(ProfileViewEvent.OnLoad) })
     }
 }
 
@@ -296,16 +257,6 @@ internal fun ProfileConfirmation(viewState: ProfileViewState, dialog: ProfileDia
     }
 }
 
-@Composable
-private fun ProfileDeletionStatus(viewState: ProfileViewState) {
-    val message = if (viewState.notice == ProfileNotice.DeletionCheckAvailable) {
-        Res.string.profile_deletion_currently_available
-    } else {
-        Res.string.profile_deletion_uncertain
-    }
-    ProfileText(stringResource(message), live = true)
-}
-
 private val ProfileAvatarSize = 82.dp
 
 @Composable
@@ -338,7 +289,7 @@ internal fun ProfileAvatarImage(
 }
 
 @Composable
-private fun ProfileText(text: String, live: Boolean = false) {
+internal fun ProfileText(text: String, live: Boolean = false) {
     BasicText(
         text,
         if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,

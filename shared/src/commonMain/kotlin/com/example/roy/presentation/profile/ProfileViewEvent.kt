@@ -36,5 +36,4 @@ internal sealed class ProfileViewEvent {
     data object OnDialogConfirmed : ProfileViewEvent()
     data object OnDialogDismissed : ProfileViewEvent()
     data object OnCheckDeletion : ProfileViewEvent()
-    data object OnOpenPolicy : ProfileViewEvent()
 }

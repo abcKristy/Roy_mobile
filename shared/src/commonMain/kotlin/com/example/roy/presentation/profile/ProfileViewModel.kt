@@ -94,7 +94,6 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnDialogConfirmed -> onDialogConfirmed()
             ProfileViewEvent.OnDialogDismissed -> onDialogDismissed()
             ProfileViewEvent.OnCheckDeletion -> onCheckDeletion()
-            ProfileViewEvent.OnOpenPolicy -> onOpenPolicy()
         }
     }
 
@@ -316,13 +315,6 @@ internal class ProfileViewModel(
         val state = viewState.value
         if (state.operation == null) {
             updateState { it.copy(dialog = null, deletionPassword = "", error = null, failedOperation = null) }
-        }
-    }
-
-    private fun onOpenPolicy() {
-        val state = viewState.value
-        state.policy?.let { policy ->
-            viewModelScope.launch { sendAction(ProfileViewAction.OpenPublishedPolicy(policy.url)) }
         }
     }
 
