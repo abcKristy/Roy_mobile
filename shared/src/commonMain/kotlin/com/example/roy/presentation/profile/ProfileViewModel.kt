@@ -82,7 +82,7 @@ internal class ProfileViewModel(
             ProfileViewEvent.OnScreenClosed -> onScreenClosed()
             is ProfileViewEvent.OnNameChanged -> onNameChanged(event)
             ProfileViewEvent.OnSaveName -> onSaveName()
-            ProfileViewEvent.OnPickAvatarRequested -> onPickAvatarRequested()
+            is ProfileViewEvent.OnPickAvatarRequested -> pickAvatar(event.source)
             is ProfileViewEvent.OnAvatarPicked -> onAvatarPicked(event.result)
             ProfileViewEvent.OnDeleteAvatarRequested -> onDeleteAvatarRequested()
             is ProfileViewEvent.OnCurrentPasswordChanged -> onCurrentPasswordChanged(event)
@@ -272,10 +272,6 @@ internal class ProfileViewModel(
         edit(ProfileOperation.Name) { it.copy(nameDraft = event.value) }
     }
 
-    private fun onPickAvatarRequested() {
-        pickAvatar()
-    }
-
     private fun onDeleteAvatarRequested() {
         openDialog(ProfileDialog.AvatarRemoval)
     }
@@ -409,10 +405,10 @@ internal class ProfileViewModel(
         }
     }
 
-    private fun pickAvatar() {
+    private fun pickAvatar(source: ProfileImageSource) {
         if (!viewState.value.canSubmit || viewState.value.dialog != null) return
         updateState { it.copy(isPickerPending = true, error = null, failedOperation = null, notice = null) }
-        viewModelScope.launch { sendAction(ProfileViewAction.OpenImagePicker) }
+        viewModelScope.launch { sendAction(ProfileViewAction.OpenImagePicker(source)) }
     }
 
     private fun onAvatarPicked(result: PickImageResult) {

@@ -1,5 +1,6 @@
 package com.example.roy.presentation.profile
 
+import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,11 +18,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal actual fun rememberProfileImagePicker(onResult: (PickImageResult) -> Unit): () -> Unit {
+internal actual fun rememberProfileImagePicker(onResult: (PickImageResult) -> Unit): (ProfileImageSource) -> Unit {
     val currentResult = rememberUpdatedState(onResult)
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) {
             currentResult.value(PickImageResult.Cancelled)
         } else scope.launch {
@@ -49,12 +50,29 @@ internal actual fun rememberProfileImagePicker(onResult: (PickImageResult) -> Un
             currentResult.value(result)
         }
     }
-    return {
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        if (bitmap == null) {
+            currentResult.value(PickImageResult.Cancelled)
+        } else scope.launch {
+            val result = withContext(Dispatchers.Default) {
+                val output = ByteArrayOutputStream()
+                if (bitmap.compress(Bitmap.CompressFormat.JPEG, 92, output)) pickedProfileImage(output.toByteArray())
+                else PickImageResult.Failure(ProfileProblem.InvalidImage)
+            }
+            currentResult.value(result)
+        }
+    }
+    return { source ->
         try {
-            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            when (source) {
+                ProfileImageSource.Camera -> camera.launch(null)
+                ProfileImageSource.Gallery -> gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
         } catch (_: IllegalStateException) {
             currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
         } catch (_: android.content.ActivityNotFoundException) {
+            currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
+        } catch (_: SecurityException) {
             currentResult.value(PickImageResult.Failure(ProfileProblem.Unavailable))
         }
     }

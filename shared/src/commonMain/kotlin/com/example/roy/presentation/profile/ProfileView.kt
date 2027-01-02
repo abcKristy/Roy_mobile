@@ -38,10 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.roy.domain.profile.ProfileAvatar
 import com.example.roy.domain.profile.ProfileProblem
-import com.example.roy.presentation.components.DestructiveButton
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.SecondaryButton
-import com.example.roy.presentation.components.TertiaryButton
 import com.example.roy.presentation.components.feedback.ErrorState
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.theme.AppTheme
@@ -54,31 +51,23 @@ import roy.shared.generated.resources.profile_settings_security
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_network
 import roy.shared.generated.resources.profile_edit
-import roy.shared.generated.resources.profile_edit_hint
 import roy.shared.generated.resources.profile_back
-import roy.shared.generated.resources.profile_favorite_sports
 import roy.shared.generated.resources.profile_settings_heading
 import roy.shared.generated.resources.profile_security_hint
 import roy.shared.generated.resources.profile_access_denied
 import roy.shared.generated.resources.profile_deletion_uncertain
-import roy.shared.generated.resources.profile_avatar_removed
-import roy.shared.generated.resources.profile_avatar_saved
 import roy.shared.generated.resources.profile_cached
 import roy.shared.generated.resources.profile_change_password
 import roy.shared.generated.resources.profile_image_too_large
 import roy.shared.generated.resources.profile_invalid_current
 import roy.shared.generated.resources.profile_invalid_image
 import roy.shared.generated.resources.profile_invalid_name
-import roy.shared.generated.resources.profile_name_saved
 import roy.shared.generated.resources.profile_new_password
 import roy.shared.generated.resources.profile_new_password_length
 import roy.shared.generated.resources.profile_notification_settings
 import roy.shared.generated.resources.profile_notifications
 import roy.shared.generated.resources.profile_offline
 import roy.shared.generated.resources.profile_photo
-import roy.shared.generated.resources.profile_pick_photo
-import roy.shared.generated.resources.profile_remove_photo
-import roy.shared.generated.resources.profile_save_name
 import roy.shared.generated.resources.profile_unavailable
 
 @Composable
@@ -111,22 +100,24 @@ internal fun ProfileView(
             ProfilePage.Security -> Res.string.profile_settings_security
             ProfilePage.Overview, ProfilePage.Account -> Res.string.profile_settings_heading
         }
-        AppScreenHeader(
-            title = stringResource(title),
-            onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
-            backLabel = stringResource(Res.string.profile_back),
-            isBackEnabled = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
-                !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen,
-        )
+        val canGoBack = viewState.operation == null && !viewState.isPickerPending && viewState.dialog == null &&
+            !viewState.isFavoritesSaving && !viewState.isFavoritesEditorOpen
+        val onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) }
+        if (page == ProfilePage.Identity) {
+            ProfileSectionHeader(stringResource(title), canGoBack, onBack)
+        } else {
+            AppScreenHeader(
+                title = stringResource(title),
+                onBack = onBack,
+                backLabel = stringResource(Res.string.profile_back),
+                isBackEnabled = canGoBack,
+            )
+        }
         ProfileLoadFeedback(viewState, eventHandler)
         when (page) {
             ProfilePage.Settings -> ProfileSettingsHome(viewState, eventHandler)
-            ProfilePage.Identity -> {
-                ProfileEditorContent(viewState, ProfileEditor.Identity, eventHandler)
-                TertiaryButton(stringResource(Res.string.profile_favorite_sports),
-                    { eventHandler(ProfileViewEvent.OnFavoritesEditorOpened) }, isEnabled = viewState.canEditFavorites)
-            }
-            ProfilePage.Security -> ProfileEditorContent(viewState, ProfileEditor.Password, eventHandler)
+            ProfilePage.Identity -> ProfileIdentityEditor(viewState, eventHandler)
+            ProfilePage.Security -> ProfilePasswordEditor(viewState, eventHandler)
             ProfilePage.Notifications -> {
                 ProfileSettingsRow(stringResource(Res.string.profile_notification_settings)) {
                     eventHandler(ProfileViewEvent.OnNotificationSettingsRequested)
@@ -189,56 +180,23 @@ internal fun ProfileEditorDialog(
     val busy = viewState.operation != null || viewState.isPickerPending
     ProfileEditPanelFrame(isBusy = busy, onDismiss = { eventHandler(ProfileViewEvent.OnEditorDismissed) }) {
         ProfileHeading(stringResource(if (editor == ProfileEditor.Identity) Res.string.profile_edit else Res.string.profile_new_password))
-        ProfileEditorContent(viewState, editor, eventHandler)
+        if (editor == ProfileEditor.Identity) ProfileIdentityEditor(viewState, eventHandler)
+        else ProfilePasswordEditor(viewState, eventHandler)
     }
 }
 
 @Composable
-private fun ProfileEditorContent(viewState: ProfileViewState, editor: ProfileEditor, eventHandler: (ProfileViewEvent) -> Unit) {
-        ProfileText(stringResource(if (editor == ProfileEditor.Identity) Res.string.profile_edit_hint else Res.string.profile_security_hint))
-        if (editor == ProfileEditor.Identity) {
-            viewState.user?.let { ProfileEditorIdentitySummary(viewState) }
-            SecondaryButton(
-                stringResource(Res.string.profile_pick_photo),
-                { eventHandler(ProfileViewEvent.OnPickAvatarRequested) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = viewState.canSubmit,
-            )
-            if (viewState.hasAvatar) DestructiveButton(
-                stringResource(Res.string.profile_remove_photo),
-                { eventHandler(ProfileViewEvent.OnDeleteAvatarRequested) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = viewState.canSubmit,
-            )
-            viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Avatar && viewState.dialog == null }
-                ?.let { ProfileText(stringResource(it.resource), live = true) }
-            ProfileEditorNameField(viewState, eventHandler)
-            ProfileEditorPhoneField(viewState)
-            PrimaryButton(
-                stringResource(Res.string.profile_save_name), { eventHandler(ProfileViewEvent.OnSaveName) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = viewState.canSaveName, isSubmitting = viewState.operation == ProfileOperation.Name,
-            )
-        } else {
-            ProfileEditorPasswordFields(viewState, eventHandler)
-            PrimaryButton(
-                stringResource(Res.string.profile_change_password), { eventHandler(ProfileViewEvent.OnChangePasswordSubmitted) },
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = viewState.canChangePassword, isSubmitting = viewState.operation == ProfileOperation.Password,
-            )
-            viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Password &&
-                it != ProfileProblem.InvalidCurrentPassword && it != ProfileProblem.InvalidNewPassword
-            }?.let { ProfileText(stringResource(it.resource), live = true) }
-        }
-        viewState.notice?.let {
-            val message = when (it) {
-                ProfileNotice.NameSaved -> Res.string.profile_name_saved
-                ProfileNotice.AvatarSaved -> Res.string.profile_avatar_saved
-                ProfileNotice.AvatarRemoved -> Res.string.profile_avatar_removed
-                ProfileNotice.DeletionCheckAvailable -> null
-            }
-            if (message != null) ProfileText(stringResource(message), live = true)
-        }
+private fun ProfilePasswordEditor(viewState: ProfileViewState, eventHandler: (ProfileViewEvent) -> Unit) {
+    ProfileText(stringResource(Res.string.profile_security_hint))
+    ProfileEditorPasswordFields(viewState, eventHandler)
+    PrimaryButton(
+        stringResource(Res.string.profile_change_password), { eventHandler(ProfileViewEvent.OnChangePasswordSubmitted) },
+        modifier = Modifier.fillMaxWidth(),
+        isEnabled = viewState.canChangePassword, isSubmitting = viewState.operation == ProfileOperation.Password,
+    )
+    viewState.error?.takeIf { viewState.failedOperation == ProfileOperation.Password &&
+        it != ProfileProblem.InvalidCurrentPassword && it != ProfileProblem.InvalidNewPassword
+    }?.let { ProfileText(stringResource(it.resource), live = true) }
 }
 
 @Composable

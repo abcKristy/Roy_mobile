@@ -13,28 +13,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.roy.domain.auth.MobilePhoneNumber
 import com.example.roy.presentation.components.AppActionButton
 import com.example.roy.presentation.components.PrimaryButton
-import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.profile_account_name
 import roy.shared.generated.resources.profile_age
-import roy.shared.generated.resources.profile_back
 import roy.shared.generated.resources.profile_check_deletion
 import roy.shared.generated.resources.profile_delete_account
 import roy.shared.generated.resources.profile_deletion_currently_available
@@ -57,23 +49,11 @@ internal fun ProfileAccountView(state: ProfileViewState, eventHandler: (ProfileV
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    ScreenBackButton(
-                        onClick = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
-                        contentDescription = stringResource(Res.string.profile_back),
-                        isEnabled = canGoBack,
-                    )
-                    BasicText(
-                        text = stringResource(Res.string.profile_settings_account),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        style = AppTheme.typography.headingSmall.copy(
-                            color = colors.textPrimary, fontWeight = FontWeight.SemiBold, lineHeight = TextUnit.Unspecified,
-                        ),
-                        maxLines = 1,
-                        softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
-                    )
-                }
+                ProfileSectionHeader(
+                    stringResource(Res.string.profile_settings_account),
+                    canGoBack,
+                    onBack = { eventHandler(ProfileViewEvent.OnSettingsDismissed) },
+                )
                 ProfileLoadFeedback(state, eventHandler)
                 state.user?.let { user ->
                     Column(Modifier.fillMaxWidth()) {
