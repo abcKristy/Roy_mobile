@@ -261,15 +261,13 @@ class ProfileViewModelTest {
             runCurrent()
             assertEquals(listOf<ProfileViewAction>(ProfileViewAction.OpenNotifications), actions)
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsOpened)
-            fixture.model.handleEvent(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications))
-            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Notifications))
+            fixture.model.handleEvent(ProfileViewEvent.OnPageEntered(ProfilePage.Settings))
             fixture.model.handleEvent(ProfileViewEvent.OnNotificationSettingsRequested)
             fixture.model.handleEvent(ProfileViewEvent.OnSettingsDismissed)
             runCurrent()
             assertEquals(listOf(
                 ProfileViewAction.OpenNotifications,
                 ProfileViewAction.OpenSettings,
-                ProfileViewAction.OpenSection(ProfileSettingsSection.Notifications),
                 ProfileViewAction.OpenNotificationSettings,
                 ProfileViewAction.GoBack,
             ), actions)

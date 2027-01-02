@@ -2,8 +2,6 @@ package com.example.roy.presentation.notifications
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -24,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.example.roy.domain.notifications.NotificationChannel
 import com.example.roy.domain.notifications.PushPermission
 import com.example.roy.presentation.components.PrimaryButton
+import com.example.roy.presentation.components.AppHeaderFormat
 import com.example.roy.presentation.components.AppScreenHeader
 import com.example.roy.presentation.components.ScreenBackButton
 import com.example.roy.presentation.components.SecondaryButton
@@ -50,38 +49,37 @@ internal fun NotificationView(
         return
     }
     val spacing = AppTheme.dimensions.spacing
-    Box(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
+        val headerFormat = if (maxWidth < 360.dp) AppHeaderFormat.Dialog else AppHeaderFormat.Sheet
         Column(Modifier.fillMaxSize().padding(horizontal = spacing.comfortable)
             .padding(top = spacing.medium)) {
-            ScreenBackButton(
-                onClick = { eventHandler(NotificationEvent.OnBack) },
-                contentDescription = stringResource(Res.string.notifications_back),
-            )
+            val onBack = { eventHandler(NotificationEvent.OnBack) }
+            val backLabel = stringResource(Res.string.notifications_back)
             if (viewState.isSettingsSaved) {
+                ScreenBackButton(onClick = onBack, contentDescription = backLabel)
                 NotificationSavedContent(Modifier.weight(1f))
                 NotificationSettingsAction(
                     text = stringResource(Res.string.notification_settings_done),
                     onClick = { eventHandler(NotificationEvent.OnDone) },
                 )
-            } else if (permission == PushPermission.NotAsked && !viewState.isPermissionBannerDismissed) {
-                NotificationPermissionExplanation(viewState, eventHandler)
             } else {
+                AppScreenHeader(
+                    title = stringResource(Res.string.notification_settings_title),
+                    onBack = onBack,
+                    backLabel = backLabel,
+                    format = headerFormat,
+                )
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(bottom = spacing.medium),
                     verticalArrangement = Arrangement.spacedBy(spacing.compact),
                 ) {
-                    item(key = "heading") {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                            AppScreenHeader(
-                                title = stringResource(Res.string.notification_settings_title),
-                            )
-                            BasicText(
-                                stringResource(Res.string.notification_settings_hint),
-                                style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
-                                    color = AppTheme.colors.textSecondary),
-                            )
-                        }
+                    item(key = "hint") {
+                        BasicText(
+                            stringResource(Res.string.notification_settings_hint),
+                            modifier = Modifier.padding(top = spacing.small),
+                            style = AppTheme.typography.bodySmall.copy(color = AppTheme.colors.textSecondary),
+                        )
                     }
                     val settings = viewState.draftSettings ?: viewState.settings
                     if (settings != null) {
@@ -143,85 +141,6 @@ internal fun NotificationView(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ColumnScope.NotificationPermissionExplanation(
-    viewState: NotificationViewState,
-    eventHandler: (NotificationEvent) -> Unit,
-) {
-    val spacing = AppTheme.dimensions.spacing
-    LazyColumn(
-        modifier = Modifier.weight(1f).fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(spacing.compact),
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                AppScreenHeader(
-                    title = stringResource(Res.string.notification_permission_title),
-                )
-                BasicText(stringResource(Res.string.notification_permission_hint),
-                    style = AppTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp,
-                        color = AppTheme.colors.textSecondary))
-            }
-        }
-        item {
-            NotificationPermissionExample(Res.string.notification_permission_meetings,
-                Res.string.notification_permission_nearby, Res.string.notification_permission_nearby_hint)
-        }
-        item {
-            NotificationPermissionExample(Res.string.notification_permission_messages,
-                Res.string.notification_permission_message, Res.string.notification_permission_message_hint)
-        }
-        item {
-            NotificationPermissionExample(Res.string.notification_permission_reminders,
-                Res.string.notification_permission_reminder, Res.string.notification_permission_reminder_hint,
-                Res.string.notification_permission_reminder_time)
-        }
-        if (viewState.isSettingsLoading) item {
-            LoadingState(LoadingMode.Inline, stringResource(Res.string.notifications_loading))
-        }
-        if (viewState.settingsIssue != null) item {
-            ErrorState(viewState.settingsIssue.message(), viewState.isOnline,
-                { eventHandler(NotificationEvent.OnRefresh(NotificationMode.Settings)) })
-        }
-    }
-    NotificationSettingsAction(stringResource(Res.string.notifications_permission_allow),
-        { eventHandler(NotificationEvent.OnRequestPermission) })
-    SecondaryButton(
-        text = stringResource(Res.string.notifications_permission_later),
-        onClick = { eventHandler(NotificationEvent.OnDismissPermission(true)) },
-        modifier = Modifier.fillMaxWidth().padding(bottom = spacing.small),
-    )
-}
-
-@Composable
-private fun NotificationPermissionExample(
-    category: StringResource,
-    title: StringResource,
-    description: StringResource,
-    time: StringResource? = null,
-) {
-    val colors = AppTheme.colors
-    val spacing = AppTheme.dimensions.spacing
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(AppTheme.dimensions.radii.card))
-        .background(colors.surface).padding(spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            BasicText(stringResource(category),
-                Modifier.border(1.dp, colors.outline, RoundedCornerShape(AppTheme.dimensions.radii.pill))
-                    .padding(horizontal = spacing.small, vertical = 2.dp),
-                style = AppTheme.typography.caption.copy(color = colors.textSecondary))
-            if (time != null) BasicText(stringResource(time),
-                style = AppTheme.typography.caption.copy(color = colors.textSecondary))
-        }
-        BasicText(stringResource(title), style = AppTheme.typography.body.copy(
-            fontWeight = FontWeight.SemiBold, lineHeight = 20.sp, color = colors.textPrimary))
-        BasicText(stringResource(description), style = AppTheme.typography.bodySmall.copy(
-            fontSize = 13.sp, lineHeight = 18.sp, color = colors.textSecondary))
     }
 }
 

@@ -84,7 +84,7 @@ internal fun ProfileSettingsHome(state: ProfileViewState, eventHandler: (Profile
             stringResource(Res.string.profile_notifications),
             stringResource(Res.string.profile_settings_notifications_hint),
             Res.drawable.profile_notification_bell,
-        ) { eventHandler(ProfileViewEvent.OnSettingsSectionOpened(ProfileSettingsSection.Notifications)) }
+        ) { eventHandler(ProfileViewEvent.OnNotificationSettingsRequested) }
         SettingsDivider()
         SettingsLink(
             stringResource(Res.string.profile_settings_security),
