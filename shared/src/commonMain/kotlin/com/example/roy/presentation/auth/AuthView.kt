@@ -45,10 +45,11 @@ internal fun AuthView(
     val dimensions = AppTheme.dimensions
     val spacing = dimensions.spacing
     val enabled = !viewState.isSubmitting
+    val canSubmit = enabled && viewState.isPhoneValid
     val passwordFocus = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val submit = {
-        if (enabled) {
+        if (canSubmit) {
             focus.clearFocus()
             eventHandler(AuthViewEvent.OnSubmit(password))
         }
@@ -125,7 +126,7 @@ internal fun AuthView(
             PrimaryButton(
                 text = stringResource(Res.string.auth_login_button), onClick = submit,
                 modifier = Modifier.fillMaxWidth().heightIn(min = dimensions.buttonMinHeight + spacing.extraSmall),
-                isEnabled = enabled, isSubmitting = viewState.isSubmitting,
+                isEnabled = canSubmit, isSubmitting = viewState.isSubmitting,
             )
         }
     }

@@ -61,7 +61,7 @@ internal fun RegistrationView(
     val fieldTextStyle = AppTheme.typography.bodySmall.copy(fontSize = 15.sp)
     val fieldLabelStyle = AppTheme.typography.caption.copy(fontWeight = FontWeight.Bold)
     val enabled = !viewState.isSubmitting
-    val ready = enabled && viewState.policy != null && !viewState.isPolicyLoading &&
+    val ready = enabled && viewState.isPhoneValid && viewState.policy != null && !viewState.isPolicyLoading &&
         viewState.acceptedPrivacyPolicyVersion == viewState.policy.version
     val focus = LocalFocusManager.current
     val phoneFocus = remember { FocusRequester() }
