@@ -13,6 +13,7 @@ import com.example.roy.presentation.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import roy.shared.generated.resources.Res
 import roy.shared.generated.resources.auth_eye
+import roy.shared.generated.resources.auth_eye_off
 
 @Composable
 internal fun PasswordVisibilityButton(
@@ -33,12 +34,10 @@ internal fun PasswordVisibilityButton(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(Res.drawable.auth_eye),
+            painter = painterResource(if (isVisible) Res.drawable.auth_eye_off else Res.drawable.auth_eye),
             contentDescription = if (isVisible) hideLabel else showLabel,
             modifier = Modifier.size(dimensions.iconSize),
-            colorFilter = ColorFilter.tint(
-                if (!isEnabled) colors.textDisabled else if (isVisible) colors.accent else colors.textSecondary,
-            ),
+            colorFilter = ColorFilter.tint(if (isEnabled) colors.textSecondary else colors.textDisabled),
         )
     }
 }
