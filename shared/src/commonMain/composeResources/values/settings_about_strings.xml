@@ -2,12 +2,13 @@
 <resources>
     <string name="profile_settings_about">О приложении</string>
     <string name="about_back">Назад в настройки</string>
-    <string name="about_version">Версия приложения</string>
+    <string name="about_version">Версия %1$s</string>
     <string name="about_version_unavailable">Версия недоступна</string>
-    <string name="about_contact">Связаться с разработчиком</string>
+    <string name="about_contact">Написать разработчику</string>
+    <string name="about_documents">Документы</string>
     <string name="about_privacy">Политика конфиденциальности</string>
     <string name="about_terms">Условия использования</string>
-    <string name="about_map_data">Карта, данные и лицензии</string>
+    <string name="about_map_data">Карта и лицензии</string>
     <string name="about_policy_retry">Повторить получение документов</string>
     <string name="about_open_error">Не удалось открыть ссылку. Попробуйте ещё раз.</string>
     <string name="about_osm_credit">© OpenStreetMap contributors · ODbL</string>
