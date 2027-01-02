@@ -179,9 +179,10 @@ internal class PointDetailViewModel(
 
     private fun selectTopic(topicId: String) {
         val state = viewState.value
-        if (!state.isBusy && state.point?.topics?.any { it.id == topicId } == true) {
-            updateState { it.copy(selectedTopicId = topicId) }
-        }
+        if (state.isBusy) return
+        val topic = state.point?.topics?.find { it.id == topicId } ?: return
+        updateState { it.copy(selectedTopicId = topicId) }
+        if (topic.chatId in state.memberChatIds) dispatch(chatAction(topic))
     }
 
     private fun requestJoin() {
