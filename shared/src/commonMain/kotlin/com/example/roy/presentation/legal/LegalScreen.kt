@@ -1,6 +1,7 @@
 package com.example.roy.presentation.legal
 
 import androidx.compose.runtime.Composable
+import com.example.roy.presentation.components.overlays.FullscreenDialogSystemBars
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -35,7 +36,7 @@ internal fun LegalScreen(
     onBack: () -> Unit,
     onOpenTerms: () -> Unit,
 ) {
-    LegalSystemBars(isDark = AppTheme.isDark)
+    FullscreenDialogSystemBars(isDark = AppTheme.isDark)
     val model = viewModel(key = "legal/$section/$publishedVersion/$publishedUrl") {
         LegalViewModel(section, publishedUrl, publishedVersion) {
             documents.load(publishedUrl, publishedVersion)

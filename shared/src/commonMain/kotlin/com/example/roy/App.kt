@@ -9,7 +9,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roy.data.legal.LegalDocumentRemoteDataSource
-import com.example.roy.data.auth.AuthHttpTransport
+import com.example.roy.data.auth.RecoveringHttpTransport
+import com.example.roy.data.auth.RecoveryMessage
 import com.example.roy.data.chat.ChatHistoryRemoteDataSource
 import com.example.roy.data.chat.ChatListRemoteDataSource
 import com.example.roy.data.chat.ChatWriteRemoteDataSource
@@ -32,6 +33,7 @@ import com.example.roy.domain.map.PointFilterStore
 import com.example.roy.domain.points.CreatePointRepository
 import com.example.roy.domain.points.PointDetailOperations
 import com.example.roy.presentation.components.feedback.ErrorState
+import com.example.roy.presentation.components.feedback.RequestRecoveryScreen
 import com.example.roy.presentation.startup.StartupScreen
 import com.example.roy.presentation.startup.StartupViewModel
 import com.example.roy.presentation.startup.FirstLaunchStore
@@ -56,7 +58,7 @@ internal fun App(
     pointDetails: PointDetailOperations,
     filterStore: PointFilterStore,
     origin: String,
-    transport: AuthHttpTransport,
+    transport: RecoveringHttpTransport,
     connectivity: Flow<Boolean>,
     meetingTargets: Flow<MeetingNotificationTarget> = emptyFlow(),
     notificationTargets: Flow<NotificationTarget> = emptyFlow(),
@@ -73,17 +75,19 @@ internal fun App(
         AppRuntimeViewModel(origin, session, connectivity, createChatSocketTransport())
     }
     val readyConnectivity = runtime.readyConnectivity
+    val networkOnline by runtime.networkConnectivity.collectAsStateWithLifecycle()
+    val requestFailures by transport.failures.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val chatHistory = remember(origin, transport) { ChatHistoryRemoteDataSource(origin, transport) }
     val chatWriter = remember(origin, transport) { ChatWriteRemoteDataSource(origin, transport) }
     val nearbyMeetings = remember(origin, transport) { NearbyMeetingRemoteDataSource(origin, transport) }
     val meetings = remember(origin, transport) { MeetingRemoteDataSource(origin, transport) }
-    val meetingAvatars = remember(origin, transport, session) { MeetingAvatarAdapter(origin, transport, session) }
+    val meetingAvatars = remember(origin, transport, session) { MeetingAvatarAdapter(origin, transport.background, session) }
     val legalDocuments = remember(origin, transport) { LegalDocumentRemoteDataSource(origin, transport) }
     val profiles = remember(origin, transport) { ProfileRemoteDataSource(origin, transport) }
     val notifications = remember(origin, transport) { NotificationRemoteDataSource(origin, transport) }
     val registration = remember(origin, transport, session, pushRuntime) {
-        pushRuntime?.let { PushRegistration(origin, transport, session, it) }
+        pushRuntime?.let { PushRegistration(origin, transport.background, session, it) }
     }
     val chatList = remember(origin, transport, session) {
         ChatListOperations(session, ChatListRemoteDataSource(origin, transport))
@@ -124,6 +128,12 @@ internal fun App(
                 pushRuntime, registration, offlineCache, legalDocuments, nearbyMeetings, guestProfile,
                 appVersion = appVersion,
             )
+        }
+        val recoveryMessage = if (networkOnline == false) RecoveryMessage.Offline else requestFailures.lastOrNull()?.message
+        if (recoveryMessage != null) {
+            RequestRecoveryScreen(recoveryMessage) {
+                if (!transport.retry()) runtime.requestScreenRefresh()
+            }
         }
     }
 }
