@@ -1,5 +1,8 @@
 package com.example.roy.presentation.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
 import com.example.roy.domain.legal.LegalDocumentLoader
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -19,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -52,6 +56,24 @@ internal fun NavHostController.openTab(tab: MainTab) {
     }
 }
 
+private const val MapChatSlideDurationMillis = 220
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.mapChatSlideDirection(): SlideDirection? {
+    val from = initialState.destination
+    val to = targetState.destination
+    return when {
+        from.hasRoute<AppRoute.Map>() && to.hasRoute<AppRoute.Chats>() -> SlideDirection.Start
+        from.hasRoute<AppRoute.Chats>() && to.hasRoute<AppRoute.Map>() -> SlideDirection.End
+        else -> null
+    }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.enterMapChatTab() =
+    mapChatSlideDirection()?.let { slideIntoContainer(it, tween(MapChatSlideDurationMillis)) }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.exitMapChatTab() =
+    mapChatSlideDirection()?.let { slideOutOfContainer(it, tween(MapChatSlideDurationMillis)) }
+
 @Composable
 internal fun AppNavHost(
     navController: NavHostController,
@@ -80,7 +102,10 @@ internal fun AppNavHost(
     val latestNotifications by rememberUpdatedState(notifications)
     NavHost(navController = navController, startDestination = AppRoute.Map, modifier = Modifier.fillMaxSize()) {
         legalDocumentDestination(navController, legalDocuments)
-        composable<AppRoute.Map> { latestMap() }
+        composable<AppRoute.Map>(
+            enterTransition = { enterMapChatTab() },
+            exitTransition = { exitMapChatTab() },
+        ) { latestMap() }
         dialog<AppRoute.MapFilters>(
             dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
@@ -127,7 +152,10 @@ internal fun AppNavHost(
         composable<AppRoute.Settings> { settings() }
         composable<AppRoute.SettingsSection> { settingsSection(it.toRoute<AppRoute.SettingsSection>()) }
         composable<AppRoute.About> { about() }
-        composable<AppRoute.Chats> { latestChats() }
+        composable<AppRoute.Chats>(
+            enterTransition = { enterMapChatTab() },
+            exitTransition = { exitMapChatTab() },
+        ) { latestChats() }
         composable<AppRoute.Notifications> { latestNotifications(it.toRoute<AppRoute.Notifications>()) }
     }
 }
